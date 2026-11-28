@@ -7,6 +7,8 @@
 // and it triggers nothing: no reduction, no avoid-death, no revive, no trap, no ultimate trigger, no
 // reaction to damage, no accumulator charge. It can kill. The card playing, struck down, plays no
 // more.
+// On the storm terrain (mechanics/terrain.ts), the cards with the lightning passive are immune: a bolt
+// that falls on one does nothing (no damage, no mark).
 
 import { emit, id, opponent, roll, type Combat } from '../combat/combat.ts';
 import type { Flow } from '../combat/flow.ts';
@@ -24,6 +26,10 @@ export function stormAtStart(c: Combat, s: Side): Flow {
 export function stormBolt(c: Combat, s: Side, chance: number, degats: number): Flow {
   if (!roll(c, chance)) return undefined;
   const target = c.random() < 0.5 ? s : opponent(c, s);
+  if (target.hp > 0 && c.terrain === 'orage' && target.passives.some((p) => p.type === 'foudre')) {
+    emit(c, { type: 'stormStruck', side: id(c, target), immune: true });
+    return undefined;
+  }
   if (target.hp > 0) {
     emit(c, { type: 'stormStruck', side: id(c, target) });
     const n = Math.min(target.hp, Math.max(0, Math.round(degats)));

@@ -1880,6 +1880,14 @@ test('orage (terrain) : des éclairs, et les cartes au passif foudre frappent +1
   assert.equal(lignes(r, e => e.t === 'degats' && e.c === 1 && !e.k)[0].n, 22);
 });
 
+test('orage (terrain) : les cartes au passif foudre sont insensibles aux éclairs', () => {
+  const r = combat([C('Dragon', 1, 100, { passif: { type: 'foudre', chance: 0 } })], [C('B', 1, 100)], { regles: { maxTours: 6, maxProlong: 0, terrain: { tirage: [{ terrain: 'orage', poids: 1 }], orage: { chance: 100, degats: 18 } } } });
+  const eclairs = lignes(r, e => e.t === 'statut' && e.k === 'orage');
+  assert.ok(eclairs.some(e => e.c === 0 && /ne lui fait rien/.test(e.txt)), 'un éclair tombe sur la carte de foudre, sans effet');
+  assert.ok(!lignes(r, e => e.t === 'degats' && e.c === 0 && e.k === 'orage').length, 'la carte de foudre ne perd rien');
+  assert.ok(lignes(r, e => e.t === 'degats' && e.c === 1 && e.k === 'orage').length > 0, "l'autre carte est frappée");
+});
+
 const TERRAIN = (t, reglage = {}) => ({ terrain: { tirage: [{ terrain: t, poids: 1 }], [t]: reglage } });
 
 test('forêt enchantée : chaque combattant se soigne de 3 % de ses PV max à son tour, une carte Basique de 6 %', () => {
