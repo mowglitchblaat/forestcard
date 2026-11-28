@@ -114,7 +114,7 @@ export const TERRAIN_INFO = [
     titre: 'Orage',
     camp: 'les cartes au passif foudre',
     regle: "à chaque tour, un éclair peut frapper l'un des combattants",
-    bonus: 'les cartes de foudre frappent plus fort',
+    bonus: "les cartes de foudre sont insensibles aux éclairs et frappent plus fort",
   },
   {
     key: 'essaim',

@@ -7,8 +7,8 @@
 // Each terrain has its rule, for both sides, and a bonus for the cards it favours (the cards of its
 // collection, `collection`; 0 is Basique, the cards without a collection):
 //   - orage (storm): at the start of each card's turn, `chance` % that a bolt strikes either fighter
-//     (mechanics/storm.ts). Favoured: the cards with the lightning passive (`foudre`), `bonus` % of
-//     their ATQ more on each strike.
+//     (mechanics/storm.ts). Favoured: the cards with the lightning passive (`foudre`), immune to the
+//     bolts, and `bonus` % of their ATQ more on each strike.
 //   - essaim (swarm, Xénoptera): at the start of its turn, `chance` % that the card playing is stung
 //     (a bleed of `niveau`, `tours` turns). Favoured: never stung, `bonus` % of ATQ more per strike.
 //   - foret (Enchanted Forest, Basique): at the start of its turn, the card heals `pct` % of its max

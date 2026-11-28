@@ -32,7 +32,8 @@ const TERRAIN_NAMES = {
   theatre: 'le Grand Théâtre',
 } as const;
 const TERRAIN_RULES = {
-  orage: 'Des éclairs peuvent frapper les combattants ; les cartes de foudre frappent plus fort.',
+  orage:
+    'Des éclairs peuvent frapper les combattants ; les cartes de foudre y sont insensibles et frappent plus fort.',
   essaim:
     "L'essaim pique les combattants (saignement) ; les Xénoptera sont épargnés et frappent plus fort.",
   foret: 'La sève soigne les combattants à chaque tour ; les cartes Basique se soignent davantage.',
@@ -787,7 +788,9 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
     case 'stormStruck':
       return {
         t: 'statut',
-        txt: `⚡ ORAGE ! Un éclair frappe ${name(e.side)} !`,
+        txt: e.immune
+          ? `⚡ ORAGE ! Un éclair frappe ${name(e.side)}, mais la foudre ne lui fait rien !`
+          : `⚡ ORAGE ! Un éclair frappe ${name(e.side)} !`,
         o: { c: e.side, k: 'orage' },
       };
     case 'terrainChanged': {

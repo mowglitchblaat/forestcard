@@ -293,7 +293,9 @@ export type DomainEvent =
   // Combat flow
   // team: relay combat, fighters per player; storm: the storm event is on (mechanics/storm.ts)
   | { type: 'combatStarted'; first: number; team?: number; storm?: true }
-  | { type: 'stormStruck'; side: SideIndex } // a bolt of the storm falls on this fighter
+  // a bolt of the storm falls on this fighter; immune: a lightning card on the storm terrain, it does
+  // nothing
+  | { type: 'stormStruck'; side: SideIndex; immune?: true }
   // The terrain (mechanics/terrain.ts): drawn at the start, or invoked by a card (by) with an effect
   // or a passive
   | {
