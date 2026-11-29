@@ -26,7 +26,10 @@ async function fetchSettings(): Promise<Record<string, number>> {
 const ROMAN = ['', 'I', 'II', 'III'];
 
 // A terrain's numbers (mechanics/terrain.ts): its rule for both, its bonus, and its chance to be drawn.
-function stats(key: string, s: Record<string, number>): { tous: string; bonus: string; tirage: string } {
+function stats(
+  key: string,
+  s: Record<string, number>,
+): { tous: string; bonus: string; tirage: string } {
   const defaults = (TERRAIN_DEFAULTS as Record<string, Record<string, number>>)[key] ?? {};
   const v = (k: string) => s[`terrain_${key}_${k}`] ?? defaults[k] ?? 0;
   const weights = Object.entries(s).filter(([k]) => k.startsWith('terrain_poids_'));
@@ -34,7 +37,7 @@ function stats(key: string, s: Record<string, number>): { tous: string; bonus: s
   const mine = Math.max(0, s[`terrain_poids_${key}`] ?? 0);
   const tirage =
     s['terrain_actif'] === 0 || !total || !mine
-      ? "jamais tiré au sort (seulement invoqué par une carte)"
+      ? 'jamais tiré au sort (seulement invoqué par une carte)'
       : `${Math.round((mine / total) * 100)} % de chances d'être tiré au début d'un combat`;
   const lines: Record<string, [string, string]> = {
     orage: [
