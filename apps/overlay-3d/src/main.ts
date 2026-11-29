@@ -248,6 +248,7 @@ async function main(): Promise<void> {
         headers: { apikey: PUBLIC_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({ p_seed: String(x.seed) }),
       }).catch(() => {});
+    if (!ANNOUNCE) return;
     if (x.annonce) doAction(ACTION_END, 'fin-combat', { message: x.annonce });
     const t = x.tournoi;
     if (t && t['suite'])
@@ -298,7 +299,8 @@ async function main(): Promise<void> {
         for (const r of later) r();
         release();
         const x = extras.get(m);
-        if (x && ANNOUNCE) afterCombat(x);
+        // on the site too: the combat is marked as shown, so the history shows it at once
+        if (x && (ANNOUNCE || (SITE && !TEST))) afterCombat(x);
       }
       return;
     }
@@ -357,6 +359,10 @@ async function main(): Promise<void> {
         }
       };
       if (!m) return done();
+      if (kind === 'combat') {
+        const x = extrasOf(d?.res);
+        if (x) extras.set(m as Parameters<typeof extras.set>[0], x);
+      }
       void play(m).then(async () => {
         while (playing) await new Promise((ok) => setTimeout(ok, 200));
         done();
