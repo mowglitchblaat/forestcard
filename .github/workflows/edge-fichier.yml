@@ -1,0 +1,26 @@
+# Builds the edge file and commits it to this branch (a session without the npm registry fetches it
+# with git). Never merged.
+name: Edge (fichier)
+on:
+  push:
+    branches: [edge-fichier]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: cd apps/edge && pnpm exec vp run build
+      - run: |
+          cp apps/edge/dist/swift-responder.ts edge-swift-responder.ts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -f edge-swift-responder.ts
+          git commit -m "Fichier de l'edge"
+          git push
