@@ -3,10 +3,73 @@
 // scenery and what it does in the preview panel beside the list (on top on a small screen).
 
 import { TERRAIN_INFO } from '@forestcard/describe';
+import { TERRAIN_DEFAULTS } from '@forestcard/engine';
+import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { useRef } from 'react';
 import { FxPreview } from '@/components/fx-preview';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { supabase } from '@/lib/supabase';
+
+// The terrains' settings (reglages_jeu, terrain_*, 104-terrains-reglages.sql), as « key → value ».
+async function fetchSettings(): Promise<Record<string, number>> {
+  const { data, error } = await supabase.rpc('terrains_reglages');
+  if (error) throw new Error(`terrains_reglages: ${error.message}`);
+  const out: Record<string, number> = {};
+  for (const r of (data ?? []) as { cle: string; valeur: string }[]) {
+    const n = Number(r.valeur);
+    if (r.valeur !== '' && Number.isFinite(n)) out[r.cle] = n;
+  }
+  return out;
+}
+
+const ROMAN = ['', 'I', 'II', 'III'];
+
+// A terrain's numbers (mechanics/terrain.ts): its rule for both, its bonus, and its chance to be drawn.
+function stats(
+  key: string,
+  s: Record<string, number>,
+): { tous: string; bonus: string; tirage: string } {
+  const defaults = (TERRAIN_DEFAULTS as Record<string, Record<string, number>>)[key] ?? {};
+  const v = (k: string) => s[`terrain_${key}_${k}`] ?? defaults[k] ?? 0;
+  const weights = Object.entries(s).filter(([k]) => k.startsWith('terrain_poids_'));
+  const total = weights.reduce((n, [, w]) => n + Math.max(0, w), 0);
+  const mine = Math.max(0, s[`terrain_poids_${key}`] ?? 0);
+  const tirage =
+    s['terrain_actif'] === 0 || !total || !mine
+      ? 'jamais tiré au sort (seulement invoqué par une carte)'
+      : `${Math.round((mine / total) * 100)} % de chances d'être tiré au début d'un combat`;
+  const lines: Record<string, [string, string]> = {
+    orage: [
+      `à chaque tour, ${v('chance')} % de chances qu'un éclair frappe un combattant : ${v('degats')} dégâts et une marque de foudre`,
+      `+${v('bonus')} % d'ATQ à chaque coup, et insensibles aux éclairs`,
+    ],
+    essaim: [
+      `à son tour, ${v('chance')} % de chances d'être piqué : saignement ${ROMAN[v('niveau')] ?? v('niveau')} pendant ${v('tours')} tours`,
+      `+${v('bonus')} % d'ATQ à chaque coup, et jamais piqués`,
+    ],
+    foret: [`à son tour, soin de ${v('pct')} % des PV max`, `soin de ${v('bonus')} % des PV max`],
+    cathedrale: [
+      `à son tour, ${v('chance')} % de chances de lancer une programmation`,
+      `+${v('bonus')} points de chance`,
+    ],
+    lune: [
+      `à son tour, ${v('chance')} % de chances d'être maudit pendant ${v('tours')} tours`,
+      `+${v('bonus')} % d'ATQ à chaque coup, et jamais maudits`,
+    ],
+    sakura: [`+${v('esquive')} points d'esquive`, `+${v('bonus')} points d'esquive`],
+    grimoire: [
+      `à son tour, ${v('chance')} % de chances de lancer un effet au hasard`,
+      `${v('bonus')} % de chances`,
+    ],
+    theatre: [
+      `à son tour, ${v('chance')} % de chances qu'un fil tombe des cintres`,
+      `+${v('bonus')} points de chance de contrôle, et jamais de fil`,
+    ],
+  };
+  const [tous, bonus] = lines[key] ?? ['', ''];
+  return { tous, bonus, tirage };
+}
 
 // The terrains shown: not those of a collection still secret.
 const SHOWN = TERRAIN_INFO.filter((t) => !('secret' in t && t.secret));
@@ -19,6 +82,8 @@ export function TerrainsPage() {
   const wide = useMediaQuery('(min-width: 1024px)');
   const panel = useRef<HTMLElement>(null);
   const selected = SHOWN.find((t) => t.key === terrain) ?? TERRAIN_INFO[0];
+  const settings = useQuery({ queryKey: ['terrains', 'reglages'], queryFn: fetchSettings });
+  const numbers = settings.data ? stats(selected.key, settings.data) : null;
 
   const pick = (key: string) => {
     void navigate({ search: { terrain: key }, replace: true, resetScroll: false });
@@ -78,6 +143,15 @@ export function TerrainsPage() {
         <p className="text-sm">
           <b>Avantage ({selected.camp}) :</b> {selected.bonus}.
         </p>
+        {numbers && (
+          <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-muted-foreground">
+            <li>Pour tous : {numbers.tous}.</li>
+            <li>
+              {selected.camp.charAt(0).toUpperCase() + selected.camp.slice(1)} : {numbers.bonus}.
+            </li>
+            <li>Tirage : {numbers.tirage}.</li>
+          </ul>
+        )}
       </aside>
     </div>
   );
