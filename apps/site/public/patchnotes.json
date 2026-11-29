@@ -1,5 +1,24 @@
 [
   {
+    "date": "2026-11-29",
+    "intro": "Le terrain Orage épargne enfin les cartes de foudre, et l’encyclopédie dévoile les chiffres de chaque terrain.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Sur le terrain Orage, un éclair qui tombe sur une carte de foudre ne lui fait plus rien : ni dégâts, ni marque."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Encyclopédie > Terrains : chaque terrain affiche maintenant ses chiffres (chances, dégâts, bonus) et sa chance d’être tiré au sort en début de combat.",
+          "Un combat regardé sur le site apparaît tout de suite dans l’historique une fois son animation finie, sans attendre."
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-11-28",
     "intro": "Deux nouveaux pouvoirs arrivent en combat, le Charme et les Peaux, et la nouvelle animation de combat accueille le Glas.",
     "groupes": [
