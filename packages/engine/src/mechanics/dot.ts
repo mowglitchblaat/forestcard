@@ -13,6 +13,7 @@
 // Laid by: an effect (poison_effet, brulure_effet), an attack (passive or attack effect brulure,
 // poison).
 
+import { summonsBurned } from './summon.ts';
 import { damage } from '../combat/damage.ts';
 import { emit, id, inPlay, opponent, over, roll, round, type Combat } from '../combat/combat.ts';
 import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
@@ -142,11 +143,15 @@ export function poisonEffect({ c, e, statusTarget }: EffectContext): void {
 }
 
 export function burnEffect({ c, e, statusTarget }: EffectContext): void {
-  damageOverTime(c, statusTarget(), 'brûlure', levelOf('brulure', e), turnsOf(e));
+  const t = statusTarget();
+  damageOverTime(c, t, 'brûlure', levelOf('brulure', e), turnsOf(e));
+  summonsBurned(c, t); // its larvae burn (mechanics/summon.ts)
 }
 
 export function burnOnHit(c: Combat, q: EffectData, d: Side): void {
-  if (roll(c, q.chance)) damageOverTime(c, d, 'brûlure', levelOf('brulure', q), turnsOf(q));
+  if (!roll(c, q.chance)) return;
+  damageOverTime(c, d, 'brûlure', levelOf('brulure', q), turnsOf(q));
+  summonsBurned(c, d); // its larvae burn (mechanics/summon.ts)
 }
 
 export function poisonOnHit(c: Combat, q: EffectData, d: Side): void {

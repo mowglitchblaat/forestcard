@@ -30,7 +30,7 @@ Types et données (`sorte`, `nom`, `plafond`, `sacrif`), état, registre des eff
 2. `combat/state.ts` : `...summonState()` ; `combat/combat.ts` : `uidSeq` sur `Combat`.
 3. `combat/effects.ts` : `...summon` dans le registre.
 4. `combat/moments.ts` : `summonsAtStart` après `regensAtStart` ; `summonBoostStrike` après `strikePower` ; `summonGuardStrike` après `shieldStrike` ; `summonsEnd` dans `END_OF_TURN`.
-5. Crochets : `summonsBurned` (brûlure), `summonsBreath` (souffle), `summonsCut` (Tranchant).
+5. Crochets : brûlure et souffle/missiles reliés ; reste `summonsCut` (Tranchant).
 6. `events.ts` : déplacer `SummonEvent` dans `DomainEvent`, `TRIGGER_FACT` à `null`, retirer le cast `say`.
 7. `packages/journal/src/project.ts` : lignes du journal ; `packages/describe` : textes et éditeur admin (`sorte`, `val`, `tours`, `max`, `nom`).
 8. Carte synthétique pour l'iso, tests de règles, glossaire.

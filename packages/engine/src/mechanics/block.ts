@@ -9,6 +9,7 @@
 //   - reduction (passive reduc_degats): each passive, with its chance, takes a share off a strike,
 //     a breath or a missile; a strike reduced to 0 counts as blocked.
 
+import { summonsBreath } from './summon.ts';
 import { gagOnBlock } from './gag.ts';
 import type { Attack } from '../combat/attack.ts';
 import { amount, emit, id, over, raw, roll, type Combat } from '../combat/combat.ts';
@@ -137,6 +138,7 @@ export function blockOrReduce(c: Combat, at: Attack, st: Strike): StrikeFlow {
 
 // The reduction passives on a breath or a missile, each with its chance.
 export function reduce(c: Combat, d: Side, n: number): number {
+  n = summonsBreath(c, d, n); // its creatures take it first (mechanics/summon.ts)
   n = shieldShot(c, d, n); // a shield takes it first (mechanics/earth.ts)
   d.passives
     .filter((p) => p.type === 'reduc_degats')
