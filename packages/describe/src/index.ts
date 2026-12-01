@@ -25,7 +25,6 @@ import {
 import { EDITOR_CONDITIONS, EDITOR_MAGICS, EDITOR_PASSIVES, EDITOR_ULTIMATES } from './editor.ts';
 import { plaqueLines } from './plaque.ts';
 
-
 // Summons (mechanics/summon.ts).
 const SUMMON_KIND: Record<string, string> = {
   offensif: 'une créature offensive',
@@ -33,7 +32,12 @@ const SUMMON_KIND: Record<string, string> = {
   soutien: 'une créature de soutien',
   larve: 'une larve',
 };
-const SUMMON_DEFAULT: Record<string, number> = { offensif: 8, protecteur: 25, soutien: 5, larve: 3 };
+const SUMMON_DEFAULT: Record<string, number> = {
+  offensif: 8,
+  protecteur: 25,
+  soutien: 5,
+  larve: 3,
+};
 function summonTxt(e: EffectData): string {
   const kind = SUMMON_KIND[String(e.sorte || '')] ? String(e.sorte) : 'offensif';
   const v = nz(e.val) || (SUMMON_DEFAULT[kind] as number);
@@ -278,7 +282,7 @@ const ELEMENTS = ['brulure', 'gel', 'malediction', 'poison', 'saignement', 'fati
 // A leveled status takes the effect's level (`niveau`), else the level of its old value (`sval`).
 const elementText = (el: string, v: number, e: Fx): string | undefined =>
   (
-    {
+    ({
       brulure: burnTxt({ niveau: e.niveau, pctpv: v }),
       gel: frostTxt(),
       malediction: `malédiction ${curseTxt}`,
@@ -286,7 +290,7 @@ const elementText = (el: string, v: number, e: Fx): string | undefined =>
       saignement: bleedTxt({ niveau: e.niveau, pctpv: v }),
       fatigue: fatigueTxt({ niveau: e.niveau, fatval: v }),
       foudre: 'poser un niveau de marque de foudre',
-    } as Record<string, string>
+    }) as Record<string, string>
   )[el];
 
 // The riposte of a block (bloque_attaque), once, on the first strike it blocks.
@@ -459,7 +463,8 @@ const PASSIVE_TEXT: Record<PassiveType, (p: Fx, x: PassiveContext) => string> = 
   charme: (p, { c }) =>
     `Charme : ${c} % de chances, à chaque coup, de charmer la cible (${charmTxt(p)})`,
   peau: (p) => skinTxt(p),
-  invocation: (p) => `En entrant en jeu : ${summonTxt(p).charAt(0).toLowerCase()}${summonTxt(p).slice(1)}`,
+  invocation: (p) =>
+    `En entrant en jeu : ${summonTxt(p).charAt(0).toLowerCase()}${summonTxt(p).slice(1)}`,
   fauche: (p) =>
     `Fauche : ${scalingChance(p)} % de chances, à chaque coup, de déchirer la cible : ${scytheBonus(p)}`,
   laser: (p) => `Tir laser : ${scalingChance(p)} % de chances, à chaque coup : ${laserBonus(p)}`,

@@ -727,7 +727,11 @@ export type DomainEvent =
       power: number;
       turns: number;
     }
-  | { type: 'summonRefused'; side: SideIndex; kind: 'offensive' | 'protector' | 'support' | 'larva' }
+  | {
+      type: 'summonRefused';
+      side: SideIndex;
+      kind: 'offensive' | 'protector' | 'support' | 'larva';
+    }
   | {
       type: 'summonActed';
       side: SideIndex;

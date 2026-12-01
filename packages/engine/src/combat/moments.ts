@@ -60,7 +60,12 @@ import {
   transcendencePurifies,
 } from '../mechanics/transcendence.ts';
 import { ultimate } from '../mechanics/ultimates.ts';
-import { summonBoostStrike, summonGuardStrike, summonsAtStart, summonsEnd } from '../mechanics/summon.ts';
+import {
+  summonBoostStrike,
+  summonGuardStrike,
+  summonsAtStart,
+  summonsEnd,
+} from '../mechanics/summon.ts';
 import { aliveAtEnd, aliveAtStart, countTurn, everyTurnPassives } from './turn.ts';
 import { knellRises } from '../mechanics/knell.ts';
 import { stormAtStart } from '../mechanics/storm.ts';

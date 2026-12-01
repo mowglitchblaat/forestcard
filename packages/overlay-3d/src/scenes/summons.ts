@@ -89,7 +89,12 @@ export class CombatSummons {
       .roundRect(-CARD.w / 2, -CARD.h / 2, CARD.w, CARD.h, 10)
       .fill(look.fill)
       .stroke({ color: look.edge, width: 3 });
-    const icon = new Text({ text: look.icon, anchor: 0.5, resolution: this.resolution, style: { fontSize: 40 } });
+    const icon = new Text({
+      text: look.icon,
+      anchor: 0.5,
+      resolution: this.resolution,
+      style: { fontSize: 40 },
+    });
     icon.y = -14;
     const label = new Text({
       text: this.text({ kind, power, turns }),
@@ -111,17 +116,24 @@ export class CombatSummons {
     // it rises from the ground
     root.alpha = 0;
     const y = root.y;
-    await tween(380, (u) => {
-      root.alpha = u;
-      root.y = y + 40 * (1 - u);
-      root.scale.set(0.6 + 0.4 * u);
-    }, 'out-back');
+    await tween(
+      380,
+      (u) => {
+        root.alpha = u;
+        root.y = y + 40 * (1 - u);
+        root.scale.set(0.6 + 0.4 * u);
+      },
+      'out-back',
+    );
   }
 
   // Side by side, centred under the owner; past three, they overlap like a hand of cards.
   private layout(side: 0 | 1, fresh: Mini | null = null): void {
     const list = this.minis[side];
-    const step = list.length > 3 ? (CARD.w * 3 + CARD.gap * 2 - CARD.w) / (list.length - 1) : CARD.w + CARD.gap;
+    const step =
+      list.length > 3
+        ? (CARD.w * 3 + CARD.gap * 2 - CARD.w) / (list.length - 1)
+        : CARD.w + CARD.gap;
     const x0 = COMBAT.place.fighterX[side]! - ((list.length - 1) * step) / 2;
     list.forEach((m, i) => {
       const x = x0 + i * step;
@@ -144,10 +156,14 @@ export class CombatSummons {
       await tween(300, (u) => m.root.scale.set(1 + 0.25 * Math.sin(Math.PI * u)));
       return;
     }
-    await tween(160, (u) => {
-      m.root.x = x + dir * 90 * u;
-      m.root.y = y - 30 * Math.sin(Math.PI * u);
-    }, 'out-cubic');
+    await tween(
+      160,
+      (u) => {
+        m.root.x = x + dir * 90 * u;
+        m.root.y = y - 30 * Math.sin(Math.PI * u);
+      },
+      'out-cubic',
+    );
     await tween(200, (u) => (m.root.x = x + dir * 90 * (1 - u)), 'smooth');
   }
 

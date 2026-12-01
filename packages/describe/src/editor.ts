@@ -36,7 +36,10 @@ export const EDITOR_FIELDS = {
     'Invocation : sorte de créature (offensive : dégâts par tour ; protectrice : absorbe ; soutien : soigne par tour ; larve : dégâts, cumulables)',
     ['offensif', 'protecteur', 'soutien', 'larve'],
   ],
-  plafond: ['Invocation : créatures de cette sorte au maximum dans le camp (1 par défaut, larves 3, 5 au plus)', 'n'],
+  plafond: [
+    'Invocation : créatures de cette sorte au maximum dans le camp (1 par défaut, larves 3, 5 au plus)',
+    'n',
+  ],
   sacrif: ['Sacrifice : ce que rapporte la créature sacrifiée', ['soin', 'puissance', 'purge']],
   conso: [
     "Détonation : % des dégâts restants des statuts infligés d'un coup (100 par défaut ; les statuts sont purgés dans tous les cas)",

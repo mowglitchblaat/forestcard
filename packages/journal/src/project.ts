@@ -345,7 +345,6 @@ const fr = (n: number): string => String(n).replace('.', ',');
 const leftCard = (c: Card | null | undefined) =>
   c && !c.vide ? { nom: c.nom, img: c.image || null } : null;
 
-
 // Summons (mechanics/summon.ts): the default name of each kind, and what its power means.
 const SUMMON_NAMES = {
   offensive: 'une créature offensive',
@@ -1719,7 +1718,15 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
       return {
         t: 'statut',
         txt: `${name(e.side)} invoque ${e.name === e.kind ? SUMMON_NAMES[e.kind] : e.name} (${SUMMON_POWER[e.kind](e.power)}${e.kind === 'protector' ? '' : `, ${turns(e.turns)}`})`,
-        o: { c: e.side, k: 'invocation', id: e.uid, s: e.kind, nom: e.name, n: e.power, tours: e.turns },
+        o: {
+          c: e.side,
+          k: 'invocation',
+          id: e.uid,
+          s: e.kind,
+          nom: e.name,
+          n: e.power,
+          tours: e.turns,
+        },
       };
     case 'summonRefused':
       return {

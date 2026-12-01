@@ -59,10 +59,7 @@ export type Summon = {
 export type SummonState = { summons: Summon[]; summonBoost: number };
 export const summonState = (): SummonState => ({ summons: [], summonBoost: 0 });
 
-export type SummonEvent = Extract<
-  DomainEvent,
-  { type: `summon${string}` }
->;
+export type SummonEvent = Extract<DomainEvent, { type: `summon${string}` }>;
 const say = (c: Combat, ev: SummonEvent) => emit(c, ev);
 
 const KINDS: Record<string, SummonKind> = {
@@ -80,7 +77,12 @@ const capOf = (kind: SummonKind, e: EffectData): number => {
   return Math.min(SUMMON_HARD_CAP, asked > 0 ? asked : base);
 };
 
-const end = (c: Combat, s: Side, z: Summon, reason: Extract<SummonEvent, { type: 'summonEnded' }>['reason']) => {
+const end = (
+  c: Combat,
+  s: Side,
+  z: Summon,
+  reason: Extract<SummonEvent, { type: 'summonEnded' }>['reason'],
+) => {
   s.status.summons = s.status.summons.filter((y) => y !== z);
   say(c, { type: 'summonEnded', side: id(c, s), uid: z.uid, reason });
 };
@@ -110,7 +112,15 @@ export function summon(c: Combat, s: Side, e: EffectData): void {
     born: c.round,
   };
   s.status.summons.push(z);
-  say(c, { type: 'summoned', side: id(c, s), uid: z.uid, kind, name: z.name, power: z.power, turns });
+  say(c, {
+    type: 'summoned',
+    side: id(c, s),
+    uid: z.uid,
+    kind,
+    name: z.name,
+    power: z.power,
+    turns,
+  });
 }
 
 // The proposal's values, when the admin leaves `val` empty.
@@ -142,7 +152,12 @@ export function summonsAtStart(c: Combat, s: Side): Flow {
     if (z.born >= c.round) continue; // just came in: acts from a later turn
     if (z.kind === 'protector') continue; // it acts when struck (summonGuardStrike)
     if (frozen || stunned) {
-      say(c, { type: 'summonSkipped', side: id(c, s), uid: z.uid, reason: frozen ? 'frost' : 'stun' });
+      say(c, {
+        type: 'summonSkipped',
+        side: id(c, s),
+        uid: z.uid,
+        reason: frozen ? 'frost' : 'stun',
+      });
       continue;
     }
     if (z.kind === 'support') {
@@ -222,7 +237,13 @@ export function summonsBreath(c: Combat, s: Side, n: number): number {
   if (!guard || n <= 0) return n;
   const taken = Math.min(guard.power, n);
   guard.power -= taken;
-  say(c, { type: 'summonAbsorbed', side: id(c, s), uid: guard.uid, amount: taken, left: guard.power });
+  say(c, {
+    type: 'summonAbsorbed',
+    side: id(c, s),
+    uid: guard.uid,
+    amount: taken,
+    left: guard.power,
+  });
   if (guard.power <= 0) end(c, s, guard, 'breath');
   return n - taken;
 }
