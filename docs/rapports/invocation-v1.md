@@ -1,6 +1,6 @@
 # Invocation V1 : brouillon (branche `invocation-v1`, rien en ligne)
 
-État au 1er décembre 2026, après-midi : la V1 est **branchée dans le moteur** sur la branche `invocation-v1` (rien sur `main`, rien en ligne). Tests de règles : 216/216, dont 4 nouveaux (offensive, protectrice, soutien, gel). Les combats sans carte à invocation ne changent pas (aucun tirage aléatoire ajouté).
+État au 1er décembre 2026, après-midi : la V1 est **branchée dans le moteur** sur la branche `invocation-v1` (rien sur `main`, rien en ligne). Tests de règles : 221/221, dont 9 pour l'invocation (offensive, protectrice, soutien, gel, brûlure, souffle, passif, plafond, piège). Les combats sans carte à invocation ne changent pas (aucun tirage aléatoire ajouté).
 
 ## Règles retenues avec l'auteur
 
@@ -22,7 +22,7 @@
 
 ## Fait
 
-Types et données (`sorte`, `nom`, `plafond`, `sacrif`), état, registre des effets, étapes dans `moments.ts`, événements typés, lignes du journal, textes (`describe`), éditeur admin (ultime et magie), glossaire, tests.
+Types et données (`sorte`, `nom`, `plafond`, `sacrif`), état, registre des effets, étapes dans `moments.ts`, événements typés, lignes du journal, textes (`describe`), éditeur admin (ultime, magie, passif), libellés des cartes (`plaque.ts`), passif « en entrant en jeu », piège, glossaire, tests.
 
 ## Reste à faire (guide `ajouter-un-effet.md`)
 
@@ -35,7 +35,7 @@ Types et données (`sorte`, `nom`, `plafond`, `sacrif`), état, registre des eff
 7. `packages/journal/src/project.ts` : lignes du journal ; `packages/describe` : textes et éditeur admin (`sorte`, `val`, `tours`, `max`, `nom`).
 8. Carte synthétique pour l'iso, tests de règles, glossaire.
 9. Overlay 3D : apparition, action, absorption, disparition, petites vignettes à côté de la carte.
-10. Passif d'invocation (au début du combat / à un seuil de PV), puis vérification à seed identique que les combats existants ne bougent pas.
+10. Passif à un seuil de PV (le passif « en entrant en jeu » est fait), puis vérification à seed identique que les combats existants ne bougent pas.
 
 ## Affichage (décision de l'auteur, 1er décembre 2026)
 

@@ -459,6 +459,7 @@ const PASSIVE_TEXT: Record<PassiveType, (p: Fx, x: PassiveContext) => string> = 
   charme: (p, { c }) =>
     `Charme : ${c} % de chances, à chaque coup, de charmer la cible (${charmTxt(p)})`,
   peau: (p) => skinTxt(p),
+  invocation: (p) => `En entrant en jeu : ${summonTxt(p).charAt(0).toLowerCase()}${summonTxt(p).slice(1)}`,
   fauche: (p) =>
     `Fauche : ${scalingChance(p)} % de chances, à chaque coup, de déchirer la cible : ${scytheBonus(p)}`,
   laser: (p) => `Tir laser : ${scalingChance(p)} % de chances, à chaque coup : ${laserBonus(p)}`,

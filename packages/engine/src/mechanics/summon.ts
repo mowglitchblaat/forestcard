@@ -118,6 +118,15 @@ function defaultPower(kind: SummonKind): number {
   return kind === 'offensive' ? 8 : kind === 'protector' ? 25 : kind === 'support' ? 5 : 3;
 }
 
+// When cards come into play: their summon passive calls their creature, in turn order (after the
+// terrain passives: simulate.ts, relay.ts).
+export function summonPassives(c: Combat, order: Side[]): void {
+  order.forEach((s) => {
+    const p = s.passives.find((q) => q.type === 'invocation');
+    if (p) summon(c, s, p);
+  });
+}
+
 export function summonEffect({ e, o, c }: EffectContext): void {
   summon(c, o, e);
 }

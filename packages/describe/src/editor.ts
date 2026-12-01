@@ -218,6 +218,13 @@ export type EditorEntry = readonly [label: string, ...fields: FieldKey[]];
 // The programming passive is chosen in this list, but set in its own form (its chance, and lists of
 // programmable passives and ultimes taken from this list and EDITOR_ULTIMATES).
 export const EDITOR_PASSIVES: Record<PassiveType, EditorEntry> = {
+  invocation: [
+    '🐾 Invocation de créature : en entrant en jeu, invoque une créature (sorte au choix) qui agit à partir du tour suivant ; Valeur = dégâts ou soin par tour, ou absorption de la protectrice (vide : 8 / 5 / 25 / 3) ; pendant X tours (3 par défaut)',
+    'sorte',
+    'val',
+    'tours',
+    'plafond',
+  ],
   programmation: [
     '⚙️ Programmation (collection mécanique) : se règle dans le cadre bleu qui apparaît juste en dessous',
   ],

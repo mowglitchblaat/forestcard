@@ -23,6 +23,7 @@ import {
 import { TURN } from './combat/moments.ts';
 import { settleMagicCancellations } from './mechanics/magic-cancel.ts';
 import { drawTerrain, terrainPassives } from './mechanics/terrain.ts';
+import { summonPassives } from './mechanics/summon.ts';
 import { revealMagic } from './mechanics/magic-timing.ts';
 import { endControl, payControl, takeControl } from './mechanics/threads.ts';
 import { triggersOf } from './mechanics/triggers.ts';
@@ -158,6 +159,7 @@ export function simulate(
 // The magics of the start do not count as "a card activates" (sur_carte ultimates).
 function revealMagics(c: Combat, order: Side[]): void {
   terrainPassives(c, order); // cards coming into play invoke their terrain (mechanics/terrain.ts)
+  summonPassives(c, order); // and call their creature (mechanics/summon.ts)
   settleMagicCancellations(c, order);
   order.forEach((s) => {
     if (

@@ -2324,3 +2324,21 @@ test('invocation : un souffle touche d\'abord la protectrice, puis le maître', 
   }
   assert.ok(vus > 0);
 });
+
+test('invocation (passif) : en entrant en jeu, la carte invoque sa créature', () => {
+  const r = combat([C('A', 1, SOLIDE, { passif: { type: 'invocation', sorte: 'offensif', val: 8, tours: 2 } })], [C('B', 1, SOLIDE)], { regles: { maxTours: 8, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'invocation' && e.c === 0).length, 1);
+  assert.equal(lignes(r, e => e.k === 'invocation_action' && e.c === 0).length, 2);
+});
+
+test('invocation : le plafond refuse une 2e créature de la même sorte', () => {
+  const r = combat([C('A', 1, SOLIDE, { passif: { type: 'invocation', sorte: 'offensif', val: 8, tours: 6 } }), MAG('Appel', { type: 'invocation', sorte: 'offensif', val: 8, tours: 3 })], [C('B', 1, SOLIDE)], { regles: { maxTours: 4, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'invocation' && e.c === 0).length, 1);
+  assert.equal(lignes(r, e => e.k === 'invocation_refusee' && e.c === 0).length, 1);
+});
+
+test('invocation (piège) : quand l\'adversaire attaque, une créature protectrice arrive', () => {
+  const r = combat([C('A', 1, SOLIDE), PIE('Embuscade', { type: 'adv_attaque', coups: 1 }, { type: 'invocation', sorte: 'protecteur', val: 25 }, 1)], [C('B', 10, SOLIDE)], { regles: { maxTours: 8, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'invocation' && e.c === 0).length, 1);
+  assert.ok(lignes(r, e => e.k === 'invocation_absorbe' && e.c === 0).length > 0);
+});
