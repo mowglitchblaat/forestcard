@@ -28,3 +28,22 @@ export async function markGiftNotesRead(ids: number[]): Promise<void> {
 }
 
 export const giftKeys = { unread: ['giftNotes'] as const };
+
+// The advent calendar (105-calendrier-avent.sql): today's gift, given at most once a day by the
+// call itself; null when there is none today or it was already received.
+const AdventGift = z.looseObject({
+  jour: Num,
+  gold: Num,
+  booster: z.string().nullable().optional(),
+  quantite: Num.nullable().optional(),
+  message: z.string().nullable().optional(),
+});
+export type AdventGift = z.infer<typeof AdventGift>;
+
+export async function receiveAdventGift(): Promise<AdventGift | null> {
+  const { data, error } = await supabase.rpc('calendrier_recevoir');
+  if (error || !data) return null;
+  return AdventGift.parse(data);
+}
+
+export const adventKeys = { today: ['adventGift'] as const };

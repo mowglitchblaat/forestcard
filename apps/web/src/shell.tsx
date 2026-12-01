@@ -8,6 +8,7 @@ import { Navigate, Outlet, getRouteApi } from '@tanstack/react-router';
 import type { Session } from '@supabase/supabase-js';
 import { type ReactNode, useState } from 'react';
 import { AppSidebar } from '@/components/app-sidebar';
+import { AdventGift } from '@/components/advent-gift';
 import { GiftNotes } from '@/components/gift-notes';
 import { ReferralNote } from '@/components/referral-note';
 import { TournamentNote } from '@/components/tournament-note';
@@ -120,6 +121,7 @@ function SignedIn({ session }: { session: Session }) {
         <div className="flex-1 p-4">
           <Outlet />
         </div>
+        <AdventGift />
         <GiftNotes />
         <ReferralNote userId={userId} />
         <TournamentNote userId={userId} />
