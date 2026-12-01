@@ -2275,3 +2275,32 @@ test('charme : une rage brise le charme', () => {
   const apres = r.journal.slice(r.journal.indexOf(brise[0]));
   assert.equal(apres.filter(e => e.k === 'charme_coup').length, 0, 'plus aucun coup retenu ensuite');
 });
+
+// ================= Invocation de créature (décembre 2026) =================
+test('invocation offensive : agit au tour suivant, X dégâts par tour pendant X tours, puis disparaît', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Appel', { type: 'invocation', sorte: 'offensif', val: 8, tours: 3 })], [C('B', 1, SOLIDE)], { regles: { maxTours: 16, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'invocation' && e.c === 0).length, 1, 'une créature invoquée');
+  const actions = lignes(r, e => e.k === 'invocation_action' && e.c === 0);
+  assert.equal(actions.length, 3, 'elle agit 3 tours');
+  for (const e of actions) assert.equal(e.n, 8);
+  assert.ok(indexDe(r, /invoque/) < r.journal.indexOf(actions[0]) - 1, "elle n'agit pas le tour où elle arrive");
+  assert.equal(lignes(r, e => e.k === 'invocation_fin' && e.r === 'expired').length, 1, 'puis elle disparaît');
+});
+
+test('invocation protectrice : encaisse les coups de l\'attaque de base jusqu\'à épuisement', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Gardien', { type: 'invocation', sorte: 'protecteur', val: 25 })], [C('B', 10, SOLIDE)], { regles: { maxTours: 16, maxProlong: 0 } });
+  const abs = lignes(r, e => e.k === 'invocation_absorbe' && e.c === 0);
+  assert.ok(abs.length >= 1);
+  assert.equal(abs.reduce((s, e) => s + e.n, 0), 25, 'elle absorbe 25 en tout');
+  assert.equal(lignes(r, e => e.k === 'invocation_fin' && e.r === 'spent').length, 1, 'puis elle tombe');
+});
+
+test('invocation de soutien : soigne son maître chaque tour', () => {
+  const r = combat([C('A', 1, 500), MAG('Esprit', { type: 'invocation', sorte: 'soutien', val: 5, tours: 2 })], [C('B', 20, SOLIDE)], { regles: { maxTours: 12, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'invocation_action' && e.s === 'support').length, 2);
+});
+
+test('invocation : le gel du maître fait sauter l\'action de ses créatures', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Appel', { type: 'invocation', sorte: 'offensif', val: 8, tours: 4 })], [C('B', 1, SOLIDE, { passif: { type: 'gel', chance: 100 } })], { regles: { maxTours: 16, maxProlong: 0 } });
+  assert.ok(lignes(r, e => e.k === 'invocation_bloquee' && e.r === 'frost').length > 0);
+});

@@ -32,6 +32,12 @@ export const EDITOR_FIELDS = {
     'n',
   ],
   val: ['Valeur', 'n'],
+  sorte: [
+    'Invocation : sorte de créature (offensive : dégâts par tour ; protectrice : absorbe ; soutien : soigne par tour ; larve : dégâts, cumulables)',
+    ['offensif', 'protecteur', 'soutien', 'larve'],
+  ],
+  plafond: ['Invocation : créatures de cette sorte au maximum dans le camp (1 par défaut, larves 3, 5 au plus)', 'n'],
+  sacrif: ['Sacrifice : ce que rapporte la créature sacrifiée', ['soin', 'puissance', 'purge']],
   conso: [
     "Détonation : % des dégâts restants des statuts infligés d'un coup (100 par défaut ; les statuts sont purgés dans tous les cas)",
     'n',
@@ -514,6 +520,18 @@ export const EDITOR_PASSIVES: Record<PassiveType, EditorEntry> = {
 };
 
 export const EDITOR_ULTIMATES: { readonly [K in EffectType]?: EditorEntry } = {
+  invocation: [
+    '🐾 Invocation de créature : invoque une créature (sorte au choix) qui agit à partir du tour suivant ; Valeur = dégâts ou soin par tour, ou absorption de la protectrice (vide : 8 / 5 / 25 / 3) ; pendant X tours (3 par défaut)',
+    'sorte',
+    'val',
+    'tours',
+    'plafond',
+  ],
+  sacrifice_invocation: [
+    '🐾 Sacrifice : sacrifie sa dernière créature invoquée ; soin : soigne X PV ; puissance : +X % sur son prochain coup ; purge : retire un statut négatif',
+    'sacrif',
+    'val',
+  ],
   fauche: [
     "🪓 Fauche : un coup à part de X % de l'ATQ (100 par défaut), jusqu'à +X % selon les PV manquants de la cible",
     'pctatq',
@@ -834,6 +852,18 @@ export const EDITOR_ULTIMATES: { readonly [K in EffectType]?: EditorEntry } = {
 };
 
 export const EDITOR_MAGICS: { readonly [K in EffectType]?: EditorEntry } = {
+  invocation: [
+    '🐾 Invocation de créature : invoque une créature (sorte au choix) qui agit à partir du tour suivant ; Valeur = dégâts ou soin par tour, ou absorption de la protectrice (vide : 8 / 5 / 25 / 3) ; pendant X tours (3 par défaut)',
+    'sorte',
+    'val',
+    'tours',
+    'plafond',
+  ],
+  sacrifice_invocation: [
+    '🐾 Sacrifice : sacrifie sa dernière créature invoquée ; soin : soigne X PV ; puissance : +X % sur son prochain coup ; purge : retire un statut négatif',
+    'sacrif',
+    'val',
+  ],
   fauche: [
     "🪓 Fauche : un coup à part de X % de l'ATQ (100 par défaut), jusqu'à +X % selon les PV manquants de la cible",
     'pctatq',

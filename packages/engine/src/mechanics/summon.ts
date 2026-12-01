@@ -1,4 +1,4 @@
-// Summon (invocation, December 2026) — V1 DRAFT, NOT WIRED YET (branch invocation-v1).
+// Summon (invocation de créature, December 2026) — V1 (branch invocation-v1).
 // See docs/rapports/invocation-v1.md for the rules decided with the author and what is left to wire.
 //
 // A summon is a temporary creature on a card's side. It is a combat state, never a card: the trio
@@ -9,11 +9,12 @@
 //   - offensive (offensif): deals `val` damage to the opponent at the start of each owner's turn;
 //   - protector (protecteur): takes the opponent's strikes first, up to `val` points, then is gone;
 //   - support (soutien): heals its owner `val` HP at the start of each owner's turn;
-//   - larva (larve): like offensive, but several can stack (cap 3, or `max`, 5 at most).
+//   - larva (larve): like offensive, but several can stack (cap 3, or `plafond`, 5 at most).
 //
 // Rules:
-//   - a creature acts from the turn AFTER the one it was summoned in (`fresh`);
-//   - cap per side: 1 (larvae: 3, or `max`, never above SUMMON_HARD_CAP); a summon over the cap is
+//   - a creature acts from the turn AFTER the one it was summoned in (`born`; summoned before the
+//     first turn, it acts on its owner's first turn);
+//   - cap per side: 1 (larvae: 3, or `plafond`, never above SUMMON_HARD_CAP); a summon over the cap is
 //     refused (said by an event), except larvae, which refresh the oldest one's duration;
 //   - its autonomous acts never trigger the owner's on-hit passives (it does not go through attack());
 //   - it is gone when its turns run out, its absorption is spent, or its owner leaves the combat: the
@@ -23,7 +24,7 @@
 //       a burn laid on the owner: its larvae burn (all gone);
 //       a breath: hits the creatures first (protector absorption, larvae killed one per breath);
 //       a cutting strike (Tranchant I/II/III): cuts 1/2/3 creatures, newest first;
-//   - sacrifice (sacrifice_invocation): the owner consumes its newest creature for an effect:
+//   - sacrifice (sacrifice_invocation): the owner consumes its newest creature for an effect (`sacrif`):
 //       soin: heals `val` HP; puissance: its next strike deals `val` % more; purge: removes one
 //       negative status (TODO: through mechanics/purification.ts).
 //
@@ -36,6 +37,7 @@ import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
 import type { Flow, StrikeFlow } from '../combat/flow.ts';
 import type { Side } from '../combat/state.ts';
 import type { EffectData } from '../model/card.ts';
+import type { DomainEvent } from '../events.ts';
 
 export const SUMMON_HARD_CAP = 5;
 export const LARVA_CAP = 3;
@@ -50,31 +52,18 @@ export type Summon = {
   name: string; // the creature's identity (image key), `nom` in the data
   power: number; // damage, heal or absorption left
   turns: number; // owner's turns left (protector: unused)
-  fresh: boolean; // summoned this turn: acts from the next one
+  born: number; // the combat's turn it came in (c.round): it acts from a later one
 };
 
 // Its part of a card's status (combat/state.ts).
 export type SummonState = { summons: Summon[]; summonBoost: number };
 export const summonState = (): SummonState => ({ summons: [], summonBoost: 0 });
 
-// The events this mechanic emits. To move into events.ts (DomainEvent) when wired, with their
-// projection in packages/journal/src/project.ts and their TRIGGER_FACT (null for all of them).
-export type SummonEvent =
-  | { type: 'summoned'; side: number; uid: number; kind: SummonKind; name: string; power: number; turns: number }
-  | { type: 'summonRefused'; side: number; kind: SummonKind }
-  | { type: 'summonActed'; side: number; uid: number; kind: SummonKind; amount: number }
-  | { type: 'summonSkipped'; side: number; uid: number; reason: 'frost' | 'stun' }
-  | { type: 'summonAbsorbed'; side: number; uid: number; amount: number; left: number }
-  | {
-      type: 'summonEnded';
-      side: number;
-      uid: number;
-      reason: 'expired' | 'spent' | 'burned' | 'breath' | 'cut' | 'sacrificed';
-    }
-  | { type: 'summonSacrificed'; side: number; uid: number; mode: 'soin' | 'puissance' | 'purge'; amount: number };
-
-// Until the events join DomainEvent: the only cast of this module.
-const say = (c: Combat, ev: SummonEvent) => emit(c, ev as never);
+export type SummonEvent = Extract<
+  DomainEvent,
+  { type: `summon${string}` }
+>;
+const say = (c: Combat, ev: SummonEvent) => emit(c, ev);
 
 const KINDS: Record<string, SummonKind> = {
   offensif: 'offensive',
@@ -86,7 +75,7 @@ const KINDS: Record<string, SummonKind> = {
 const kindOf = (e: EffectData): SummonKind => KINDS[String(e.sorte || '')] || 'offensive';
 const turnsOf = (e: EffectData): number => Math.max(1, parseInt(String(e.tours), 10) || 3);
 const capOf = (kind: SummonKind, e: EffectData): number => {
-  const asked = parseInt(String(e.max), 10);
+  const asked = parseInt(String(e.plafond), 10);
   const base = kind === 'larva' ? LARVA_CAP : 1;
   return Math.min(SUMMON_HARD_CAP, asked > 0 ? asked : base);
 };
@@ -113,12 +102,12 @@ export function summon(c: Combat, s: Side, e: EffectData): void {
     return;
   }
   const z: Summon = {
-    uid: ++c.uidSeq, // TODO when wired: add `uidSeq: number` to Combat (combat/combat.ts)
+    uid: ++c.uidSeq,
     kind,
     name: String(e.nom || kind),
     power: Math.max(0, +(e.val || 0) || defaultPower(kind)),
     turns,
-    fresh: true,
+    born: c.round,
   };
   s.status.summons.push(z);
   say(c, { type: 'summoned', side: id(c, s), uid: z.uid, kind, name: z.name, power: z.power, turns });
@@ -141,18 +130,16 @@ export function summonsAtStart(c: Combat, s: Side): Flow {
   const frozen = s.status.frosts.length > 0;
   const stunned = !SUMMONS_ACT_WHEN_STUNNED && s.status.stunTurns > 0;
   for (const z of [...s.status.summons]) {
-    if (z.fresh) {
-      z.fresh = false;
-      continue;
-    }
+    if (z.born >= c.round) continue; // just came in: acts from a later turn
     if (z.kind === 'protector') continue; // it acts when struck (summonGuardStrike)
     if (frozen || stunned) {
       say(c, { type: 'summonSkipped', side: id(c, s), uid: z.uid, reason: frozen ? 'frost' : 'stun' });
       continue;
     }
     if (z.kind === 'support') {
-      heal(c, s, z.power);
+      // Said first: the heal says its own line (healed).
       say(c, { type: 'summonActed', side: id(c, s), uid: z.uid, kind: z.kind, amount: z.power });
+      heal(c, s, z.power);
     } else if (foe.hp > 0) {
       const n = damage(c, s, foe, z.power);
       say(c, { type: 'summonActed', side: id(c, s), uid: z.uid, kind: z.kind, amount: n });
@@ -183,13 +170,13 @@ export function summonGuardStrike(c: Combat, { d, idd }: Attack, st: Strike): St
 export function sacrificeEffect({ c, e, o }: EffectContext): void {
   const z = o.status.summons[o.status.summons.length - 1];
   if (!z) return;
-  const mode = e.sorte === 'puissance' || e.sorte === 'purge' ? e.sorte : 'soin';
+  const mode = e.sacrif === 'puissance' || e.sacrif === 'purge' ? e.sacrif : 'soin';
   const n = Math.max(0, +(e.val || 0) || 0);
   end(c, o, z, 'sacrificed');
+  say(c, { type: 'summonSacrificed', side: id(c, o), uid: z.uid, mode, amount: n });
   if (mode === 'soin') heal(c, o, n);
   if (mode === 'puissance') o.status.summonBoost += n;
   // purge: TODO, remove one negative status through mechanics/purification.ts
-  say(c, { type: 'summonSacrificed', side: id(c, o), uid: z.uid, mode, amount: n });
 }
 
 // The boost of a sacrifice, on the owner's next strike (a step of STRIKE, after strikePower).
@@ -205,7 +192,7 @@ export function summonBoostStrike(c: Combat, { a }: Attack, st: Strike): StrikeF
 export function summonsEnd(c: Combat, s: Side): Flow {
   for (const z of [...s.status.summons]) {
     if (z.kind === 'protector') continue;
-    if (z.fresh) continue; // its first turn does not count
+    if (z.born >= c.round) continue; // its first turn does not count
     if (--z.turns <= 0) end(c, s, z, 'expired');
   }
   return undefined;

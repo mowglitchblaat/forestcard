@@ -61,6 +61,7 @@ export type Combat = {
   terrain: Terrain | null; // the terrain in play (mechanics/terrain.ts)
   hitsSeen: number; // hits taken so far, by both cards (mechanics/triggers.ts: the first hit)
   turnNow: number; // the combat's turn under way (mechanics/triggers.ts), for the trap modes
+  uidSeq: number; // the last summoned creature's id (mechanics/summon.ts)
 };
 
 // A magic or trap forged during the combat: its improved effect, its forge level, the triggers the
@@ -250,6 +251,7 @@ export function createCombat(rules: Rules, seed: number, onEvent: OnEvent): Comb
     terrain: null,
     hitsSeen: 0,
     turnNow: 0,
+    uidSeq: 0,
   };
   return combat;
 }

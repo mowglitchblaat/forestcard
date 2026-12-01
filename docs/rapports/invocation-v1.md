@@ -1,6 +1,6 @@
 # Invocation V1 : brouillon (branche `invocation-v1`, rien en ligne)
 
-État au 1er décembre 2026. Le module `packages/engine/src/mechanics/summon.ts` contient la règle complète de la V1, **pas encore branchée** dans le moteur : aucun combat ne change tant qu'elle n'est pas raccordée.
+État au 1er décembre 2026, après-midi : la V1 est **branchée dans le moteur** sur la branche `invocation-v1` (rien sur `main`, rien en ligne). Tests de règles : 216/216, dont 4 nouveaux (offensive, protectrice, soutien, gel). Les combats sans carte à invocation ne changent pas (aucun tirage aléatoire ajouté).
 
 ## Règles retenues avec l'auteur
 
@@ -20,7 +20,11 @@
 2. La protectrice **ne bloque pas les ultimes** (attaque de base seulement). Variante à prévoir : une **protectrice « provocatrice »** qui attire tout vers elle, ultimes compris.
 3. Attaques de zone : le **souffle** et le **tir de missiles** touchent aussi les créatures (crochet `summonsBreath`, à étendre aux missiles de `mechanics/detonation.ts`). D'autres attaques de zone viendront ensuite.
 
-## Reste à faire pour brancher (guide `ajouter-un-effet.md`)
+## Fait
+
+Types et données (`sorte`, `nom`, `plafond`, `sacrif`), état, registre des effets, étapes dans `moments.ts`, événements typés, lignes du journal, textes (`describe`), éditeur admin (ultime et magie), glossaire, tests.
+
+## Reste à faire (guide `ajouter-un-effet.md`)
 
 1. `model/types.ts` : `invocation`, `sacrifice_invocation` dans `EFFECT_TYPES`.
 2. `combat/state.ts` : `...summonState()` ; `combat/combat.ts` : `uidSeq` sur `Combat`.

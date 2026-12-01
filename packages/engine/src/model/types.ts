@@ -108,6 +108,8 @@ export const EFFECT_TYPES = [
   'charme',
   'atk_charme',
   'peau',
+  'invocation',
+  'sacrifice_invocation',
 ] as const;
 export type EffectType = (typeof EFFECT_TYPES)[number];
 

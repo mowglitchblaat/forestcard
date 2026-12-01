@@ -60,6 +60,7 @@ import {
   transcendencePurifies,
 } from '../mechanics/transcendence.ts';
 import { ultimate } from '../mechanics/ultimates.ts';
+import { summonBoostStrike, summonGuardStrike, summonsAtStart, summonsEnd } from '../mechanics/summon.ts';
 import { aliveAtEnd, aliveAtStart, countTurn, everyTurnPassives } from './turn.ts';
 import { knellRises } from '../mechanics/knell.ts';
 import { stormAtStart } from '../mechanics/storm.ts';
@@ -101,6 +102,7 @@ const START_OF_TURN: TurnStep[] = [
   knellRises, // the knell's shadow rises, and may take the card
   counterAtStart, // reads the hits taken since its last turn, then resets them
   regensAtStart,
+  summonsAtStart, // its creatures act (mechanics/summon.ts)
   theftsAtStart,
   transcendenceAtStart, // levels before the attack
   programmingAtStart,
@@ -134,6 +136,7 @@ const STRIKE: StrikeStep[] = [
   dodge, // a dodge cancels the strike and its effects
   swallowAttempt, // third successful attack: swallowing replaces the damage
   strikePower,
+  summonBoostStrike, // a sacrificed creature's power, on this strike
   terrainStrike, // the terrain favours this card: more damage
   dischargeStrike, // the charged attack of an accumulator
   headshotStrike, // a headshot (a critical hit) comes before the block and the reductions
@@ -142,6 +145,7 @@ const STRIKE: StrikeStep[] = [
   scytheStrike, // a scythe: more on a target that lost HP
   laserStrike, // a laser: more on a target with its HP
   charmedStrike, // a charmed card holds back: 0 to 65 % of its strike (mechanics/charm.ts)
+  summonGuardStrike, // a protector creature takes the strike first (mechanics/summon.ts)
   shieldStrike, // a sedimentation shield takes the strike first, before the block and the reductions
   blockOrReduce,
   gainedDefenses, // block chance and reduction gained (mutation, reaction passive)
@@ -208,6 +212,7 @@ const END_OF_TURN: TurnStep[] = [
   charmEnd,
   skinsEnd, // a skin given for a few turns
   magicDurationEnd, // a magic with a duration is spent
+  summonsEnd, // its creatures' turns count down
 ];
 
 // ── The skeletons ──
