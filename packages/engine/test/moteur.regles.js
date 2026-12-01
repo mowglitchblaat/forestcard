@@ -2275,3 +2275,70 @@ test('charme : une rage brise le charme', () => {
   const apres = r.journal.slice(r.journal.indexOf(brise[0]));
   assert.equal(apres.filter(e => e.k === 'charme_coup').length, 0, 'plus aucun coup retenu ensuite');
 });
+
+// ================= Invocation de créature (décembre 2026) =================
+test('invocation offensive : agit au tour suivant, X dégâts par tour pendant X tours, puis disparaît', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Appel', { type: 'invocation', sorte: 'offensif', val: 8, tours: 3 })], [C('B', 1, SOLIDE)], { regles: { maxTours: 16, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'invocation' && e.c === 0).length, 1, 'une créature invoquée');
+  const actions = lignes(r, e => e.k === 'invocation_action' && e.c === 0);
+  assert.equal(actions.length, 3, 'elle agit 3 tours');
+  for (const e of actions) assert.equal(e.n, 8);
+  assert.ok(indexDe(r, /invoque/) < r.journal.indexOf(actions[0]) - 1, "elle n'agit pas le tour où elle arrive");
+  assert.equal(lignes(r, e => e.k === 'invocation_fin' && e.r === 'expired').length, 1, 'puis elle disparaît');
+});
+
+test('invocation protectrice : encaisse les coups de l\'attaque de base jusqu\'à épuisement', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Gardien', { type: 'invocation', sorte: 'protecteur', val: 25 })], [C('B', 10, SOLIDE)], { regles: { maxTours: 16, maxProlong: 0 } });
+  const abs = lignes(r, e => e.k === 'invocation_absorbe' && e.c === 0);
+  assert.ok(abs.length >= 1);
+  assert.equal(abs.reduce((s, e) => s + e.n, 0), 25, 'elle absorbe 25 en tout');
+  assert.equal(lignes(r, e => e.k === 'invocation_fin' && e.r === 'spent').length, 1, 'puis elle tombe');
+});
+
+test('invocation de soutien : soigne son maître chaque tour', () => {
+  const r = combat([C('A', 1, 500), MAG('Esprit', { type: 'invocation', sorte: 'soutien', val: 5, tours: 2 })], [C('B', 20, SOLIDE)], { regles: { maxTours: 12, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'invocation_action' && e.s === 'support').length, 2);
+});
+
+test('invocation : le gel du maître fait sauter l\'action de ses créatures', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Appel', { type: 'invocation', sorte: 'offensif', val: 8, tours: 4 })], [C('B', 1, SOLIDE, { passif: { type: 'gel', chance: 100 } })], { regles: { maxTours: 16, maxProlong: 0 } });
+  assert.ok(lignes(r, e => e.k === 'invocation_bloquee' && e.r === 'frost').length > 0);
+});
+
+test('invocation : une brûlure posée sur le maître fait brûler ses larves', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Nuée', { type: 'invocation', sorte: 'larve', val: 3, tours: 6 })], [C('B', 1, SOLIDE, { passif: { type: 'brulure', chance: 100, niveau: 1, tours: 2 } })], { regles: { maxTours: 8, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'invocation_fin' && e.r === 'burned' && e.c === 0).length, 1, 'la larve part en fumée');
+  assert.equal(lignes(r, e => e.k === 'invocation_action' && e.c === 0).length, 0, "elle n'a pas eu le temps d'agir");
+});
+
+test('invocation : un souffle touche d\'abord la protectrice, puis le maître', () => {
+  let vus = 0;
+  for (let seed = 1; seed <= 20; seed++) {
+    const r = combat([C('A', 1, SOLIDE), MAG('Gardien', { type: 'invocation', sorte: 'protecteur', val: 25 })], [C('B', 1, SOLIDE), MAG('Souffle', { type: 'souffle', val: 50 })], { seed, regles: { maxTours: 2, maxProlong: 0 } });
+    if (indexDe(r, /invoque/) > indexDe(r, /souffle de/)) continue; // le souffle est passé avant la créature
+    vus++;
+    const abs = lignes(r, e => e.k === 'invocation_absorbe' && e.c === 0);
+    assert.equal(abs[0].n, 25, 'la protectrice encaisse le souffle');
+    assert.equal(lignes(r, e => e.k === 'invocation_fin' && e.r === 'breath').length, 1, 'puis elle est balayée');
+    assert.equal(lignes(r, e => e.k === 'souffle' && e.c === 0)[0].n, 25, 'le maître prend le reste');
+  }
+  assert.ok(vus > 0);
+});
+
+test('invocation (passif) : en entrant en jeu, la carte invoque sa créature', () => {
+  const r = combat([C('A', 1, SOLIDE, { passif: { type: 'invocation', sorte: 'offensif', val: 8, tours: 2 } })], [C('B', 1, SOLIDE)], { regles: { maxTours: 8, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'invocation' && e.c === 0).length, 1);
+  assert.equal(lignes(r, e => e.k === 'invocation_action' && e.c === 0).length, 2);
+});
+
+test('invocation : le plafond refuse une 2e créature de la même sorte', () => {
+  const r = combat([C('A', 1, SOLIDE, { passif: { type: 'invocation', sorte: 'offensif', val: 8, tours: 6 } }), MAG('Appel', { type: 'invocation', sorte: 'offensif', val: 8, tours: 3 })], [C('B', 1, SOLIDE)], { regles: { maxTours: 4, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'invocation' && e.c === 0).length, 1);
+  assert.equal(lignes(r, e => e.k === 'invocation_refusee' && e.c === 0).length, 1);
+});
+
+test('invocation (piège) : quand l\'adversaire attaque, une créature protectrice arrive', () => {
+  const r = combat([C('A', 1, SOLIDE), PIE('Embuscade', { type: 'adv_attaque', coups: 1 }, { type: 'invocation', sorte: 'protecteur', val: 25 }, 1)], [C('B', 10, SOLIDE)], { regles: { maxTours: 8, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'invocation' && e.c === 0).length, 1);
+  assert.ok(lignes(r, e => e.k === 'invocation_absorbe' && e.c === 0).length > 0);
+});

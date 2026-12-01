@@ -32,6 +32,15 @@ export const EDITOR_FIELDS = {
     'n',
   ],
   val: ['Valeur', 'n'],
+  sorte: [
+    'Invocation : sorte de créature (offensive : dégâts par tour ; protectrice : absorbe ; soutien : soigne par tour ; larve : dégâts, cumulables)',
+    ['offensif', 'protecteur', 'soutien', 'larve'],
+  ],
+  nbmax: [
+    'Invocation : créatures de cette sorte au maximum dans le camp (1 par défaut, larves 3, 5 au plus)',
+    'n',
+  ],
+  sacrif: ['Sacrifice : ce que rapporte la créature sacrifiée', ['soin', 'puissance']],
   conso: [
     "Détonation : % des dégâts restants des statuts infligés d'un coup (100 par défaut ; les statuts sont purgés dans tous les cas)",
     'n',
@@ -212,6 +221,13 @@ export type EditorEntry = readonly [label: string, ...fields: FieldKey[]];
 // The programming passive is chosen in this list, but set in its own form (its chance, and lists of
 // programmable passives and ultimes taken from this list and EDITOR_ULTIMATES).
 export const EDITOR_PASSIVES: Record<PassiveType, EditorEntry> = {
+  invocation: [
+    '🐾 Invocation de créature : en entrant en jeu, invoque une créature (sorte au choix) qui agit à partir du tour suivant ; Valeur = dégâts ou soin par tour, ou absorption de la protectrice (vide : 8 / 5 / 25 / 3) ; pendant X tours (3 par défaut)',
+    'sorte',
+    'val',
+    'tours',
+    'nbmax',
+  ],
   programmation: [
     '⚙️ Programmation (collection mécanique) : se règle dans le cadre bleu qui apparaît juste en dessous',
   ],
@@ -514,6 +530,18 @@ export const EDITOR_PASSIVES: Record<PassiveType, EditorEntry> = {
 };
 
 export const EDITOR_ULTIMATES: { readonly [K in EffectType]?: EditorEntry } = {
+  invocation: [
+    '🐾 Invocation de créature : invoque une créature (sorte au choix) qui agit à partir du tour suivant ; Valeur = dégâts ou soin par tour, ou absorption de la protectrice (vide : 8 / 5 / 25 / 3) ; pendant X tours (3 par défaut)',
+    'sorte',
+    'val',
+    'tours',
+    'nbmax',
+  ],
+  sacrifice_invocation: [
+    '🐾 Sacrifice : sacrifie sa dernière créature invoquée ; soin : soigne X PV ; puissance : +X % sur son prochain coup',
+    'sacrif',
+    'val',
+  ],
   fauche: [
     "🪓 Fauche : un coup à part de X % de l'ATQ (100 par défaut), jusqu'à +X % selon les PV manquants de la cible",
     'pctatq',
@@ -834,6 +862,18 @@ export const EDITOR_ULTIMATES: { readonly [K in EffectType]?: EditorEntry } = {
 };
 
 export const EDITOR_MAGICS: { readonly [K in EffectType]?: EditorEntry } = {
+  invocation: [
+    '🐾 Invocation de créature : invoque une créature (sorte au choix) qui agit à partir du tour suivant ; Valeur = dégâts ou soin par tour, ou absorption de la protectrice (vide : 8 / 5 / 25 / 3) ; pendant X tours (3 par défaut)',
+    'sorte',
+    'val',
+    'tours',
+    'nbmax',
+  ],
+  sacrifice_invocation: [
+    '🐾 Sacrifice : sacrifie sa dernière créature invoquée ; soin : soigne X PV ; puissance : +X % sur son prochain coup',
+    'sacrif',
+    'val',
+  ],
   fauche: [
     "🪓 Fauche : un coup à part de X % de l'ATQ (100 par défaut), jusqu'à +X % selon les PV manquants de la cible",
     'pctatq',

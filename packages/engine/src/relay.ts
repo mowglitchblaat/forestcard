@@ -38,6 +38,7 @@ import { TURN } from './combat/moments.ts';
 import type { Side } from './combat/state.ts';
 import { settleMagicCancellations } from './mechanics/magic-cancel.ts';
 import { drawTerrain, terrainPassives } from './mechanics/terrain.ts';
+import { summonPassives } from './mechanics/summon.ts';
 import { revealMagic } from './mechanics/magic-timing.ts';
 import { endControl, payControl, puppetFell, takeControl } from './mechanics/threads.ts';
 import { triggersOf } from './mechanics/triggers.ts';
@@ -230,6 +231,7 @@ export function simulateRelay(
 // As in simulate.ts: magic cancellation settled first, then each magic of `order` acts.
 function revealMagics(c: ReturnType<typeof createCombat>, order: Side[]): void {
   terrainPassives(c, order); // cards coming into play invoke their terrain (mechanics/terrain.ts)
+  summonPassives(c, order); // and call their creature (mechanics/summon.ts)
   settleMagicCancellations(c, order);
   order.forEach((s) => {
     if (

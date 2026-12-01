@@ -345,6 +345,28 @@ const fr = (n: number): string => String(n).replace('.', ',');
 const leftCard = (c: Card | null | undefined) =>
   c && !c.vide ? { nom: c.nom, img: c.image || null } : null;
 
+// Summons (mechanics/summon.ts): the default name of each kind, and what its power means.
+const SUMMON_NAMES = {
+  offensive: 'une créature offensive',
+  protector: 'une créature protectrice',
+  support: 'une créature de soutien',
+  larva: 'une larve',
+} as const;
+const SUMMON_POWER = {
+  offensive: (n: number) => `${n} dégâts par tour`,
+  protector: (n: number) => `absorbe ${n} dégâts`,
+  support: (n: number) => `soigne ${n} PV par tour`,
+  larva: (n: number) => `${n} dégâts par tour`,
+} as const;
+const SUMMON_ENDS = {
+  expired: 'disparaît',
+  spent: "s'effondre, sa protection est épuisée",
+  burned: 'part en fumée',
+  breath: 'est balayée par le souffle',
+  cut: 'est tranchée',
+  sacrificed: 'est sacrifiée',
+} as const;
+
 export function project(event: DomainEvent, view: CombatView): JournalLine | null {
   const sides = view.sides;
   const at = (i: number) => sides[i] as (typeof sides)[number];
@@ -1691,6 +1713,59 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
         t: 'statut',
         txt: `${name(e.side)} est piégé par un gag${e.stacked ? ' (encore plus longtemps)' : ''} : marteau ${e.hammer} %, TNT ${e.tnt} %, peau de banane ${e.banana} % (${turns(e.turns)}) !`,
         o: { c: e.side, k: 'gag' },
+      };
+    case 'summoned':
+      return {
+        t: 'statut',
+        txt: `${name(e.side)} invoque ${e.name === e.kind ? SUMMON_NAMES[e.kind] : e.name} (${SUMMON_POWER[e.kind](e.power)}${e.kind === 'protector' ? '' : `, ${turns(e.turns)}`})`,
+        o: {
+          c: e.side,
+          k: 'invocation',
+          id: e.uid,
+          s: e.kind,
+          nom: e.name,
+          n: e.power,
+          tours: e.turns,
+        },
+      };
+    case 'summonRefused':
+      return {
+        t: 'statut',
+        txt: `${name(e.side)} ne peut pas invoquer une créature de plus`,
+        o: { c: e.side, k: 'invocation_refusee', s: e.kind },
+      };
+    case 'summonActed':
+      return {
+        t: e.kind === 'support' ? 'statut' : 'degats',
+        txt:
+          e.kind === 'support'
+            ? `La créature de ${name(e.side)} le soigne`
+            : `La créature de ${name(e.side)} attaque : ${e.amount} dégâts`,
+        o: { c: e.side, k: 'invocation_action', id: e.uid, s: e.kind, n: e.amount },
+      };
+    case 'summonSkipped':
+      return {
+        t: 'statut',
+        txt: `La créature de ${name(e.side)} ${e.reason === 'frost' ? 'est prise dans la glace' : 'est étourdie'} et n'agit pas`,
+        o: { c: e.side, k: 'invocation_bloquee', id: e.uid, r: e.reason },
+      };
+    case 'summonAbsorbed':
+      return {
+        t: 'bloque',
+        txt: `La créature protectrice de ${name(e.side)} encaisse ${e.amount} dégâts (reste ${e.left})`,
+        o: { c: e.side, k: 'invocation_absorbe', id: e.uid, n: e.amount, reste: e.left },
+      };
+    case 'summonEnded':
+      return {
+        t: 'finstatut',
+        txt: `La créature de ${name(e.side)} ${SUMMON_ENDS[e.reason]}`,
+        o: { c: e.side, k: 'invocation_fin', id: e.uid, r: e.reason },
+      };
+    case 'summonSacrificed':
+      return {
+        t: 'statut',
+        txt: `${name(e.side)} sacrifie sa créature${e.mode === 'puissance' ? ` : +${e.amount} % sur son prochain coup` : e.mode === 'soin' ? '' : ' pour se purifier'}`,
+        o: { c: e.side, k: 'invocation_sacrifice', id: e.uid, m: e.mode, n: e.amount },
       };
     case 'charmed':
       return {
