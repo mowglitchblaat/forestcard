@@ -1,0 +1,33 @@
+# Invocation V1 : brouillon (branche `invocation-v1`, rien en ligne)
+
+État au 1er décembre 2026. Le module `packages/engine/src/mechanics/summon.ts` contient la règle complète de la V1, **pas encore branchée** dans le moteur : aucun combat ne change tant qu'elle n'est pas raccordée.
+
+## Règles retenues avec l'auteur
+
+- Une invocation est un **état de combat**, pas une carte : le trio combattant / magie / piège ne change pas.
+- **Pas de PV en V1**, pas de ciblage direct : l'offensive et le soutien vivent X tours du maître, la protectrice vit tant qu'il lui reste de l'absorption.
+- Quatre sortes : offensive (8 dégâts / tour), protectrice (absorbe 25), soutien (soigne 5 / tour), larve (3 dégâts, cumulables jusqu'à 3). Valeurs par défaut si l'admin laisse `val` vide.
+- Agit au tour **suivant** sa création. Plafond 1 par camp (larves 3, réglable avec `max`, 5 au plus). Au-delà : refusée, sauf les larves qui renouvellent l'essaim.
+- Ses actions ne déclenchent pas les passifs de frappe du maître.
+- Disparaît à expiration, absorption épuisée, ou départ du maître (relais, mort) : l'état vit sur la carte du maître.
+- **Contre-jeu par les mécaniques existantes** : gel sur le maître → ses créatures sautent leur action ; brûlure posée sur le maître → les larves brûlent ; souffle → touche d'abord les créatures ; Tranchant I/II/III → coupe 1/2/3 créatures.
+- **Sacrifice** (`sacrifice_invocation`) : le maître consomme sa dernière créature pour se soigner (`soin`), renforcer sa prochaine frappe de X % (`puissance`) ou retirer un statut négatif (`purge`, à finir).
+- Prévu ensuite : identités par collection (larves Xénoptera boostées par le terrain Essaim, drones Méca programmables, shikigami Nihon, goule Horreurs, pantin Marionnettia, personnage Bibliothèque) ; V2 : invocation chez l'adversaire, familier permanent à niveaux, dernière volonté.
+
+## Questions encore ouvertes
+
+1. Maître étourdi : ses créatures agissent quand même ? (par défaut oui, `SUMMONS_ACT_WHEN_STUNNED`)
+2. La protectrice bloque-t-elle les ultimes ? (V1 : attaque de base seulement)
+
+## Reste à faire pour brancher (guide `ajouter-un-effet.md`)
+
+1. `model/types.ts` : `invocation`, `sacrifice_invocation` dans `EFFECT_TYPES`.
+2. `combat/state.ts` : `...summonState()` ; `combat/combat.ts` : `uidSeq` sur `Combat`.
+3. `combat/effects.ts` : `...summon` dans le registre.
+4. `combat/moments.ts` : `summonsAtStart` après `regensAtStart` ; `summonBoostStrike` après `strikePower` ; `summonGuardStrike` après `shieldStrike` ; `summonsEnd` dans `END_OF_TURN`.
+5. Crochets : `summonsBurned` (brûlure), `summonsBreath` (souffle), `summonsCut` (Tranchant).
+6. `events.ts` : déplacer `SummonEvent` dans `DomainEvent`, `TRIGGER_FACT` à `null`, retirer le cast `say`.
+7. `packages/journal/src/project.ts` : lignes du journal ; `packages/describe` : textes et éditeur admin (`sorte`, `val`, `tours`, `max`, `nom`).
+8. Carte synthétique pour l'iso, tests de règles, glossaire.
+9. Overlay 3D : apparition, action, absorption, disparition, petites vignettes à côté de la carte.
+10. Passif d'invocation (au début du combat / à un seuil de PV), puis vérification à seed identique que les combats existants ne bougent pas.
