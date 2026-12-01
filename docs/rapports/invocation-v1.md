@@ -32,3 +32,7 @@
 8. Carte synthétique pour l'iso, tests de règles, glossaire.
 9. Overlay 3D : apparition, action, absorption, disparition, petites vignettes à côté de la carte.
 10. Passif d'invocation (au début du combat / à un seuil de PV), puis vérification à seed identique que les combats existants ne bougent pas.
+
+## Affichage (décision de l'auteur, 1er décembre 2026)
+
+Les créatures apparaissent **sur le terrain**, dans la scène du combat (`packages/overlay-3d/src/scenes/terrain.ts`), devant chaque combattant, pas en vignettes collées à la carte. Le moteur n'a pas besoin de position : il émet `summoned` (avec `uid`, `kind`, `name`) et l'overlay place la créature du côté de son maître. Point à vérifier : la lisibilité avec le décor du terrain, les ceintures et les statuts. Le nom « Invocation de terrain » existe déjà dans l'éditeur : appeler la nouvelle mécanique « Invocation de créature ».
