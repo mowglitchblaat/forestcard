@@ -714,6 +714,46 @@ export type DomainEvent =
   // target resisted an effect's charm (by: the card that tried); a charmed card's strike holds back
   // (side: the charmed attacker; pct: the share of its damage it still deals, 0 to 65; before, after:
   // the strike's damage).
+  // Summon (mechanics/summon.ts): a creature appears on side (uid: its id; kind; name: its identity;
+  // power: damage, heal or absorption; turns), is refused (over the cap), acts (amount dealt or
+  // healed), skips its act (its owner frozen or stunned), absorbs a strike (left: absorption left), is
+  // gone (reason), or is sacrificed by its owner (mode, amount).
+  | {
+      type: 'summoned';
+      side: SideIndex;
+      uid: number;
+      kind: 'offensive' | 'protector' | 'support' | 'larva';
+      name: string;
+      power: number;
+      turns: number;
+    }
+  | {
+      type: 'summonRefused';
+      side: SideIndex;
+      kind: 'offensive' | 'protector' | 'support' | 'larva';
+    }
+  | {
+      type: 'summonActed';
+      side: SideIndex;
+      uid: number;
+      kind: 'offensive' | 'protector' | 'support' | 'larva';
+      amount: number;
+    }
+  | { type: 'summonSkipped'; side: SideIndex; uid: number; reason: 'frost' | 'stun' }
+  | { type: 'summonAbsorbed'; side: SideIndex; uid: number; amount: number; left: number }
+  | {
+      type: 'summonEnded';
+      side: SideIndex;
+      uid: number;
+      reason: 'expired' | 'spent' | 'burned' | 'breath' | 'cut' | 'sacrificed';
+    }
+  | {
+      type: 'summonSacrificed';
+      side: SideIndex;
+      uid: number;
+      mode: 'soin' | 'puissance' | 'purge';
+      amount: number;
+    }
   | { type: 'charmed'; side: SideIndex; stacked: boolean; turns: number }
   | { type: 'charmResisted'; side: SideIndex; by: SideIndex }
   // side's rage broke its charm (mechanics/rage.ts)

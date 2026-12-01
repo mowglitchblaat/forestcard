@@ -30,6 +30,12 @@ export type EffectData = {
   fois?: Num;
   every?: Num;
   max?: Num;
+  // Summons (mechanics/summon.ts): the creature's kind, its identity, the cap of its kind on a side,
+  // and what a sacrifice gives.
+  sorte?: string;
+  nom?: string;
+  nbmax?: Num;
+  sacrif?: string;
 
   // Revive, rage and fatigue.
   pctrev?: Num;

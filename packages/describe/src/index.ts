@@ -25,6 +25,41 @@ import {
 import { EDITOR_CONDITIONS, EDITOR_MAGICS, EDITOR_PASSIVES, EDITOR_ULTIMATES } from './editor.ts';
 import { plaqueLines } from './plaque.ts';
 
+// Summons (mechanics/summon.ts).
+const SUMMON_KIND: Record<string, string> = {
+  offensif: 'une créature offensive',
+  protecteur: 'une créature protectrice',
+  soutien: 'une créature de soutien',
+  larve: 'une larve',
+};
+const SUMMON_DEFAULT: Record<string, number> = {
+  offensif: 8,
+  protecteur: 25,
+  soutien: 5,
+  larve: 3,
+};
+function summonTxt(e: EffectData): string {
+  const kind = SUMMON_KIND[String(e.sorte || '')] ? String(e.sorte) : 'offensif';
+  const v = nz(e.val) || (SUMMON_DEFAULT[kind] as number);
+  const t = nz(e.tours) || 3;
+  const what =
+    kind === 'protecteur'
+      ? `qui encaisse ${v} dégâts de l'attaque de base à sa place`
+      : kind === 'soutien'
+        ? `qui le soigne de ${v} PV par tour pendant ${trs(t)}`
+        : `qui inflige ${v} dégâts par tour à l'adversaire pendant ${trs(t)}`;
+  return `Invoque ${SUMMON_KIND[kind]} ${what}, à partir de son tour suivant`;
+}
+function sacrificeTxt(e: EffectData): string {
+  const v = nz(e.val);
+  const gain =
+    e.sacrif === 'puissance'
+      ? `+${v} % de dégâts sur son prochain coup`
+      : e.sacrif === 'purge'
+        ? 'retire un statut négatif'
+        : `soigne ${v} PV`;
+  return `Sacrifie sa dernière créature invoquée : ${gain}`;
+}
 export * from './categories.ts';
 // The default status levels (engine model/levels.ts), for the admin's level table.
 export { DEFAULT_LEVELS } from '@forestcard/engine';
@@ -428,6 +463,8 @@ const PASSIVE_TEXT: Record<PassiveType, (p: Fx, x: PassiveContext) => string> = 
   charme: (p, { c }) =>
     `Charme : ${c} % de chances, à chaque coup, de charmer la cible (${charmTxt(p)})`,
   peau: (p) => skinTxt(p),
+  invocation: (p) =>
+    `En entrant en jeu : ${summonTxt(p).charAt(0).toLowerCase()}${summonTxt(p).slice(1)}`,
   fauche: (p) =>
     `Fauche : ${scalingChance(p)} % de chances, à chaque coup, de déchirer la cible : ${scytheBonus(p)}`,
   laser: (p) => `Tir laser : ${scalingChance(p)} % de chances, à chaque coup : ${laserBonus(p)}`,
@@ -730,6 +767,8 @@ const EFFECT_TEXT: Record<EffectType, (e: Fx, x: EffectContext) => string[]> = {
     `Charme : ${isEmpty(e.chance) ? 100 : nz(e.chance)} % de chances de charmer ${ciblT(e)} (${charmTxt(e)})`,
   ],
   atk_charme: attackEffect,
+  invocation: (e) => [summonTxt(e)],
+  sacrifice_invocation: (e) => [sacrificeTxt(e)],
   peau: (e) => [
     `Couvre son combattant d'une ${skinTxt(e).charAt(0).toLowerCase()}${skinTxt(e).slice(1)}${nz(e.tours) > 0 ? `, pendant ${trs(nz(e.tours))}` : " jusqu'à la fin du combat"}`,
   ],
