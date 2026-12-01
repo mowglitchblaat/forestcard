@@ -34,7 +34,7 @@ Types et données (`sorte`, `nom`, `plafond`, `sacrif`), état, registre des eff
 6. `events.ts` : déplacer `SummonEvent` dans `DomainEvent`, `TRIGGER_FACT` à `null`, retirer le cast `say`.
 7. `packages/journal/src/project.ts` : lignes du journal ; `packages/describe` : textes et éditeur admin (`sorte`, `val`, `tours`, `max`, `nom`).
 8. Carte synthétique pour l'iso, tests de règles, glossaire.
-9. Overlay 3D : apparition, action, absorption, disparition, petites vignettes à côté de la carte.
+9. Overlay 3D : premier jet écrit (`packages/overlay-3d/src/scenes/summons.ts`, mini-cartes sous le combattant, pictogramme par sorte, chiffres, apparition, bond, secousse, disparition) ; **pas encore vu à l'écran ni vérifié par le compilateur** (pas d'installation ici) : à regarder dans `combat-3d.html` avec un combat de test.
 10. Passif à un seuil de PV (le passif « en entrant en jeu » est fait), puis vérification à seed identique que les combats existants ne bougent pas.
 
 ## Affichage (décision de l'auteur, 1er décembre 2026)
