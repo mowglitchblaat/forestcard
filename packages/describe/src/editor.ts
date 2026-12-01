@@ -41,8 +41,8 @@ export const EDITOR_FIELDS = {
     'n',
   ],
   // The creatures whose drawing is in assets/cadres/creature-<name>.webp (packages/overlay-3d
-  // scenes/summons.ts); aucune: the kind's pictogram.
-  nom: ['Invocation : dessin de la créature', ['aucune', 'larve-mille-vies']],
+  // scenes/summons.ts); pictogramme: none, the kind's pictogram.
+  nom: ['Invocation : dessin de la créature', ['pictogramme', 'larve-mille-vies']],
   sacrif: ['Sacrifice : ce que rapporte la créature sacrifiée', ['soin', 'puissance']],
   conso: [
     "Détonation : % des dégâts restants des statuts infligés d'un coup (100 par défaut ; les statuts sont purgés dans tous les cas)",
