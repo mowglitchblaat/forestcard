@@ -3,14 +3,17 @@
 // journal's lines (k: invocation, invocation_action, invocation_absorbe, invocation_bloquee,
 // invocation_fin, invocation_sacrifice) and draws nothing else.
 //
-// Until the author gives a creature its drawing, each kind shows a pictogram: a sword (offensive), a
+// A creature with a drawing (`nom`, assets/cadres/creature-<nom>.webp) shows it; else its kind shows a pictogram: a sword (offensive), a
 // shield (protector), a heart (support), a larva. The numbers sit on the card: its power and its
 // turns left, or the protector's absorption left.
 
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
 import { COMBAT } from '../config/combat.ts';
 import { detach, tween, wait } from '../engine/time.ts';
 import type { CombatLine } from '../input/combat-message.ts';
+
+// A creature's drawing (assets/cadres), by the name the admin gives it (`nom`).
+export const creatureKey = (name: string): string => `cadres/creature-${name}.webp`;
 
 type Kind = 'offensive' | 'protector' | 'support' | 'larva';
 
@@ -40,9 +43,15 @@ export class CombatSummons {
   private readonly minis: [Mini[], Mini[]] = [[], []];
   private fighters: [string, string] = ['', ''];
   private readonly resolution: number;
+  private readonly textures: Readonly<Record<string, Texture>>;
 
-  constructor(o: { parent: Container; resolution: number }) {
+  constructor(o: {
+    parent: Container;
+    resolution: number;
+    textures: Readonly<Record<string, Texture>>;
+  }) {
     this.resolution = o.resolution;
+    this.textures = o.textures;
     o.parent.addChild(this.root);
   }
 
@@ -61,7 +70,14 @@ export class CombatSummons {
     const mini = this.minis[side].find((m) => m.uid === uid) ?? null;
     switch (l.k) {
       case 'invocation':
-        return this.add(side, uid, kindOf(l.raw['s']), num(l.raw['n']), num(l.raw['tours']));
+        return this.add(
+          side,
+          uid,
+          kindOf(l.raw['s']),
+          num(l.raw['n']),
+          num(l.raw['tours']),
+          typeof l.raw['nom'] === 'string' ? l.raw['nom'] : '',
+        );
       case 'invocation_action':
         if (mini) await this.act(side, mini);
         return;
@@ -82,7 +98,14 @@ export class CombatSummons {
     return mini.kind === 'protector' ? `${mini.power}` : `${mini.power} · ${mini.turns}t`;
   }
 
-  private async add(side: 0 | 1, uid: number, kind: Kind, power: number, turns: number) {
+  private async add(
+    side: 0 | 1,
+    uid: number,
+    kind: Kind,
+    power: number,
+    turns: number,
+    name: string,
+  ) {
     const look = LOOK[kind];
     const root = new Container();
     const face = new Graphics()
@@ -108,7 +131,21 @@ export class CombatSummons {
       },
     });
     label.y = CARD.h / 2 - 22;
-    root.addChild(face, icon, label);
+    root.addChild(face);
+    // its drawing, when the author gave one: it fills the card, under its edge and its numbers
+    const tex = name ? this.textures[creatureKey(name)] : undefined;
+    if (tex) {
+      const art = new Sprite({ texture: tex, anchor: 0.5 });
+      art.scale.set(Math.max((CARD.w - 6) / tex.width, (CARD.h - 6) / tex.height));
+      const mask = new Graphics()
+        .roundRect(-CARD.w / 2 + 3, -CARD.h / 2 + 3, CARD.w - 6, CARD.h - 6, 8)
+        .fill(0xffffff);
+      art.mask = mask;
+      const edge = new Graphics()
+        .roundRect(-CARD.w / 2, -CARD.h / 2, CARD.w, CARD.h, 10)
+        .stroke({ color: look.edge, width: 3 });
+      root.addChild(art, mask, edge, label);
+    } else root.addChild(icon, label);
     const mini: Mini = { uid, kind, root, label, power, turns };
     this.minis[side].push(mini);
     this.root.addChild(root);

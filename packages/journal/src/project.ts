@@ -1717,7 +1717,7 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
     case 'summoned':
       return {
         t: 'statut',
-        txt: `${name(e.side)} invoque ${e.name === e.kind ? SUMMON_NAMES[e.kind] : e.name} (${SUMMON_POWER[e.kind](e.power)}${e.kind === 'protector' ? '' : `, ${turns(e.turns)}`})`,
+        txt: `${name(e.side)} invoque ${SUMMON_NAMES[e.kind]} (${SUMMON_POWER[e.kind](e.power)}${e.kind === 'protector' ? '' : `, ${turns(e.turns)}`})`,
         o: {
           c: e.side,
           k: 'invocation',
