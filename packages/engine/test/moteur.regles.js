@@ -2304,3 +2304,23 @@ test('invocation : le gel du maître fait sauter l\'action de ses créatures', (
   const r = combat([C('A', 1, SOLIDE), MAG('Appel', { type: 'invocation', sorte: 'offensif', val: 8, tours: 4 })], [C('B', 1, SOLIDE, { passif: { type: 'gel', chance: 100 } })], { regles: { maxTours: 16, maxProlong: 0 } });
   assert.ok(lignes(r, e => e.k === 'invocation_bloquee' && e.r === 'frost').length > 0);
 });
+
+test('invocation : une brûlure posée sur le maître fait brûler ses larves', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Nuée', { type: 'invocation', sorte: 'larve', val: 3, tours: 6 })], [C('B', 1, SOLIDE, { passif: { type: 'brulure', chance: 100, niveau: 1, tours: 2 } })], { regles: { maxTours: 8, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'invocation_fin' && e.r === 'burned' && e.c === 0).length, 1, 'la larve part en fumée');
+  assert.equal(lignes(r, e => e.k === 'invocation_action' && e.c === 0).length, 0, "elle n'a pas eu le temps d'agir");
+});
+
+test('invocation : un souffle touche d\'abord la protectrice, puis le maître', () => {
+  let vus = 0;
+  for (let seed = 1; seed <= 20; seed++) {
+    const r = combat([C('A', 1, SOLIDE), MAG('Gardien', { type: 'invocation', sorte: 'protecteur', val: 25 })], [C('B', 1, SOLIDE), MAG('Souffle', { type: 'souffle', val: 50 })], { seed, regles: { maxTours: 2, maxProlong: 0 } });
+    if (indexDe(r, /invoque/) > indexDe(r, /souffle de/)) continue; // le souffle est passé avant la créature
+    vus++;
+    const abs = lignes(r, e => e.k === 'invocation_absorbe' && e.c === 0);
+    assert.equal(abs[0].n, 25, 'la protectrice encaisse le souffle');
+    assert.equal(lignes(r, e => e.k === 'invocation_fin' && e.r === 'breath').length, 1, 'puis elle est balayée');
+    assert.equal(lignes(r, e => e.k === 'souffle' && e.c === 0)[0].n, 25, 'le maître prend le reste');
+  }
+  assert.ok(vus > 0);
+});
