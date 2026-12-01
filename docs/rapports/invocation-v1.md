@@ -14,10 +14,11 @@
 - **Sacrifice** (`sacrifice_invocation`) : le maître consomme sa dernière créature pour se soigner (`soin`), renforcer sa prochaine frappe de X % (`puissance`) ou retirer un statut négatif (`purge`, à finir).
 - Prévu ensuite : identités par collection (larves Xénoptera boostées par le terrain Essaim, drones Méca programmables, shikigami Nihon, goule Horreurs, pantin Marionnettia, personnage Bibliothèque) ; V2 : invocation chez l'adversaire, familier permanent à niveaux, dernière volonté.
 
-## Questions encore ouvertes
+## Décisions de l'auteur (1er décembre 2026)
 
-1. Maître étourdi : ses créatures agissent quand même ? (par défaut oui, `SUMMONS_ACT_WHEN_STUNNED`)
-2. La protectrice bloque-t-elle les ultimes ? (V1 : attaque de base seulement)
+1. Maître étourdi : **ses créatures agissent quand même** (`SUMMONS_ACT_WHEN_STUNNED = true`). Le contre passe par les attaques de zone.
+2. La protectrice **ne bloque pas les ultimes** (attaque de base seulement). Variante à prévoir : une **protectrice « provocatrice »** qui attire tout vers elle, ultimes compris.
+3. Attaques de zone : le **souffle** et le **tir de missiles** touchent aussi les créatures (crochet `summonsBreath`, à étendre aux missiles de `mechanics/detonation.ts`). D'autres attaques de zone viendront ensuite.
 
 ## Reste à faire pour brancher (guide `ajouter-un-effet.md`)
 

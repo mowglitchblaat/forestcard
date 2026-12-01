@@ -27,7 +27,7 @@
 //       soin: heals `val` HP; puissance: its next strike deals `val` % more; purge: removes one
 //       negative status (TODO: through mechanics/purification.ts).
 //
-// The stunned-owner rule is an open question for the author: SUMMONS_ACT_WHEN_STUNNED.
+// Decided by the author: a stunned owner's creatures still act (area attacks are the counter).
 
 import type { Attack, Strike } from '../combat/attack.ts';
 import { emit, id, opponent, type Combat } from '../combat/combat.ts';
@@ -39,7 +39,7 @@ import type { EffectData } from '../model/card.ts';
 
 export const SUMMON_HARD_CAP = 5;
 export const LARVA_CAP = 3;
-// Open question for the author: does a stunned owner's creature still act? Default: yes.
+// Decided by the author (December 1, 2026): a stunned owner's creatures still act.
 export const SUMMONS_ACT_WHEN_STUNNED = true;
 
 export type SummonKind = 'offensive' | 'protector' | 'support' | 'larva';
@@ -218,7 +218,7 @@ export function summonsBurned(c: Combat, s: Side): void {
   for (const z of s.status.summons.filter((y) => y.kind === 'larva')) end(c, s, z, 'burned');
 }
 
-// A breath (mechanics/breath.ts) on the owner: the creatures take it first. Returns what is left.
+// A breath (mechanics/breath.ts) or a missile volley (mechanics/detonation.ts) on the owner: the creatures take it first. Returns what is left.
 export function summonsBreath(c: Combat, s: Side, n: number): number {
   const larva = s.status.summons.find((y) => y.kind === 'larva');
   if (larva) end(c, s, larva, 'breath');
