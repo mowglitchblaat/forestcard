@@ -36,7 +36,7 @@ export const EDITOR_FIELDS = {
     'Invocation : sorte de créature (offensive : dégâts par tour ; protectrice : absorbe ; soutien : soigne par tour ; larve : dégâts, cumulables)',
     ['offensif', 'protecteur', 'soutien', 'larve'],
   ],
-  plafond: [
+  nbmax: [
     'Invocation : créatures de cette sorte au maximum dans le camp (1 par défaut, larves 3, 5 au plus)',
     'n',
   ],
@@ -226,7 +226,7 @@ export const EDITOR_PASSIVES: Record<PassiveType, EditorEntry> = {
     'sorte',
     'val',
     'tours',
-    'plafond',
+    'nbmax',
   ],
   programmation: [
     '⚙️ Programmation (collection mécanique) : se règle dans le cadre bleu qui apparaît juste en dessous',
@@ -535,7 +535,7 @@ export const EDITOR_ULTIMATES: { readonly [K in EffectType]?: EditorEntry } = {
     'sorte',
     'val',
     'tours',
-    'plafond',
+    'nbmax',
   ],
   sacrifice_invocation: [
     '🐾 Sacrifice : sacrifie sa dernière créature invoquée ; soin : soigne X PV ; puissance : +X % sur son prochain coup ; purge : retire un statut négatif',
@@ -867,7 +867,7 @@ export const EDITOR_MAGICS: { readonly [K in EffectType]?: EditorEntry } = {
     'sorte',
     'val',
     'tours',
-    'plafond',
+    'nbmax',
   ],
   sacrifice_invocation: [
     '🐾 Sacrifice : sacrifie sa dernière créature invoquée ; soin : soigne X PV ; puissance : +X % sur son prochain coup ; purge : retire un statut négatif',

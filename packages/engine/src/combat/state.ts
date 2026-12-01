@@ -130,6 +130,7 @@ export type Status = { turnsPlayed: number } & RageState &
   ThreadsState &
   GagState &
   CharmState &
+  SummonState &
   SkinState &
   StatsState &
   TriggerWatchState;

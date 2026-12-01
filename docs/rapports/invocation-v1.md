@@ -22,7 +22,7 @@
 
 ## Fait
 
-Types et données (`sorte`, `nom`, `plafond`, `sacrif`), état, registre des effets, étapes dans `moments.ts`, événements typés, lignes du journal, textes (`describe`), éditeur admin (ultime, magie, passif), libellés des cartes (`plaque.ts`), passif « en entrant en jeu », piège, glossaire, tests.
+Types et données (`sorte`, `nom`, `nbmax`, `sacrif`), état, registre des effets, étapes dans `moments.ts`, événements typés, lignes du journal, textes (`describe`), éditeur admin (ultime, magie, passif), libellés des cartes (`plaque.ts`), passif « en entrant en jeu », piège, glossaire, tests.
 
 ## Reste à faire (guide `ajouter-un-effet.md`)
 

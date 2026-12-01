@@ -9,12 +9,12 @@
 //   - offensive (offensif): deals `val` damage to the opponent at the start of each owner's turn;
 //   - protector (protecteur): takes the opponent's strikes first, up to `val` points, then is gone;
 //   - support (soutien): heals its owner `val` HP at the start of each owner's turn;
-//   - larva (larve): like offensive, but several can stack (cap 3, or `plafond`, 5 at most).
+//   - larva (larve): like offensive, but several can stack (cap 3, or `nbmax`, 5 at most).
 //
 // Rules:
 //   - a creature acts from the turn AFTER the one it was summoned in (`born`; summoned before the
 //     first turn, it acts on its owner's first turn);
-//   - cap per side: 1 (larvae: 3, or `plafond`, never above SUMMON_HARD_CAP); a summon over the cap is
+//   - cap per side: 1 (larvae: 3, or `nbmax`, never above SUMMON_HARD_CAP); a summon over the cap is
 //     refused (said by an event), except larvae, which refresh the oldest one's duration;
 //   - its autonomous acts never trigger the owner's on-hit passives (it does not go through attack());
 //   - it is gone when its turns run out, its absorption is spent, or its owner leaves the combat: the
@@ -72,7 +72,7 @@ const KINDS: Record<string, SummonKind> = {
 const kindOf = (e: EffectData): SummonKind => KINDS[String(e.sorte || '')] || 'offensive';
 const turnsOf = (e: EffectData): number => Math.max(1, parseInt(String(e.tours), 10) || 3);
 const capOf = (kind: SummonKind, e: EffectData): number => {
-  const asked = parseInt(String(e.plafond), 10);
+  const asked = parseInt(String(e.nbmax), 10);
   const base = kind === 'larva' ? LARVA_CAP : 1;
   return Math.min(SUMMON_HARD_CAP, asked > 0 ? asked : base);
 };
@@ -204,7 +204,7 @@ export function sacrificeEffect({ c, e, o }: EffectContext): void {
 }
 
 // The boost of a sacrifice, on the owner's next strike (a step of STRIKE, after strikePower).
-export function summonBoostStrike(c: Combat, { a }: Attack, st: Strike): StrikeFlow {
+export function summonBoostStrike(_c: Combat, { a }: Attack, st: Strike): StrikeFlow {
   if (!a.status.summonBoost || st.n <= 0) return undefined;
   st.n = Math.round((st.n * (100 + a.status.summonBoost)) / 100);
   a.status.summonBoost = 0;

@@ -34,7 +34,7 @@ export type EffectData = {
   // and what a sacrifice gives.
   sorte?: string;
   nom?: string;
-  plafond?: Num;
+  nbmax?: Num;
   sacrif?: string;
 
   // Revive, rage and fatigue.
