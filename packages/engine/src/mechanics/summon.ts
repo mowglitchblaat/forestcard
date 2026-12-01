@@ -106,7 +106,7 @@ export function summon(c: Combat, s: Side, e: EffectData): void {
   const z: Summon = {
     uid: ++c.uidSeq,
     kind,
-    name: e.nom && e.nom !== 'aucune' ? String(e.nom) : kind,
+    name: e.nom && e.nom !== 'pictogramme' ? String(e.nom) : kind,
     power: Math.max(0, +(e.val || 0) || defaultPower(kind)),
     turns,
     born: c.round,
