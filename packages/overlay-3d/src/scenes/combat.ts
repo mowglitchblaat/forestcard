@@ -31,7 +31,7 @@ import { CombatTerrain } from './terrain.ts';
 import { dropTexture } from '../kit/draw.ts';
 import { bloodSpurt } from './blood.ts';
 import { beltKey, CombatBelts } from './belts.ts';
-import { CombatSummons } from './summons.ts';
+import { CombatSummons, creatureKey } from './summons.ts';
 import { liveNumbers, type LiveNumbers, type NumbersStyle } from './live-numbers.ts';
 import { LegacyCanvas } from '../original/fx.ts';
 import { legacyEffects } from '../original/effects.ts';
@@ -83,6 +83,10 @@ export function combatTextures(m: CombatMessage, keys: TextureKeys): string[] {
         if (key) out.add(key);
       }
     }
+  // the summoned creatures' drawings (scenes/summons.ts)
+  for (const l of m.journal)
+    if (l.k === 'invocation' && typeof l.raw['nom'] === 'string')
+      out.add(creatureKey(l.raw['nom']));
   // the championship's belts (scenes/belts.ts)
   for (const d of [...(m.belts?.[0] ?? []), ...(m.belts?.[1] ?? []), m.title?.division ?? null])
     if (d) out.add(beltKey(d));
@@ -762,7 +766,7 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
         })
       : null;
   // the summoned creatures: small cards on the terrain (scenes/summons.ts)
-  const summons = new CombatSummons({ parent: scene, resolution });
+  const summons = new CombatSummons({ parent: scene, resolution, textures: ctx.deps.textures });
   let pseudos: string[] = [];
 
   async function play(l: CombatLine): Promise<void> {

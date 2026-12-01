@@ -40,6 +40,9 @@ export const EDITOR_FIELDS = {
     'Invocation : créatures de cette sorte au maximum dans le camp (1 par défaut, larves 3, 5 au plus)',
     'n',
   ],
+  // The creatures whose drawing is in assets/cadres/creature-<name>.webp (packages/overlay-3d
+  // scenes/summons.ts); aucune: the kind's pictogram.
+  nom: ['Invocation : dessin de la créature', ['aucune', 'larve-mille-vies']],
   sacrif: ['Sacrifice : ce que rapporte la créature sacrifiée', ['soin', 'puissance']],
   conso: [
     "Détonation : % des dégâts restants des statuts infligés d'un coup (100 par défaut ; les statuts sont purgés dans tous les cas)",
@@ -227,6 +230,7 @@ export const EDITOR_PASSIVES: Record<PassiveType, EditorEntry> = {
     'val',
     'tours',
     'nbmax',
+    'nom',
   ],
   programmation: [
     '⚙️ Programmation (collection mécanique) : se règle dans le cadre bleu qui apparaît juste en dessous',
@@ -536,6 +540,7 @@ export const EDITOR_ULTIMATES: { readonly [K in EffectType]?: EditorEntry } = {
     'val',
     'tours',
     'nbmax',
+    'nom',
   ],
   sacrifice_invocation: [
     '🐾 Sacrifice : sacrifie sa dernière créature invoquée ; soin : soigne X PV ; puissance : +X % sur son prochain coup',
@@ -868,6 +873,7 @@ export const EDITOR_MAGICS: { readonly [K in EffectType]?: EditorEntry } = {
     'val',
     'tours',
     'nbmax',
+    'nom',
   ],
   sacrifice_invocation: [
     '🐾 Sacrifice : sacrifie sa dernière créature invoquée ; soin : soigne X PV ; puissance : +X % sur son prochain coup',
