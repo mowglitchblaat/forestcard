@@ -360,6 +360,18 @@ const SUMMON_POWER = {
   larva: (n: number) => `${n} dégâts par tour`,
   taunt: () => 'attire les coups',
 } as const;
+const CREATURE_STATUS_NAMES = {
+  brulure: 'une brûlure',
+  poison: 'un poison',
+  saignement: 'un saignement',
+  gel: 'le gel',
+  malediction: 'une malédiction',
+  fatigue: 'la fatigue',
+  fracture: 'une fracture',
+  glas: 'le Glas',
+  charme: 'un charme',
+  etourdir: 'un étourdissement',
+} as const;
 const SUMMON_ENDS = {
   expired: 'disparaît',
   spent: "s'effondre, sa protection est épuisée",
@@ -1734,6 +1746,19 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
           tours: e.turns,
           atq: e.atq,
           pv: e.hp,
+        },
+      };
+    case 'summonStatus':
+      return {
+        t: 'statut',
+        txt: `La créature de ${name(e.side)} subit ${CREATURE_STATUS_NAMES[e.status]} (niveau ${['I', 'II', 'III'][e.level - 1] ?? e.level}, ${turns(e.turns)})`,
+        o: {
+          c: e.side,
+          k: 'invocation_statut',
+          id: e.uid,
+          s: e.status,
+          n: e.level,
+          tours: e.turns,
         },
       };
     case 'summonHurt':

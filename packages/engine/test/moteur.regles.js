@@ -2421,3 +2421,22 @@ test('créature : la réduction de dégâts du combattant adverse s\'applique', 
   assert.ok(actions.length > 0);
   for (const e of actions) assert.equal(e.n, 6);
 });
+
+// ================= Statuts des créatures (décembre 2026) =================
+test('créature : la peau du combattant qu\'elle frappe lui pose son statut', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Appel', { type: 'invocation', sorte: 'offensif', catq: 5, cpv: 500 })], [C('B', 1, SOLIDE, { passif: { type: 'peau', pstatut: 'poison', chance: 100, niveau: 1, tours: 3 } })], { regles: { maxTours: 8, maxProlong: 0 } });
+  assert.ok(lignes(r, e => e.k === 'invocation_statut' && e.c === 0 && e.s === 'poison').length > 0, 'empoisonnée au contact');
+  assert.ok(lignes(r, e => e.k === 'invocation_blessee' && e.c === 0).length > 0, 'le poison la blesse');
+});
+
+test('créature : la protectrice qui encaisse un coup prend aussi ses statuts, pas son maître', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Gardien', { type: 'invocation', sorte: 'protecteur', cpv: 1000 })], [C('B', 5, SOLIDE, { passif: { type: 'poison', chance: 100, niveau: 1, tours: 2 } })], { regles: { maxTours: 6, maxProlong: 0 } });
+  assert.ok(lignes(r, e => e.k === 'invocation_statut' && e.c === 0 && e.s === 'poison').length > 0, 'la protectrice est empoisonnée');
+  assert.equal(lignes(r, e => e.t === 'statut' && e.c === 0 && /empoisonn/i.test(e.txt) && e.k !== 'invocation_statut').length, 0, "le maître ne l'est pas");
+});
+
+test('créature : gelée ou étourdie, elle saute son action', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Gardien', { type: 'invocation', sorte: 'provocateur', cpv: 1000, catq: 5 })], [C('B', 5, SOLIDE, { passif: { type: 'gel', chance: 100, tours: 3 } })], { regles: { maxTours: 10, maxProlong: 0 } });
+  assert.ok(lignes(r, e => e.k === 'invocation_statut' && e.s === 'gel').length > 0);
+  assert.ok(lignes(r, e => e.k === 'invocation_bloquee' && e.c === 0).length > 0);
+});

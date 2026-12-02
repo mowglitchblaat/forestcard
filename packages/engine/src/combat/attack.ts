@@ -53,6 +53,7 @@ export type Strike = {
   blocked: boolean; // all its damage absorbed: counts as blocked, its statuses still apply
   shielded?: boolean; // all its damage taken by a shield (mechanics/earth.ts): a block does not riposte
   crit?: boolean; // a critical hit (mechanics/critical.ts)
+  guardUid?: number; // a creature took it all (mechanics/summon.ts): its effects go on it
 };
 
 export type AttackStep = (c: Combat, at: Attack) => Flow;
