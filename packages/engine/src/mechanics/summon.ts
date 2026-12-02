@@ -29,6 +29,14 @@
 //       negative status (TODO: through mechanics/purification.ts).
 //
 // Decided by the author: a stunned owner's creatures still act (area attacks are the counter).
+//
+// ATQ and PV (December 2, 2026): a creature given PV (`cpv`) has them, and its ATQ (`catq`, else
+// `val`) is its damage per act. It dies at 0 PV; its duration is then optional (`tours` empty: it
+// stays until it dies). A creature without PV (`cpv` empty, the cards made before) keeps its V1
+// rules: it dies at the first blow. Creatures are hurt by area attacks (breath, missiles), by the
+// effects that aim at them (blesse_creatures, tue_creature) and by the other side's creatures.
+// The basic attack still aims at the fighter, except when its side has a taunt (provocatrice): the
+// taunt takes it, and the other side's creatures aim at it too.
 
 import type { Attack, Strike } from '../combat/attack.ts';
 import { emit, id, opponent, type Combat } from '../combat/combat.ts';
@@ -44,14 +52,18 @@ export const LARVA_CAP = 3;
 // Decided by the author (December 1, 2026): a stunned owner's creatures still act.
 export const SUMMONS_ACT_WHEN_STUNNED = true;
 
-export type SummonKind = 'offensive' | 'protector' | 'support' | 'larva';
+export type SummonKind = 'offensive' | 'protector' | 'support' | 'larva' | 'taunt';
 
 export type Summon = {
   uid: number; // stable id, for the overlays
   kind: SummonKind;
   name: string; // the creature's identity (image key), `nom` in the data
   power: number; // damage, heal or absorption left
-  turns: number; // owner's turns left (protector: unused)
+  turns: number; // owner's turns left (protector, permanent: unused)
+  permanent: boolean; // with PV and no duration: it stays until it dies
+  atq: number; // its damage per act (offensive, larva, taunt)
+  hp: number; // its PV left (0 and hpMax 0: a creature without PV, V1)
+  hpMax: number;
   fromPassive: boolean; // called by its owner's passive: replaced when gone (`relance`)
   born: number; // the combat's turn it came in (c.round): it acts from a later one
 };
@@ -80,10 +92,14 @@ const KINDS: Record<string, SummonKind> = {
   protecteur: 'protector',
   soutien: 'support',
   larve: 'larva',
+  provocateur: 'taunt',
 };
 
 const kindOf = (e: EffectData): SummonKind => KINDS[String(e.sorte || '')] || 'offensive';
 const turnsOf = (e: EffectData): number => Math.max(1, parseInt(String(e.tours), 10) || 3);
+const isGuard = (z: Summon): boolean => z.kind === 'protector' || z.kind === 'taunt';
+// What a guard can still take: its PV, or its absorption (a protector without PV).
+const poolOf = (z: Summon): number => (z.hpMax > 0 ? z.hp : z.power);
 const capOf = (kind: SummonKind, e: EffectData): number => {
   const asked = parseInt(String(e.nbmax), 10);
   const base = kind === 'larva' ? LARVA_CAP : 1;
@@ -96,6 +112,7 @@ const end = (
   z: Summon,
   reason: Extract<SummonEvent, { type: 'summonEnded' }>['reason'],
 ) => {
+  if (!s.status.summons.includes(z)) return;
   s.status.summons = s.status.summons.filter((y) => y !== z);
   say(c, { type: 'summonEnded', side: id(c, s), uid: z.uid, reason });
   // its passive replaces it after `relance` turns (not when its owner gives it up: sacrifice)
@@ -113,22 +130,30 @@ export function summon(c: Combat, s: Side, e: EffectData, fromPassive = false): 
   if (s.hp <= 0) return;
   const kind = kindOf(e);
   const same = s.status.summons.filter((z) => z.kind === kind);
-  const turns = turnsOf(e);
+  const hpMax = countOf(e.cpv) || (kind === 'taunt' ? 30 : 0);
+  const permanent = hpMax > 0 && !countOf(e.tours);
+  const turns = permanent ? 0 : turnsOf(e);
   if (same.length >= capOf(kind, e)) {
     // Larvae: the swarm renews itself (oldest one's duration). Others: refused.
     if (kind === 'larva' && same[0]) {
-      same[0].turns = Math.max(same[0].turns, turns);
+      if (!same[0].permanent) same[0].turns = Math.max(same[0].turns, turns);
       return;
     }
     say(c, { type: 'summonRefused', side: id(c, s), kind });
     return;
   }
+  const power = Math.max(0, +(e.val || 0) || defaultPower(kind));
   const z: Summon = {
     uid: ++c.uidSeq,
     kind,
     name: e.nom && e.nom !== 'pictogramme' ? String(e.nom) : kind,
-    power: Math.max(0, +(e.val || 0) || defaultPower(kind)),
+    // a protector with PV takes the blows with them
+    power: kind === 'protector' && hpMax > 0 ? hpMax : power,
     turns,
+    permanent,
+    atq: countOf(e.catq) || (kind === 'taunt' ? 0 : power),
+    hp: hpMax,
+    hpMax,
     born: c.round,
     fromPassive,
   };
@@ -141,12 +166,22 @@ export function summon(c: Combat, s: Side, e: EffectData, fromPassive = false): 
     name: z.name,
     power: z.power,
     turns,
+    atq: z.atq,
+    hp: z.hpMax,
   });
 }
 
 // The proposal's values, when the admin leaves `val` empty.
 function defaultPower(kind: SummonKind): number {
-  return kind === 'offensive' ? 8 : kind === 'protector' ? 25 : kind === 'support' ? 5 : 3;
+  return kind === 'offensive'
+    ? 8
+    : kind === 'protector'
+      ? 25
+      : kind === 'support'
+        ? 5
+        : kind === 'taunt'
+          ? 0
+          : 3;
 }
 
 // When cards come into play: their summon passive calls their creature, in turn order (after the
@@ -190,6 +225,7 @@ export function summonsAtStart(c: Combat, s: Side): Flow {
   for (const z of [...s.status.summons]) {
     if (z.born >= c.round) continue; // just came in: acts from a later turn
     if (z.kind === 'protector') continue; // it acts when struck (summonGuardStrike)
+    if (z.kind === 'taunt' && z.atq <= 0) continue; // a taunt without ATQ only takes blows
     if (frozen || stunned) {
       say(c, {
         type: 'summonSkipped',
@@ -203,9 +239,17 @@ export function summonsAtStart(c: Combat, s: Side): Flow {
       // Said first: the heal says its own line (healed).
       say(c, { type: 'summonActed', side: id(c, s), uid: z.uid, kind: z.kind, amount: z.power });
       heal(c, s, z.power);
-    } else if (foe.hp > 0) {
-      const n = damage(c, s, foe, z.power);
-      say(c, { type: 'summonActed', side: id(c, s), uid: z.uid, kind: z.kind, amount: n });
+    } else {
+      // it aims at the other side's taunt, else at its fighter
+      const hit = z.hpMax > 0 ? z.atq : z.power;
+      const taunt = foe.status.summons.find((y) => y.kind === 'taunt');
+      if (taunt) {
+        say(c, { type: 'summonActed', side: id(c, s), uid: z.uid, kind: z.kind, amount: hit });
+        hurt(c, foe, taunt, hit);
+      } else if (foe.hp > 0) {
+        const n = damage(c, s, foe, hit);
+        say(c, { type: 'summonActed', side: id(c, s), uid: z.uid, kind: z.kind, amount: n });
+      }
     }
   }
   if (s.hp <= 0) return 'stop';
@@ -217,15 +261,60 @@ export function summonsAtStart(c: Combat, s: Side): Flow {
 
 export function summonGuardStrike(c: Combat, { d, idd }: Attack, st: Strike): StrikeFlow {
   if (st.n <= 0) return undefined;
-  const z = d.status.summons.find((y) => y.kind === 'protector' && y.power > 0);
+  // the taunt first, else a protector
+  const z =
+    d.status.summons.find((y) => y.kind === 'taunt' && poolOf(y) > 0) ??
+    d.status.summons.find((y) => y.kind === 'protector' && poolOf(y) > 0);
   if (!z) return undefined;
-  const taken = Math.min(z.power, st.n);
-  z.power -= taken;
-  st.n -= taken;
-  say(c, { type: 'summonAbsorbed', side: idd, uid: z.uid, amount: taken, left: z.power });
-  if (z.power <= 0) end(c, d, z, 'spent');
+  st.n -= guard(c, d, z, st.n);
   if (st.n <= 0) st.blocked = true;
   return undefined;
+}
+
+// A guard takes up to n: its PV (dead at 0) or its absorption (spent at 0). Returns what it took.
+function guard(c: Combat, s: Side, z: Summon, n: number): number {
+  const taken = Math.min(poolOf(z), n);
+  if (z.hpMax > 0) z.hp -= taken;
+  else z.power -= taken;
+  say(c, { type: 'summonAbsorbed', side: id(c, s), uid: z.uid, amount: taken, left: poolOf(z) });
+  if (poolOf(z) <= 0) end(c, s, z, z.hpMax > 0 ? 'killed' : 'spent');
+  return taken;
+}
+
+// A creature is hurt: it loses PV (dead at 0); a creature without PV dies at the first blow.
+export function hurt(
+  c: Combat,
+  s: Side,
+  z: Summon,
+  n: number,
+  reason: 'killed' | 'breath' = 'killed',
+): void {
+  if (n <= 0 || !s.status.summons.includes(z)) return;
+  if (z.hpMax <= 0) {
+    if (z.kind === 'protector') guard(c, s, z, n);
+    else end(c, s, z, reason);
+    return;
+  }
+  z.hp = Math.max(0, z.hp - n);
+  if (z.kind === 'protector') z.power = z.hp;
+  say(c, { type: 'summonHurt', side: id(c, s), uid: z.uid, amount: n, left: z.hp });
+  if (z.hp <= 0) end(c, s, z, reason);
+}
+
+// ── Effects aimed at the creatures ──
+
+// blesse_creatures: `val` damage to each of the other side's creatures.
+export function hurtSummonsEffect({ c, e, x }: EffectContext): void {
+  const n = Math.max(0, +(e.val || 0) || 0);
+  for (const z of [...x.status.summons]) hurt(c, x, z, n);
+}
+
+// tue_creature: kills the other side's strongest creature (most PV, else the newest).
+export function killSummonEffect({ c, x }: EffectContext): void {
+  const list = x.status.summons;
+  if (!list.length) return;
+  const z = list.reduce((best, y) => (poolOf(y) > poolOf(best) ? y : best), list[list.length - 1]!);
+  end(c, x, z, 'killed');
 }
 
 // ── Sacrifice: its owner consumes its newest creature ──
@@ -254,7 +343,7 @@ export function summonBoostStrike(_c: Combat, { a }: Attack, st: Strike): Strike
 
 export function summonsEnd(c: Combat, s: Side): Flow {
   for (const z of [...s.status.summons]) {
-    if (z.kind === 'protector') continue;
+    if (z.kind === 'protector' || z.permanent) continue;
     if (z.born >= c.round) continue; // its first turn does not count
     if (--z.turns <= 0) end(c, s, z, 'expired');
   }
@@ -269,21 +358,23 @@ export function summonsBurned(c: Combat, s: Side): void {
 }
 
 // A breath (mechanics/breath.ts) or a missile volley (mechanics/detonation.ts) on the owner: the creatures take it first. Returns what is left.
+// Creatures with PV each take the whole blow (an area attack); among those without PV (V1), one
+// larva is swept away. Then a guard (taunt, else protector) takes it for its owner.
 export function summonsBreath(c: Combat, s: Side, n: number): number {
-  const larva = s.status.summons.find((y) => y.kind === 'larva');
+  if (n <= 0) return n;
+  for (const z of [...s.status.summons]) if (z.hpMax > 0 && !isGuard(z)) hurt(c, s, z, n, 'breath');
+  const larva = s.status.summons.find((y) => y.kind === 'larva' && y.hpMax <= 0);
   if (larva) end(c, s, larva, 'breath');
-  const guard = s.status.summons.find((y) => y.kind === 'protector');
-  if (!guard || n <= 0) return n;
-  const taken = Math.min(guard.power, n);
-  guard.power -= taken;
-  say(c, {
-    type: 'summonAbsorbed',
-    side: id(c, s),
-    uid: guard.uid,
-    amount: taken,
-    left: guard.power,
-  });
-  if (guard.power <= 0) end(c, s, guard, 'breath');
+  const g =
+    s.status.summons.find((y) => y.kind === 'taunt') ??
+    s.status.summons.find((y) => y.kind === 'protector');
+  if (!g) return n;
+  const taken = Math.min(poolOf(g), n);
+  if (g.hpMax > 0) g.hp -= taken;
+  else g.power -= taken;
+  if (g.kind === 'protector' && g.hpMax > 0) g.power = g.hp;
+  say(c, { type: 'summonAbsorbed', side: id(c, s), uid: g.uid, amount: taken, left: poolOf(g) });
+  if (poolOf(g) <= 0) end(c, s, g, 'breath');
   return n - taken;
 }
 
@@ -300,4 +391,6 @@ export function summonsCut(c: Combat, s: Side, level: number): void {
 export const effects = {
   invocation: { run: summonEffect },
   sacrifice_invocation: { run: sacrificeEffect, withoutTarget: true },
+  blesse_creatures: { run: hurtSummonsEffect },
+  tue_creature: { run: killSummonEffect },
 } satisfies EffectRules;

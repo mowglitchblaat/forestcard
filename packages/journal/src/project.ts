@@ -351,12 +351,14 @@ const SUMMON_NAMES = {
   protector: 'une créature protectrice',
   support: 'une créature de soutien',
   larva: 'une larve',
+  taunt: 'une créature provocatrice',
 } as const;
 const SUMMON_POWER = {
   offensive: (n: number) => `${n} dégâts par tour`,
   protector: (n: number) => `absorbe ${n} dégâts`,
   support: (n: number) => `soigne ${n} PV par tour`,
   larva: (n: number) => `${n} dégâts par tour`,
+  taunt: () => 'attire les coups',
 } as const;
 const SUMMON_ENDS = {
   expired: 'disparaît',
@@ -365,6 +367,7 @@ const SUMMON_ENDS = {
   breath: 'est balayée par le souffle',
   cut: 'est tranchée',
   sacrificed: 'est sacrifiée',
+  killed: 'meurt',
 } as const;
 
 export function project(event: DomainEvent, view: CombatView): JournalLine | null {
@@ -1717,7 +1720,10 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
     case 'summoned':
       return {
         t: 'statut',
-        txt: `${name(e.side)} invoque ${SUMMON_NAMES[e.kind]} (${SUMMON_POWER[e.kind](e.power)}${e.kind === 'protector' ? '' : `, ${turns(e.turns)}`})`,
+        txt:
+          e.hp > 0
+            ? `${name(e.side)} invoque ${SUMMON_NAMES[e.kind]} (${e.kind === 'support' ? `soigne ${e.power} PV par tour` : e.kind === 'protector' ? 'protège son maître' : `${e.atq} ATQ`}, ${e.hp} PV${e.turns > 0 ? `, ${turns(e.turns)}` : ''})`
+            : `${name(e.side)} invoque ${SUMMON_NAMES[e.kind]} (${SUMMON_POWER[e.kind](e.power)}${e.kind === 'protector' ? '' : `, ${turns(e.turns)}`})`,
         o: {
           c: e.side,
           k: 'invocation',
@@ -1726,7 +1732,15 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
           nom: e.name,
           n: e.power,
           tours: e.turns,
+          atq: e.atq,
+          pv: e.hp,
         },
+      };
+    case 'summonHurt':
+      return {
+        t: 'degats',
+        txt: `La créature de ${name(e.side)} perd ${e.amount} PV (reste ${e.left})`,
+        o: { c: e.side, k: 'invocation_blessee', id: e.uid, n: e.amount, reste: e.left },
       };
     case 'summonRefused':
       return {

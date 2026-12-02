@@ -2362,3 +2362,33 @@ test('invocation (passif) : une créature disparue revient après X tours', () =
   assert.ok(inv >= 2, `revenue (${inv} invocations)`);
   assert.ok(lignes(r, e => e.k === 'invocation_fin' && e.r === 'expired' && e.c === 0).length >= 1);
 });
+
+// ================= Créatures avec ATQ et PV (décembre 2026) =================
+test('créature avec PV : sans durée, elle reste jusqu\'à sa mort et frappe avec son ATQ', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Appel', { type: 'invocation', sorte: 'offensif', catq: 6, cpv: 20 })], [C('B', 1, SOLIDE)], { regles: { maxTours: 16, maxProlong: 0 } });
+  const actions = lignes(r, e => e.k === 'invocation_action' && e.c === 0);
+  assert.ok(actions.length >= 6, `elle agit tout le combat (${actions.length})`);
+  for (const e of actions) assert.equal(e.n, 6);
+  assert.equal(lignes(r, e => e.k === 'invocation_fin' && e.c === 0).length, 0, 'elle ne disparaît pas');
+});
+
+test('créature avec PV : la chasse aux créatures la blesse, elle meurt à 0 PV', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Appel', { type: 'invocation', sorte: 'offensif', catq: 6, cpv: 20 })], [C('B', 1, SOLIDE, { ultime: { type: 'blesse_creatures', val: 12, apres_tours: 2, utilisations: 2 } })], { regles: { maxTours: 16, maxProlong: 0 } });
+  const coups = lignes(r, e => e.k === 'invocation_blessee' && e.c === 0);
+  assert.ok(coups.length >= 1);
+  assert.equal(coups[0].n, 12);
+  assert.equal(coups[0].reste, 8);
+  assert.equal(lignes(r, e => e.k === 'invocation_fin' && e.r === 'killed' && e.c === 0).length, 1, 'elle meurt');
+});
+
+test('provocatrice : elle prend l\'attaque de base et les créatures adverses à la place de son maître', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Mur', { type: 'invocation', sorte: 'provocateur', cpv: 1000 })], [C('B', 10, SOLIDE), MAG('Nuée', { type: 'invocation', sorte: 'offensif', catq: 5, cpv: 50 })], { regles: { maxTours: 10, maxProlong: 0 } });
+  assert.ok(lignes(r, e => e.k === 'invocation_absorbe' && e.c === 0).length > 0, 'elle encaisse les coups');
+  assert.ok(lignes(r, e => e.k === 'invocation_blessee' && e.c === 0 && e.n === 5).length > 0, 'la créature adverse la frappe');
+  assert.equal(lignes(r, e => e.t === 'degats' && e.c === 0 && e.k !== 'invocation_blessee' && /B attaque|frappe/.test(e.txt)).length, 0);
+});
+
+test('exorcisme : tue la créature adverse la plus résistante', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Appel', { type: 'invocation', sorte: 'offensif', catq: 6, cpv: 200 })], [C('B', 1, SOLIDE, { ultime: { type: 'tue_creature', apres_tours: 2, utilisations: 1 } })], { regles: { maxTours: 16, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'invocation_fin' && e.r === 'killed' && e.c === 0).length, 1);
+});

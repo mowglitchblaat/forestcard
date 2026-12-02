@@ -110,6 +110,8 @@ export const EFFECT_TYPES = [
   'peau',
   'invocation',
   'sacrifice_invocation',
+  'blesse_creatures',
+  'tue_creature',
 ] as const;
 export type EffectType = (typeof EFFECT_TYPES)[number];
 
