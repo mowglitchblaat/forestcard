@@ -41,8 +41,11 @@
 // magics, traps, breaths, missiles (summonsShield); statuses and executions pass through.
 
 import type { Attack, Strike } from '../combat/attack.ts';
-import { emit, id, opponent, type Combat } from '../combat/combat.ts';
+import { amount, emit, id, opponent, roll, type Combat } from '../combat/combat.ts';
 import { damage, heal } from '../combat/damage.ts';
+import { dodges } from './dodge.ts';
+import { shieldShot } from './earth.ts';
+import { reflectTotal } from './reflect.ts';
 import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
 import type { Flow, StrikeFlow } from '../combat/flow.ts';
 import type { Side } from '../combat/state.ts';
@@ -248,10 +251,7 @@ export function summonsAtStart(c: Combat, s: Side): Flow {
       if (taunt) {
         say(c, { type: 'summonActed', side: id(c, s), uid: z.uid, kind: z.kind, amount: hit });
         hurt(c, foe, taunt, hit);
-      } else if (foe.hp > 0) {
-        const n = damage(c, s, foe, hit);
-        say(c, { type: 'summonActed', side: id(c, s), uid: z.uid, kind: z.kind, amount: n });
-      }
+      } else if (foe.hp > 0) creatureStrike(c, s, z, foe, hit);
     }
   }
   if (s.hp <= 0) return 'stop';
@@ -271,6 +271,32 @@ export function summonGuardStrike(c: Combat, { d }: Attack, st: Strike): StrikeF
   st.n -= guard(c, d, z, st.n);
   if (st.n <= 0) st.blocked = true;
   return undefined;
+}
+
+// A creature strikes the other side's fighter like a card (decided by the author, December 2, 2026):
+// the fighter may dodge it, its protector, its sedimentation shield and its damage reductions take
+// their share, and its reflections hurt the creature. A creature's strike never sets off its owner's
+// on-hit passives (statuses, life steal): it is not its owner's attack.
+function creatureStrike(c: Combat, s: Side, z: Summon, foe: Side, hit: number): void {
+  const idd = id(c, foe);
+  if (dodges(c, foe)) {
+    emit(c, { type: 'dodged', side: idd });
+    say(c, { type: 'summonActed', side: id(c, s), uid: z.uid, kind: z.kind, amount: 0 });
+    return;
+  }
+  let n = summonsShield(c, foe, hit); // its protector
+  n = shieldShot(c, foe, n); // its sedimentation shield
+  for (const p of foe.passives.filter((q) => q.type === 'reduc_degats')) {
+    if (n > 0 && roll(c, p.chance)) {
+      emit(c, { type: 'damageReduced', side: idd });
+      n = Math.max(0, n - amount(p, n));
+    }
+  }
+  const dealt = n > 0 ? damage(c, s, foe, n) : 0;
+  say(c, { type: 'summonActed', side: id(c, s), uid: z.uid, kind: z.kind, amount: dealt });
+  // its reflections (passive and effects) come back on the creature
+  const back = reflectTotal(foe, dealt);
+  if (back > 0) hurt(c, s, z, back);
 }
 
 // A guard takes up to n: its PV (dead at 0) or its absorption (spent at 0). Returns what it took.

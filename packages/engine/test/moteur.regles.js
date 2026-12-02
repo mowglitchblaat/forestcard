@@ -2398,3 +2398,26 @@ test('protectrice : elle prend aussi les dégâts des ultimes à la place de son
   const abs = lignes(r, e => e.k === 'invocation_absorbe' && e.c === 0);
   assert.ok(abs.some(e => e.n === 40), "elle encaisse les 40 de l'ultime");
 });
+
+// ================= Les créatures attaquent comme de vraies cartes (décembre 2026) =================
+test('créature : son coup peut être esquivé', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Appel', { type: 'invocation', sorte: 'offensif', catq: 6, cpv: 50 })], [C('B', 1, SOLIDE, { passif: { type: 'esquive', chance: 100 } })], { regles: { maxTours: 16, maxProlong: 0 } });
+  // l'esquive est plafonnée à 75 % : une partie des coups est esquivée, aucun autre ne passe à moitié
+  const actions = lignes(r, e => e.k === 'invocation_action' && e.c === 0);
+  assert.ok(actions.some(e => e.n === 0), 'des coups esquivés');
+  assert.ok(actions.every(e => e.n === 0 || e.n === 6));
+});
+
+test('créature : le renvoi de dégâts la blesse', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Appel', { type: 'invocation', sorte: 'offensif', catq: 10, cpv: 50 })], [C('B', 1, SOLIDE, { passif: { type: 'renvoi', val: 4 } })], { regles: { maxTours: 8, maxProlong: 0 } });
+  const coups = lignes(r, e => e.k === 'invocation_blessee' && e.c === 0);
+  assert.ok(coups.length > 0, 'la créature prend le renvoi');
+  assert.equal(coups[0].n, 4);
+});
+
+test('créature : la réduction de dégâts du combattant adverse s\'applique', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Appel', { type: 'invocation', sorte: 'offensif', catq: 10, cpv: 50 })], [C('B', 1, SOLIDE, { passif: { type: 'reduc_degats', chance: 100, val: 4 } })], { regles: { maxTours: 8, maxProlong: 0 } });
+  const actions = lignes(r, e => e.k === 'invocation_action' && e.c === 0);
+  assert.ok(actions.length > 0);
+  for (const e of actions) assert.equal(e.n, 6);
+});
