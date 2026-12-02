@@ -47,6 +47,38 @@ export function Field({
   );
 }
 
+// A block of the card editor: a framed part with its title and a line saying what it is for, so the
+// fields of one mechanic stay together.
+export function Panel({
+  title,
+  help,
+  children,
+}: {
+  title: ReactNode;
+  help?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3 rounded-lg border p-4">
+      <div className="flex flex-col gap-1">
+        <h3 className="font-semibold">{title}</h3>
+        {help && <p className="text-xs text-muted-foreground">{help}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+// A smaller titled group inside a Panel.
+export function SubPanel({ title, children }: { title: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2 border-l-2 pl-3">
+      <span className="text-sm font-medium">{title}</span>
+      {children}
+    </div>
+  );
+}
+
 // A checkbox or a radio with its text on the right.
 export function Choice({ children }: { children: ReactNode }) {
   return <label className="flex items-center gap-2 text-sm">{children}</label>;
