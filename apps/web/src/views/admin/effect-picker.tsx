@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { ICONS } from '@/lib/icons';
+import { GROUPS, groupOf, splitLabel, splitEffect } from './effect-groups';
 import { Field } from './kit';
 
 export type Fx = { type: string } & Record<string, unknown>;
@@ -50,6 +51,32 @@ function short(text: string): string {
   return `${(space > 50 ? cut.slice(0, space) : cut).replace(/[ ,;:(·—-]+$/, '')}…`;
 }
 
+// Accents and case set aside, for the search.
+const fold = (t: string): string =>
+  t
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+// The list's entries, by group then by name, kept by the search (the chosen one always stays).
+function grouped(catalog: Catalog, search: string, chosen: string) {
+  const words = fold(search).split(/\s+/).filter(Boolean);
+  const byGroup = new Map<string, [string, Entry][]>();
+  for (const [key, e] of Object.entries(catalog)) {
+    if (!e) continue;
+    const hay = fold(`${e[0]} ${key}`);
+    if (key !== chosen && !words.every((w) => hay.includes(w))) continue;
+    const g = groupOf(key);
+    byGroup.set(g, [...(byGroup.get(g) ?? []), [key, e]]);
+  }
+  return GROUPS.flatMap((g) => {
+    const list = byGroup.get(g);
+    if (!list) return [];
+    list.sort((a, b) => splitEffect(a[1][0]).name.localeCompare(splitEffect(b[1][0]).name, 'fr'));
+    return [[g, list] as const];
+  });
+}
+
 // A new effect of a type: its list fields on their first choice, its numbers empty.
 function blank(catalog: Catalog, type: string): Fx {
   const fx: Fx = { type };
@@ -73,33 +100,53 @@ export function EffectPicker({
   // A type the list does not know (an effect removed from the editor): shown as none, as the
   // legacy page did.
   const type = entry ? (value?.type ?? '') : '';
+  const [search, setSearch] = useState('');
+  const groups = grouped(catalog, search, type);
+  const count = groups.reduce((n, [, list]) => n + list.length, 0);
+  const about = entry ? splitEffect(entry[0]) : null;
   return (
-    <div className="flex flex-col gap-2">
-      <NativeSelect
-        value={type}
-        onChange={(e) => onChange(e.target.value ? blank(catalog, e.target.value) : null)}
-      >
-        <option value="">— Aucun —</option>
-        {Object.entries(catalog).map(([key, e]) =>
-          e ? (
-            <option key={key} value={key} title={e[0]}>
-              {short(e[0])}
-            </option>
-          ) : null,
-        )}
-      </NativeSelect>
-      {entry && entry[0].length > 78 && (
-        <span className="text-xs text-muted-foreground">{entry[0]}</span>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          type="search"
+          placeholder="Chercher un effet (ex : poison, soin, créature)"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-72"
+        />
+        <NativeSelect
+          value={type}
+          onChange={(e) => onChange(e.target.value ? blank(catalog, e.target.value) : null)}
+          className="min-w-80 flex-1"
+        >
+          <option value="">{search ? `— ${count} résultat(s) —` : '— Aucun —'}</option>
+          {groups.map(([g, list]) => (
+            <optgroup key={g} label={g}>
+              {list.map(([key, e]) => (
+                <option key={key} value={key} title={e[0]}>
+                  {short(e[0])}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </NativeSelect>
+      </div>
+      {entry && about && (
+        <div className="rounded-md border bg-muted px-3 py-2 text-sm">
+          <span className="font-medium">{about.name}</span>
+          <span className="text-muted-foreground"> · {groupOf(type)}</span>
+          {about.what && <p className="mt-1 text-xs text-muted-foreground">{about.what}</p>}
+        </div>
       )}
       {entry && value && entry.length > 1 && (
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {entry.slice(1).map((key) => {
             const spec = FIELDS[key];
-            const label = spec?.[0] ?? key;
+            const { title, hint } = splitLabel(spec?.[0] ?? key);
             const input = spec?.[1] ?? 'n';
             const current = value[key];
             return (
-              <Field key={key} label={label}>
+              <Field key={key} label={title} hint={hint || undefined}>
                 {input === 'n' ? (
                   <Input
                     type="number"
@@ -111,13 +158,11 @@ export function EffectPicker({
                         [key]: e.target.value === '' ? null : Number(e.target.value),
                       })
                     }
-                    className="w-28"
                   />
                 ) : (
                   <NativeSelect
                     value={typeof current === 'string' ? current : (input[0] ?? '')}
                     onChange={(e) => onChange({ ...value, [key]: e.target.value })}
-                    className="w-56"
                   >
                     {input.map((o) => (
                       <option key={o} value={o}>

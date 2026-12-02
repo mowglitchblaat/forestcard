@@ -74,7 +74,16 @@ import {
   MultiPicker,
   ULTIMATE_TRIGGERS,
 } from './effect-picker';
-import { AdminError, AdminSection, Choice, Field, NoticeView, useAction } from './kit';
+import {
+  AdminError,
+  AdminSection,
+  Choice,
+  Field,
+  NoticeView,
+  Panel,
+  SubPanel,
+  useAction,
+} from './kit';
 import {
   MAGIC_MODE_KEYS,
   MagicModes,
@@ -483,78 +492,83 @@ function CardEditor({
 
       {type === 'combattant' && (
         <>
-          <div className="flex flex-col gap-3">
-            <b>Ultime</b>
-            <EffectPicker catalog={lists.ultimates} value={ult} onChange={setUlt} />
-            <div className="flex flex-wrap items-end gap-3">
-              <Field label="Après N tours">
-                <Input
-                  type="number"
-                  min={0}
-                  value={afterTurns}
-                  onChange={(e) => setAfterTurns(e.target.value)}
-                  className="w-24"
-                />
-              </Field>
-              <Choice>
-                <Checkbox checked={onCard} onChange={(e) => setOnCard(e.target.checked)} /> ou quand
-                un piège se déclenche (ou qu'une magie revient)
-              </Choice>
-            </div>
-            <div className="flex flex-wrap items-end gap-3">
-              <Field label="ou quand… (vérifié au début de son tour, avant son attaque)">
-                <NativeSelect
-                  value={trigger}
-                  onChange={(e) => setTrigger(e.target.value)}
-                  className="w-96"
-                >
-                  <option value="">— aucun autre —</option>
-                  {ULTIMATE_TRIGGERS.map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </Field>
-              <Field label="X">
-                <Input
-                  type="number"
-                  min={0}
-                  value={triggerX}
-                  onChange={(e) => setTriggerX(e.target.value)}
-                  className="w-20"
-                />
-              </Field>
-            </div>
-            <div className="flex flex-wrap items-end gap-3">
-              <Field label="Utilisations max (0 = illimité)">
-                <Input
-                  type="number"
-                  min={0}
-                  value={uses}
-                  onChange={(e) => setUses(Number(e.target.value) || 0)}
-                  className="w-24"
-                />
-              </Field>
-              <Field label="Délai entre 2 utilisations (tours)">
-                <Input
-                  type="number"
-                  min={0}
-                  value={cooldown}
-                  onChange={(e) => setCooldown(Number(e.target.value) || 0)}
-                  className="w-24"
-                />
-              </Field>
-            </div>
+          <Panel
+            title="⚡ Ultime"
+            help="Le pouvoir spécial du combattant : choisis son effet, puis quand il se déclenche et combien de fois."
+          >
+            <SubPanel title="Effet">
+              <EffectPicker catalog={lists.ultimates} value={ult} onChange={setUlt} />
+            </SubPanel>
+            <SubPanel title="Quand se déclenche-t-il ? (la première condition remplie l'emporte)">
+              <div className="flex flex-wrap items-end gap-3">
+                <Field label="Après N tours">
+                  <Input
+                    type="number"
+                    min={0}
+                    value={afterTurns}
+                    onChange={(e) => setAfterTurns(e.target.value)}
+                    className="w-24"
+                  />
+                </Field>
+                <Choice>
+                  <Checkbox checked={onCard} onChange={(e) => setOnCard(e.target.checked)} /> ou
+                  quand un piège se déclenche (ou qu'une magie revient)
+                </Choice>
+              </div>
+              <div className="flex flex-wrap items-end gap-3">
+                <Field label="ou quand…" hint="vérifié au début de son tour, avant son attaque">
+                  <NativeSelect
+                    value={trigger}
+                    onChange={(e) => setTrigger(e.target.value)}
+                    className="w-96"
+                  >
+                    <option value="">— aucun autre —</option>
+                    {ULTIMATE_TRIGGERS.map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </Field>
+                <Field label="X">
+                  <Input
+                    type="number"
+                    min={0}
+                    value={triggerX}
+                    onChange={(e) => setTriggerX(e.target.value)}
+                    className="w-20"
+                  />
+                </Field>
+              </div>
+            </SubPanel>
+            <SubPanel title="Combien de fois ?">
+              <div className="flex flex-wrap items-end gap-3">
+                <Field label="Utilisations max" hint="0 = illimité">
+                  <Input
+                    type="number"
+                    min={0}
+                    value={uses}
+                    onChange={(e) => setUses(Number(e.target.value) || 0)}
+                    className="w-24"
+                  />
+                </Field>
+                <Field label="Délai entre 2 utilisations" hint="en tours">
+                  <Input
+                    type="number"
+                    min={0}
+                    value={cooldown}
+                    onChange={(e) => setCooldown(Number(e.target.value) || 0)}
+                    className="w-24"
+                  />
+                </Field>
+              </div>
+            </SubPanel>
             <UltimateModes modes={ultModes} onChange={setUltModes} ultimates={lists.ultimates} />
-          </div>
-          <div className="flex flex-col gap-3">
-            <b>
-              Passifs{' '}
-              <small className="font-normal text-muted-foreground">
-                (tu peux en cumuler plusieurs)
-              </small>
-            </b>
+          </Panel>
+          <Panel
+            title="🛡️ Passifs"
+            help="Les capacités permanentes du combattant. Tu peux en cumuler plusieurs."
+          >
             <MultiPicker
               catalog={lists.passives}
               value={passives}
@@ -605,16 +619,18 @@ function CardEditor({
                 </div>
               </div>
             )}
-          </div>
+          </Panel>
         </>
       )}
 
       {type === 'magie' && (
-        <div className="flex flex-col gap-3">
-          <b>Effet de la magie</b>
+        <Panel
+          title="✨ Magie"
+          help="Ses effets, puis à partir de quand et combien de temps elle agit."
+        >
           <MultiPicker catalog={lists.magics} value={magic} onChange={setMagic} />
           <div className="flex flex-wrap items-end gap-3">
-            <Field label="Agit à partir de son tour N (vide ou 1 = dès le début)">
+            <Field label="Agit à partir de son tour N" hint="vide ou 1 = dès le début">
               <Input
                 type="number"
                 min={0}
@@ -623,7 +639,7 @@ function CardEditor({
                 className="w-28"
               />
             </Field>
-            <Field label="Dure N tours (vide ou 0 = tout le combat)">
+            <Field label="Dure N tours" hint="vide ou 0 = tout le combat">
               <Input
                 type="number"
                 min={0}
@@ -639,15 +655,20 @@ function CardEditor({
             magics={lists.magics}
             conditions={lists.conditions}
           />
-        </div>
+        </Panel>
       )}
 
       {type === 'piege' && (
-        <div className="flex flex-col gap-3">
-          <b>Condition du piège</b>
-          <EffectPicker catalog={lists.conditions} value={condition} onChange={setCondition} />
-          <b>Effet du piège</b>
-          <MultiPicker catalog={lists.trapEffects} value={trapEffect} onChange={setTrapEffect} />
+        <Panel
+          title="🪤 Piège"
+          help="Il reste caché jusqu'à ce que sa condition soit remplie, puis il déclenche ses effets."
+        >
+          <SubPanel title="Quand se déclenche-t-il ?">
+            <EffectPicker catalog={lists.conditions} value={condition} onChange={setCondition} />
+          </SubPanel>
+          <SubPanel title="Ce qu'il fait">
+            <MultiPicker catalog={lists.trapEffects} value={trapEffect} onChange={setTrapEffect} />
+          </SubPanel>
           <Field label="Déclenchements max">
             <Input
               type="number"
@@ -658,7 +679,7 @@ function CardEditor({
             />
           </Field>
           <TrapModes modes={trapModes} onChange={setTrapModes} conditions={lists.conditions} />
-        </div>
+        </Panel>
       )}
 
       <Choice>
@@ -911,19 +932,75 @@ function CardList({
   const navigate = route.useNavigate();
   const action = useAction();
   const [filter, setFilter] = useState('');
+  const [search, setSearch] = useState('');
+  const [kind, setKind] = useState('');
+  const [rarity, setRarity] = useState('');
+  const [published, setPublishedFilter] = useState('');
   const BASIC = 'Basique';
-  const shown = cards.filter((c) => !filter || (c.collections?.nom ?? BASIC) === filter);
+  const fold = (t: string) =>
+    t
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+  const rarities = [...new Set(cards.map((c) => c.raretes?.nom ?? '?'))].sort((a, b) =>
+    a.localeCompare(b, 'fr'),
+  );
+  const shown = cards
+    .filter(
+      (c) =>
+        (!filter || (c.collections?.nom ?? BASIC) === filter) &&
+        (!search || fold(c.nom).includes(fold(search))) &&
+        (!kind || c.type === kind) &&
+        (!rarity || (c.raretes?.nom ?? '?') === rarity) &&
+        (!published || (published === 'oui') === !!c.actif),
+    )
+    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
   return (
-    <AdminSection title={`Cartes (${cards.length})`}>
-      <Field label="Collection">
-        <NativeSelect value={filter} onChange={(e) => setFilter(e.target.value)} className="w-64">
-          <option value="">Toutes les collections</option>
-          {collections.map((c) => (
-            <option key={c.id}>{c.nom}</option>
-          ))}
-          <option>{BASIC}</option>
-        </NativeSelect>
-      </Field>
+    <AdminSection title={`Cartes (${shown.length} sur ${cards.length})`}>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <Field label="Chercher">
+          <Input
+            type="search"
+            placeholder="Nom de la carte"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </Field>
+        <Field label="Collection">
+          <NativeSelect value={filter} onChange={(e) => setFilter(e.target.value)}>
+            <option value="">Toutes</option>
+            {collections.map((c) => (
+              <option key={c.id}>{c.nom}</option>
+            ))}
+            <option>{BASIC}</option>
+          </NativeSelect>
+        </Field>
+        <Field label="Type">
+          <NativeSelect value={kind} onChange={(e) => setKind(e.target.value)}>
+            <option value="">Tous</option>
+            {Object.entries(TYPES).map(([k, label]) => (
+              <option key={k} value={k}>
+                {label}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+        <Field label="Rareté">
+          <NativeSelect value={rarity} onChange={(e) => setRarity(e.target.value)}>
+            <option value="">Toutes</option>
+            {rarities.map((r) => (
+              <option key={r}>{r}</option>
+            ))}
+          </NativeSelect>
+        </Field>
+        <Field label="Publiée">
+          <NativeSelect value={published} onChange={(e) => setPublishedFilter(e.target.value)}>
+            <option value="">Toutes</option>
+            <option value="oui">Publiées</option>
+            <option value="non">Non publiées</option>
+          </NativeSelect>
+        </Field>
+      </div>
       <NoticeView notice={action.notice} />
       <Table>
         <TableHeader>
