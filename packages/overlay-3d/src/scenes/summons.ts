@@ -26,6 +26,10 @@ const LOOK: Record<Kind, { fill: number; edge: number; icon: string }> = {
 
 // The band of the stage they stand in: under the fighters, over the banner.
 const CARD = { w: 84, h: 120, gap: 10 };
+// The band's width under each fighter: it stops short of the screen's middle (fighters at 660 and
+// 1260 on 1920).
+const BAND_WIDTH = 520;
+const SHRUNK = 0.88; // past 5 creatures on a side
 const bandY = (): number => {
   const P = COMBAT.place;
   const top = P.y + P.fighter / 2;
@@ -42,6 +46,7 @@ export class CombatSummons {
   private readonly root = new Container({ label: 'summons' });
   private readonly minis: [Mini[], Mini[]] = [[], []];
   private fighters: [string, string] = ['', ''];
+  private readonly size: [number, number] = [1, 1]; // the scale of a side's cards
   private readonly resolution: number;
   private readonly textures: Readonly<Record<string, Texture>>;
 
@@ -152,32 +157,45 @@ export class CombatSummons {
     this.layout(side, mini);
     // it rises from the ground
     root.alpha = 0;
-    const y = root.y;
+    const y = root.y,
+      size = this.size[side];
     await tween(
       380,
       (u) => {
         root.alpha = u;
         root.y = y + 40 * (1 - u);
-        root.scale.set(0.6 + 0.4 * u);
+        root.scale.set(size * (0.6 + 0.4 * u));
       },
       'out-back',
     );
   }
 
-  // Side by side, centred under the owner; past three, they overlap like a hand of cards.
+  // Side by side, centred under the owner, in the band's width (up to 5 without touching); past
+  // 5, they shrink a little and overlap like a hand of cards (8 at most: 1 offensive, 1 protector,
+  // 1 support, 5 larvae).
   private layout(side: 0 | 1, fresh: Mini | null = null): void {
     const list = this.minis[side];
-    const step =
-      list.length > 3
-        ? (CARD.w * 3 + CARD.gap * 2 - CARD.w) / (list.length - 1)
-        : CARD.w + CARD.gap;
+    const size = list.length > 5 ? SHRUNK : 1;
+    const w = CARD.w * size;
+    const step = Math.min(w + CARD.gap, (BAND_WIDTH - w) / Math.max(1, list.length - 1));
     const x0 = COMBAT.place.fighterX[side]! - ((list.length - 1) * step) / 2;
+    this.size[side] = size;
     list.forEach((m, i) => {
       const x = x0 + i * step;
       if (m === fresh) m.root.position.set(x, bandY());
       else {
-        const from = m.root.x;
-        detach(tween(220, (u) => (m.root.x = from + (x - from) * u), 'out-cubic'));
+        const from = m.root.x,
+          s0 = m.root.scale.x;
+        detach(
+          tween(
+            220,
+            (u) => {
+              m.root.x = from + (x - from) * u;
+              m.root.scale.set(s0 + (size - s0) * u);
+            },
+            'out-cubic',
+          ),
+        );
       }
     });
   }
@@ -190,7 +208,8 @@ export class CombatSummons {
     const x = m.root.x,
       y = m.root.y;
     if (m.kind === 'support') {
-      await tween(300, (u) => m.root.scale.set(1 + 0.25 * Math.sin(Math.PI * u)));
+      const s0 = this.size[side];
+      await tween(300, (u) => m.root.scale.set(s0 * (1 + 0.25 * Math.sin(Math.PI * u))));
       return;
     }
     await tween(
