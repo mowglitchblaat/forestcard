@@ -35,6 +35,7 @@ export type EffectData = {
   sorte?: string;
   nom?: string;
   nbmax?: Num;
+  nb?: Num; // a summon passive: creatures called when it comes into play (1 by default)
   chaque?: Num; // a summon passive: a new creature every X of its owner's turns
   relance?: Num; // a summon passive: a gone creature comes back after X turns
   sacrif?: string;
