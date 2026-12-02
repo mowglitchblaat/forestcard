@@ -52,7 +52,7 @@ function summonTxt(e: EffectData): string {
       kind === 'soutien'
         ? `${pv} PV, soigne ${v} PV par tour`
         : kind === 'protecteur'
-          ? `${pv} PV, encaisse l'attaque de base à sa place`
+          ? `${pv} PV, prend à la place de son maître tous les coups qui le visent`
           : kind === 'provocateur'
             ? `${pv} PV, attire l'attaque de base et les créatures adverses${atq ? `, ${atq} ATQ` : ''}`
             : `${atq} ATQ, ${pv} PV`;
@@ -61,7 +61,7 @@ function summonTxt(e: EffectData): string {
   }
   const what =
     kind === 'protecteur'
-      ? `qui encaisse ${v} dégâts de l'attaque de base à sa place`
+      ? `qui encaisse ${v} dégâts à sa place (attaque de base, ultimes, magies…)`
       : kind === 'soutien'
         ? `qui le soigne de ${v} PV par tour pendant ${trs(t)}`
         : `qui inflige ${v} dégâts par tour à l'adversaire pendant ${trs(t)}`;

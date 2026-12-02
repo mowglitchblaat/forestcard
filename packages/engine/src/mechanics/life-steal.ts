@@ -3,6 +3,7 @@
 //   - effect vol_vie: direct damage, healed back in full.
 // (A transcendence's own life steal lives with the transcendence.)
 
+import { summonsShield } from './summon.ts';
 import type { Attack, Strike } from '../combat/attack.ts';
 import { damage, heal } from '../combat/damage.ts';
 import { emit, id, raw, roll, round, type Combat } from '../combat/combat.ts';
@@ -21,7 +22,7 @@ export function lifeStealOnHit(c: Combat, { a }: Attack, st: Strike): StrikeFlow
 }
 
 export function lifeStealEffect({ c, e, o, x }: EffectContext): void {
-  const n = damage(c, o, x, raw(e.val));
+  const n = damage(c, o, x, summonsShield(c, x, raw(e.val))); // a protector takes it first
   emit(c, { type: 'damaged', side: id(c, x), amount: n, cause: 'lifeSteal' });
   heal(c, o, n);
 }

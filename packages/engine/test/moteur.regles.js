@@ -2392,3 +2392,9 @@ test('exorcisme : tue la créature adverse la plus résistante', () => {
   const r = combat([C('A', 1, SOLIDE), MAG('Appel', { type: 'invocation', sorte: 'offensif', catq: 6, cpv: 200 })], [C('B', 1, SOLIDE, { ultime: { type: 'tue_creature', apres_tours: 2, utilisations: 1 } })], { regles: { maxTours: 16, maxProlong: 0 } });
   assert.equal(lignes(r, e => e.k === 'invocation_fin' && e.r === 'killed' && e.c === 0).length, 1);
 });
+
+test('protectrice : elle prend aussi les dégâts des ultimes à la place de son maître', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Gardien', { type: 'invocation', sorte: 'protecteur', cpv: 100 })], [C('B', 1, SOLIDE, { ultime: { type: 'degats', val: 40, apres_tours: 2, utilisations: 1 } })], { regles: { maxTours: 8, maxProlong: 0 } });
+  const abs = lignes(r, e => e.k === 'invocation_absorbe' && e.c === 0);
+  assert.ok(abs.some(e => e.n === 40), "elle encaisse les 40 de l'ultime");
+});

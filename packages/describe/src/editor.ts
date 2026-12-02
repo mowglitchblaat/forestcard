@@ -33,7 +33,7 @@ export const EDITOR_FIELDS = {
   ],
   val: ['Valeur', 'n'],
   sorte: [
-    'Invocation : sorte de créature (offensive : dégâts par tour ; protectrice : absorbe ; soutien : soigne par tour ; larve : dégâts, cumulables ; provocatrice : attire les coups)',
+    'Invocation : sorte de créature (offensive : dégâts par tour ; protectrice : prend tous les coups visant son maître ; soutien : soigne par tour ; larve : dégâts, cumulables ; provocatrice : attire l'attaque de base et les créatures adverses)',
     ['offensif', 'protecteur', 'soutien', 'larve', 'provocateur'],
   ],
   catq: ['Invocation : ATQ de la créature (vide : la Valeur)', 'n'],

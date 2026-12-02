@@ -8,6 +8,7 @@
 //     on a level III poison, raw damage instead: a % (level table: injection, 50 by default) of the
 //     poison damage left (tick × turns left), and the poison stays.
 
+import { summonsShield } from './summon.ts';
 import { emit, id, opponent, round, type Combat } from '../combat/combat.ts';
 import { damage, heal } from '../combat/damage.ts';
 import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
@@ -79,7 +80,7 @@ export function injectionEffect({ c, o, x }: EffectContext): void {
   const left = dotAmount(c, x, poison) * Math.max(0, poison.turns);
   const raw = round((left * c.levels.injection) / 100);
   emit(c, { type: 'venomInjected', side: id(c, o), target: id(c, x), result: 'burst' });
-  const n = damage(c, o, x, raw);
+  const n = damage(c, o, x, summonsShield(c, x, raw)); // a protector takes it first
   emit(c, { type: 'damaged', side: id(c, x), amount: n, cause: 'venom' });
 }
 

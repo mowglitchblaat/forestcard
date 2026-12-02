@@ -36,7 +36,9 @@
 // rules: it dies at the first blow. Creatures are hurt by area attacks (breath, missiles), by the
 // effects that aim at them (blesse_creatures, tue_creature) and by the other side's creatures.
 // The basic attack still aims at the fighter, except when its side has a taunt (provocatrice): the
-// taunt takes it, and the other side's creatures aim at it too.
+// taunt takes it, and the other side's creatures aim at it too. A protector (protectrice) takes
+// everything else aimed at its owner too (decided by the author, December 2, 2026): ultimates,
+// magics, traps, breaths, missiles (summonsShield); statuses and executions pass through.
 
 import type { Attack, Strike } from '../combat/attack.ts';
 import { emit, id, opponent, type Combat } from '../combat/combat.ts';
@@ -281,6 +283,15 @@ function guard(c: Combat, s: Side, z: Summon, n: number): number {
   return taken;
 }
 
+// A protector takes the blows aimed at its owner (ultimates, magics, traps: every direct hit, the
+// basic attack's through summonGuardStrike). Returns what is left for the owner. Statuses (poison,
+// bleeding…) and an execution pass through.
+export function summonsShield(c: Combat, s: Side, n: number): number {
+  if (n <= 0) return n;
+  const z = s.status.summons.find((y) => y.kind === 'protector' && poolOf(y) > 0);
+  return z ? n - guard(c, s, z, n) : n;
+}
+
 // A creature is hurt: it loses PV (dead at 0); a creature without PV dies at the first blow.
 export function hurt(
   c: Combat,
@@ -359,15 +370,16 @@ export function summonsBurned(c: Combat, s: Side): void {
 
 // A breath (mechanics/breath.ts) or a missile volley (mechanics/detonation.ts) on the owner: the creatures take it first. Returns what is left.
 // Creatures with PV each take the whole blow (an area attack); among those without PV (V1), one
-// larva is swept away. Then a guard (taunt, else protector) takes it for its owner.
+// larva is swept away. Then a protector takes it for its owner.
 export function summonsBreath(c: Combat, s: Side, n: number): number {
   if (n <= 0) return n;
   for (const z of [...s.status.summons]) if (z.hpMax > 0 && !isGuard(z)) hurt(c, s, z, n, 'breath');
   const larva = s.status.summons.find((y) => y.kind === 'larva' && y.hpMax <= 0);
   if (larva) end(c, s, larva, 'breath');
-  const g =
-    s.status.summons.find((y) => y.kind === 'taunt') ??
-    s.status.summons.find((y) => y.kind === 'protector');
+  // the taunt takes the whole blow like any creature; a protector takes it for its owner
+  const taunt = s.status.summons.find((y) => y.kind === 'taunt' && y.hpMax > 0);
+  if (taunt) hurt(c, s, taunt, n, 'breath');
+  const g = s.status.summons.find((y) => y.kind === 'protector');
   if (!g) return n;
   const taken = Math.min(poolOf(g), n);
   if (g.hpMax > 0) g.hp -= taken;

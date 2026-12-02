@@ -1,6 +1,7 @@
 // Direct damage: at once (degats), or delayed (degats_tours: dealt to the opponent after X of its
 // turns, at the end of its turn).
 
+import { summonsShield } from './summon.ts';
 import { emit, id, raw, type Combat } from '../combat/combat.ts';
 import { damage } from '../combat/damage.ts';
 import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
@@ -17,7 +18,7 @@ export type DirectDamageState = {
 export const directDamageState = (): DirectDamageState => ({ delayedDamages: [] });
 
 export function damageEffect({ c, e, o, x }: EffectContext): void {
-  const n = damage(c, o, x, raw(e.val));
+  const n = damage(c, o, x, summonsShield(c, x, raw(e.val))); // a protector takes it first
   emit(c, { type: 'damaged', side: id(c, x), amount: n, cause: 'direct' });
 }
 
@@ -33,7 +34,7 @@ export function delayedDamageEffect({ e, o, x, onUndo }: EffectContext): void {
 export function delayedDamages(c: Combat, s: Side): Flow {
   s.status.delayedDamages = s.status.delayedDamages.filter((delayed) => {
     if (--delayed.turns > 0) return true;
-    const n = damage(c, delayed.source, s, raw(delayed.amount));
+    const n = damage(c, delayed.source, s, summonsShield(c, s, raw(delayed.amount)));
     emit(c, { type: 'damaged', side: id(c, s), amount: n, cause: 'delayed' });
     return false;
   });

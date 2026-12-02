@@ -15,6 +15,7 @@
 //   - Will break (brisure de volonté, effect): raw damage to the opponent, `brisure` (level table, 2 by
 //     default) × all the ATQ it lost to curses since the start of the combat.
 
+import { summonsShield } from './summon.ts';
 import type { Attack } from '../combat/attack.ts';
 import { emit, id, over, roll, round, type Combat } from '../combat/combat.ts';
 import { damage } from '../combat/damage.ts';
@@ -139,7 +140,7 @@ export function willBreakEffect({ c, o, x }: EffectContext): void {
   const raw = Math.max(0, round(lost * c.levels.brisure));
   emit(c, { type: 'willBroken', side: id(c, o), target: id(c, x), lost, amount: raw });
   if (raw <= 0) return;
-  const n = damage(c, o, x, raw);
+  const n = damage(c, o, x, summonsShield(c, x, raw)); // a protector takes it first
   emit(c, { type: 'damaged', side: id(c, x), amount: n, cause: 'willBreak' });
 }
 

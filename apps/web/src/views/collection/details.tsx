@@ -245,7 +245,12 @@ export function Effects({ entry }: { entry: CollectionEntry }) {
 // the combat overlay's small cards); without one, the kind's pictogram.
 const SUMMON_KINDS: Record<string, { label: string; icon: string; base: number; what: string }> = {
   offensif: { label: 'Offensive', icon: '⚔️', base: 8, what: 'dégâts par tour' },
-  protecteur: { label: 'Protectrice', icon: '🛡️', base: 25, what: 'dégâts encaissés' },
+  protecteur: {
+    label: 'Protectrice',
+    icon: '🛡️',
+    base: 25,
+    what: 'dégâts encaissés pour son maître',
+  },
   soutien: { label: 'Soutien', icon: '💚', base: 5, what: 'PV soignés par tour' },
   larve: { label: 'Larve', icon: '🐛', base: 3, what: 'dégâts par tour' },
   provocateur: { label: 'Provocatrice', icon: '🗿', base: 0, what: 'attire les coups' },
