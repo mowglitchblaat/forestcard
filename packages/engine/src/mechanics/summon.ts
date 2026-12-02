@@ -259,7 +259,7 @@ export function summonsAtStart(c: Combat, s: Side): Flow {
 // ── Protecting: a step of STRIKE, right after shieldStrike (before the block and the reductions) ──
 // V1: it takes the basic attack's strikes only; poisons, executions and HP costs pass through.
 
-export function summonGuardStrike(c: Combat, { d, idd }: Attack, st: Strike): StrikeFlow {
+export function summonGuardStrike(c: Combat, { d }: Attack, st: Strike): StrikeFlow {
   if (st.n <= 0) return undefined;
   // the taunt first, else a protector
   const z =
