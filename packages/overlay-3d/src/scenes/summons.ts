@@ -105,6 +105,8 @@ export class CombatSummons {
       case 'invocation_absorbe':
         if (mini) await this.absorb(mini, num(l.raw['reste']));
         return;
+      case 'invocation_foudre': // a lightning bounce charges it
+      case 'invocation_statut': // a status laid on it: it shudders (its ticks show as lost PV)
       case 'invocation_bloquee':
         if (mini) await this.shiver(mini);
         return;

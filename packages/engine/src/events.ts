@@ -742,6 +742,25 @@ export type DomainEvent =
       amount: number;
     }
   | { type: 'summonSkipped'; side: SideIndex; uid: number; reason: 'frost' | 'stun' }
+  | { type: 'summonLightning'; side: SideIndex; uid: number; result: 'charged' | 'killed' }
+  | {
+      type: 'summonStatus';
+      side: SideIndex;
+      uid: number;
+      status:
+        | 'brulure'
+        | 'poison'
+        | 'saignement'
+        | 'gel'
+        | 'malediction'
+        | 'fatigue'
+        | 'fracture'
+        | 'glas'
+        | 'charme'
+        | 'etourdir';
+      level: number;
+      turns: number;
+    }
   | { type: 'summonHurt'; side: SideIndex; uid: number; amount: number; left: number }
   | { type: 'summonAbsorbed'; side: SideIndex; uid: number; amount: number; left: number }
   | {

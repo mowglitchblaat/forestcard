@@ -41,8 +41,14 @@
 // magics, traps, breaths, missiles (summonsShield); statuses and executions pass through.
 
 import type { Attack, Strike } from '../combat/attack.ts';
-import { emit, id, opponent, type Combat } from '../combat/combat.ts';
+import { amount, emit, id, opponent, roll, round, type Combat } from '../combat/combat.ts';
 import { damage, heal } from '../combat/damage.ts';
+import { dodges } from './dodge.ts';
+import { chanceOf, skinGroups, skinStatusOf } from './skin.ts';
+import { attackSources, mergedSource } from '../combat/sources.ts';
+import { at } from '../model/levels.ts';
+import { shieldShot } from './earth.ts';
+import { reflectTotal } from './reflect.ts';
 import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
 import type { Flow, StrikeFlow } from '../combat/flow.ts';
 import type { Side } from '../combat/state.ts';
@@ -66,11 +72,35 @@ export type Summon = {
   atq: number; // its damage per act (offensive, larva, taunt)
   hp: number; // its PV left (0 and hpMax 0: a creature without PV, V1)
   hpMax: number;
+  statuses: CreatureStatus[]; // what it suffers, like a fighter (December 2, 2026)
+  charged: boolean; // a lightning bounce charged it: the next one kills it (mechanics/lightning.ts)
   fromPassive: boolean; // called by its owner's passive: replaced when gone (`relance`)
   born: number; // the combat's turn it came in (c.round): it acts from a later one
 };
 
 // Its part of a card's status (combat/state.ts).
+// A creature's statuses (decided by the author, December 2, 2026: a creature suffers like a fighter).
+// The same values as a fighter's (the level tables): burn and bleeding take a % of its max PV, poison
+// its damage per tick, the glas a % of its max PV per turn; frost and stun make it skip its act;
+// curse and fatigue lower its ATQ; fracture hurts it when it strikes; charm holds its strike back.
+// Two of a kind add up their levels (III at most) and keep the longer duration.
+export const CREATURE_STATUSES = [
+  'brulure',
+  'poison',
+  'saignement',
+  'gel',
+  'malediction',
+  'fatigue',
+  'fracture',
+  'glas',
+  'charme',
+  'etourdir',
+] as const;
+export type CreatureStatusKind = (typeof CREATURE_STATUSES)[number];
+export type CreatureStatus = { kind: CreatureStatusKind; level: number; turns: number };
+const isCreatureStatus = (k: unknown): k is CreatureStatusKind =>
+  (CREATURE_STATUSES as readonly unknown[]).includes(k);
+
 // summonTurns: the owner's turns since it came into play (its passive's `chaque`); summonRespawns:
 // the turns left before each creature its passive replaces (its passive's `relance`).
 export type SummonState = {
@@ -156,6 +186,8 @@ export function summon(c: Combat, s: Side, e: EffectData, fromPassive = false): 
     atq: countOf(e.catq) || (kind === 'taunt' ? 0 : power),
     hp: hpMax,
     hpMax,
+    statuses: [],
+    charged: false,
     born: c.round,
     fromPassive,
   };
@@ -225,7 +257,13 @@ export function summonsAtStart(c: Combat, s: Side): Flow {
   const frozen = s.status.frosts.length > 0;
   const stunned = !SUMMONS_ACT_WHEN_STUNNED && s.status.stunTurns > 0;
   for (const z of [...s.status.summons]) {
+    creatureTicks(c, s, z); // its burn, poison, bleeding and glas
+    if (!s.status.summons.includes(z)) continue; // it died of them
     if (z.born >= c.round) continue; // just came in: acts from a later turn
+    if (z.statuses.some((t) => t.kind === 'gel' || t.kind === 'etourdir')) {
+      say(c, { type: 'summonSkipped', side: id(c, s), uid: z.uid, reason: 'frost' });
+      continue;
+    }
     if (z.kind === 'protector') continue; // it acts when struck (summonGuardStrike)
     if (z.kind === 'taunt' && z.atq <= 0) continue; // a taunt without ATQ only takes blows
     if (frozen || stunned) {
@@ -243,15 +281,13 @@ export function summonsAtStart(c: Combat, s: Side): Flow {
       heal(c, s, z.power);
     } else {
       // it aims at the other side's taunt, else at its fighter
-      const hit = z.hpMax > 0 ? z.atq : z.power;
+      const hit = creatureAtq(c, s, z);
+      if (!s.status.summons.includes(z)) continue; // its fracture killed it
       const taunt = foe.status.summons.find((y) => y.kind === 'taunt');
       if (taunt) {
         say(c, { type: 'summonActed', side: id(c, s), uid: z.uid, kind: z.kind, amount: hit });
         hurt(c, foe, taunt, hit);
-      } else if (foe.hp > 0) {
-        const n = damage(c, s, foe, hit);
-        say(c, { type: 'summonActed', side: id(c, s), uid: z.uid, kind: z.kind, amount: n });
-      }
+      } else if (foe.hp > 0) creatureStrike(c, s, z, foe, hit);
     }
   }
   if (s.hp <= 0) return 'stop';
@@ -269,8 +305,150 @@ export function summonGuardStrike(c: Combat, { d }: Attack, st: Strike): StrikeF
     d.status.summons.find((y) => y.kind === 'protector' && poolOf(y) > 0);
   if (!z) return undefined;
   st.n -= guard(c, d, z, st.n);
-  if (st.n <= 0) st.blocked = true;
+  if (st.n <= 0) {
+    st.blocked = true;
+    if (d.status.summons.includes(z)) st.guardUid = z.uid; // its statuses go on the guard
+  }
   return undefined;
+}
+
+// A lightning bounce on a creature (mechanics/lightning.ts): it is charged; charged already, it dies,
+// as a magic or a trap would be destroyed.
+export function lightningOnCreature(c: Combat, s: Side, z: Summon): void {
+  if (z.charged) {
+    say(c, { type: 'summonLightning', side: id(c, s), uid: z.uid, result: 'killed' });
+    end(c, s, z, 'killed');
+    return;
+  }
+  z.charged = true;
+  say(c, { type: 'summonLightning', side: id(c, s), uid: z.uid, result: 'charged' });
+}
+
+// ── A creature's statuses ──
+
+// Lays a status on a creature (its chance already drawn).
+export function layOnCreature(
+  c: Combat,
+  s: Side,
+  z: Summon,
+  kind: CreatureStatusKind,
+  level: number,
+  turns: number,
+): void {
+  if (!s.status.summons.includes(z)) return;
+  const had = z.statuses.find((t) => t.kind === kind);
+  const lvl = Math.min(3, Math.max(1, level));
+  const t = Math.max(1, turns);
+  if (had) {
+    had.level = Math.min(3, had.level + lvl);
+    had.turns = Math.max(had.turns, t);
+  } else z.statuses.push({ kind, level: lvl, turns: t });
+  const now = had ?? (z.statuses[z.statuses.length - 1] as CreatureStatus);
+  say(c, {
+    type: 'summonStatus',
+    side: id(c, s),
+    uid: z.uid,
+    status: kind,
+    level: now.level,
+    turns: now.turns,
+  });
+}
+
+const levelOfSource = (q: EffectData): number =>
+  Math.min(3, Math.max(1, parseInt(String(q.niveau), 10) || 1));
+const turnsOfSource = (q: EffectData): number => Math.max(1, parseInt(String(q.tours), 10) || 1);
+
+// An attack source (a passive or an attack effect of the attacker) on a creature.
+function laySource(c: Combat, s: Side, z: Summon, q: EffectData): void {
+  const kind = q.type === 'etourdir' ? 'etourdir' : q.type;
+  if (isCreatureStatus(kind)) layOnCreature(c, s, z, kind, levelOfSource(q), turnsOfSource(q));
+}
+
+// A strike a guard took whole (combat/moments.ts, GUARDED): the attacker's on-hit statuses and stun
+// go on that creature instead of its owner.
+export function guardStatuses(c: Combat, { a, d }: Attack, st: Strike): StrikeFlow {
+  const z = d.status.summons.find((y) => y.uid === st.guardUid);
+  if (!z) return undefined;
+  for (const g of attackSources(a, (q) => isCreatureStatus(q.type) || q.type === 'etourdir')) {
+    const first = g[0] as EffectData;
+    const q =
+      g.length === 1 ? (roll(c, first.chance ?? 100) ? first : undefined) : mergedSource(c, g, 0);
+    if (q) laySource(c, d, z, q);
+    if (!d.status.summons.includes(z)) break;
+  }
+  return undefined;
+}
+
+// Its ticks at the start of its owner's turn.
+function creatureTicks(c: Combat, s: Side, z: Summon): void {
+  const base = z.hpMax > 0 ? z.hpMax : 1;
+  for (const t of [...z.statuses]) {
+    if (!s.status.summons.includes(z)) return;
+    const n =
+      t.kind === 'poison'
+        ? at(c.levels.poison, t.level)
+        : t.kind === 'brulure'
+          ? Math.max(1, round((base * at(c.levels.brulure, t.level)) / 100))
+          : t.kind === 'saignement'
+            ? Math.max(1, round((base * at(c.levels.saignement, t.level)) / 100))
+            : t.kind === 'glas'
+              ? Math.max(1, round((base * at(c.levels.glas, t.level)) / 100))
+              : 0;
+    if (n > 0) hurt(c, s, z, n);
+  }
+}
+
+// Its ATQ for this strike: curses and fatigue lower it, a charm holds it back, a fracture may hurt it.
+function creatureAtq(c: Combat, s: Side, z: Summon): number {
+  let n = z.hpMax > 0 ? z.atq : z.power;
+  for (const t of z.statuses) {
+    if (t.kind === 'malediction') n -= c.levels.malediction * t.level;
+    if (t.kind === 'fatigue') n -= round((n * at(c.levels.fatigue, t.level)) / 100);
+  }
+  n = Math.max(0, n);
+  if (z.statuses.some((t) => t.kind === 'charme')) n = round((n * c.random() * 65) / 100);
+  const fracture = z.statuses.find((t) => t.kind === 'fracture');
+  if (fracture && roll(c, at(c.levels.fractureChance, fracture.level)))
+    hurt(c, s, z, Math.max(1, round((n * at(c.levels.fractureAtq, fracture.level)) / 100)));
+  return n;
+}
+
+// A creature strikes the other side's fighter like a card (decided by the author, December 2, 2026):
+// the fighter may dodge it, its protector, its sedimentation shield and its damage reductions take
+// their share, and its reflections hurt the creature. A creature's strike never sets off its owner's
+// on-hit passives (statuses, life steal): it is not its owner's attack.
+function creatureStrike(c: Combat, s: Side, z: Summon, foe: Side, hit: number): void {
+  const idd = id(c, foe);
+  if (dodges(c, foe)) {
+    emit(c, { type: 'dodged', side: idd });
+    say(c, { type: 'summonActed', side: id(c, s), uid: z.uid, kind: z.kind, amount: 0 });
+    return;
+  }
+  let n = summonsShield(c, foe, hit); // its protector
+  n = shieldShot(c, foe, n); // its sedimentation shield
+  for (const p of foe.passives.filter((q) => q.type === 'reduc_degats')) {
+    if (n > 0 && roll(c, p.chance)) {
+      emit(c, { type: 'damageReduced', side: idd });
+      n = Math.max(0, n - amount(p, n));
+    }
+  }
+  const dealt = n > 0 ? damage(c, s, foe, n) : 0;
+  say(c, { type: 'summonActed', side: id(c, s), uid: z.uid, kind: z.kind, amount: dealt });
+  // its reflections (passive and effects) come back on the creature
+  const back = reflectTotal(foe, dealt);
+  if (back > 0) hurt(c, s, z, back);
+  // the fighter's skin: the creature that touched it takes its status (mechanics/skin.ts)
+  for (const g of skinGroups(foe)) {
+    if (!s.status.summons.includes(z)) break;
+    const first = g[0] as EffectData;
+    const q =
+      g.length === 1 ? (roll(c, chanceOf(first)) ? first : undefined) : mergedSource(c, g, 100);
+    if (!q) continue;
+    const status = skinStatusOf(q);
+    emit(c, { type: 'skinContact', side: idd, attacker: id(c, s), status });
+    if (isCreatureStatus(status))
+      layOnCreature(c, s, z, status, levelOfSource(q), turnsOfSource(q));
+  }
 }
 
 // A guard takes up to n: its PV (dead at 0) or its absorption (spent at 0). Returns what it took.
@@ -353,6 +531,7 @@ export function summonBoostStrike(_c: Combat, { a }: Attack, st: Strike): Strike
 // ── End of the owner's turn (a step of END_OF_TURN): durations ──
 
 export function summonsEnd(c: Combat, s: Side): Flow {
+  for (const z of s.status.summons) z.statuses = z.statuses.filter((t) => --t.turns > 0); // its statuses count down
   for (const z of [...s.status.summons]) {
     if (z.kind === 'protector' || z.permanent) continue;
     if (z.born >= c.round) continue; // its first turn does not count

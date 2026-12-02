@@ -47,7 +47,7 @@ export const skinStatusOf = (q: EffectData): SkinStatus =>
   SKIN_STATUSES.includes(q.pstatut as SkinStatus) ? (q.pstatut as SkinStatus) : 'brulure';
 
 // The skins of s, passives first then those given by effects, grouped by status in that order.
-function skinGroups(s: Side): EffectData[][] {
+export function skinGroups(s: Side): EffectData[][] {
   const groups = new Map<SkinStatus, EffectData[]>();
   const add = (q: EffectData) => {
     const k = skinStatusOf(q);
@@ -72,7 +72,7 @@ export const firstSkin = (s: Side): SkinStatus | null => {
   return z ? z.status : null;
 };
 
-const chanceOf = (q: EffectData): number =>
+export const chanceOf = (q: EffectData): number =>
   q.chance == null || q.chance === '' ? 100 : Math.max(0, +raw(q.chance) || 0);
 
 // The status a skin lays, as the attack passive of the same name would (its chance already drawn).

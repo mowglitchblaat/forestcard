@@ -19,6 +19,7 @@ import type { Side } from '../combat/state.ts';
 import type { Card, EffectData } from '../model/card.ts';
 import { accumulate } from './overload.ts';
 import { livingWeaponTakes } from './living-weapon.ts';
+import { lightningOnCreature } from './summon.ts';
 
 export type LightningMark = { level: number; primed: boolean };
 
@@ -47,19 +48,33 @@ const liveSlot = (x: Side, slot: 'magie' | 'piege'): boolean => {
 // One bounce of x's mark (laid by o): at random on the magic or the trap still in play (one draw,
 // only when both are); none in play, the bounce goes (reported on the magic's slot for the first
 // bounce, the trap's for the second, as before).
+// Its creatures are targets too (decided by the author, December 2, 2026): with creatures in play,
+// one draw among the magic, the trap and each creature (mechanics/summon.ts); without, as before.
 function bounce(c: Combat, o: Side, x: Side, index: number): void {
   const slots = (['magie', 'piege'] as const).filter((s) => liveSlot(x, s));
+  const creatures = x.status.summons;
+  if (creatures.length) {
+    const pick = Math.floor(c.random() * (slots.length + creatures.length));
+    const z = creatures[pick - slots.length];
+    if (z) return lightningOnCreature(c, x, z);
+    return strikeSlot(c, o, x, slots[pick] as 'magie' | 'piege');
+  }
   const slot =
     slots.length > 1
       ? c.random() < 0.5
         ? 'magie'
         : 'piege'
       : (slots[0] ?? (index ? 'piege' : 'magie'));
-  const card = slot === 'magie' ? x.magic : x.trap;
   if (!slots.length) {
     emit(c, { type: 'lightningBounced', side: id(c, x), slot, result: 'empty' });
     return;
   }
+  strikeSlot(c, o, x, slot);
+}
+
+// A bounce on x's magic or trap: charged, or destroyed if it already was.
+function strikeSlot(c: Combat, o: Side, x: Side, slot: 'magie' | 'piege'): void {
+  const card = slot === 'magie' ? x.magic : x.trap;
   if (charged(c, card)) {
     discharge(c, card);
     emit(c, { type: 'lightningBounced', side: id(c, x), slot, result: 'destroyed' });

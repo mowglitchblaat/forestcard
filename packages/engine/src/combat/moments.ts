@@ -61,6 +61,7 @@ import {
 } from '../mechanics/transcendence.ts';
 import { ultimate } from '../mechanics/ultimates.ts';
 import {
+  guardStatuses,
   summonBoostStrike,
   summonGuardStrike,
   summonsAtStart,
@@ -171,6 +172,9 @@ const LANDED: StrikeStep[] = [
   earthCounters, // the layers and charges of the card hit; a seismic counter-strike
 ];
 
+// A strike a guard creature took whole (mechanics/summon.ts): the attacker's statuses go on it.
+const GUARDED: StrikeStep[] = [guardStatuses];
+
 // After the landed steps, every strike.
 const AFTER_STRIKE: StrikeStep[] = [swallowMark];
 
@@ -266,7 +270,8 @@ export function attack(c: Combat, a: Side): Flow {
     else if (at.base > 1) emit(c, { type: 'strike', side: at.ia, index: k + 1, of: at.base });
     const st: Strike = { k, n: 0, blocked: false };
     let flow = strikes(c, at, STRIKE, st);
-    if (!flow && landed(at, st)) flow = strikes(c, at, LANDED, st);
+    // a strike a creature took whole: what the attack brings goes on that creature
+    if (!flow && landed(at, st)) flow = strikes(c, at, st.guardUid ? GUARDED : LANDED, st);
     if (!flow) flow = strikes(c, at, AFTER_STRIKE, st);
     // a strike that stops the attack because its target fell: in a relay, the rest goes on
     if ((flow === 'stop' || flow === 'break') && (at.d.hp > 0 || a.hp <= 0 || !retarget(c, at))) {
