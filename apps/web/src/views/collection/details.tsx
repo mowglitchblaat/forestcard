@@ -155,6 +155,7 @@ export function CardDetails({
         </div>
       )}
       <Effects entry={entry} />
+      <Summons entry={entry} />
       {card.description && (
         <p className="text-sm text-muted-foreground italic">{card.description}</p>
       )}
@@ -235,6 +236,72 @@ export function Effects({ entry }: { entry: CollectionEntry }) {
           </div>
         );
       })}
+    </div>
+  );
+}
+
+// The creatures the card summons (packages/engine mechanics/summon.ts): its passive, its ultimate,
+// or its magic or trap effect. Their drawing is assets/cadres/creature-<nom>.webp (the same image as
+// the combat overlay's small cards); without one, the kind's pictogram.
+const SUMMON_KINDS: Record<string, { label: string; icon: string; base: number; what: string }> = {
+  offensif: { label: 'Offensive', icon: '⚔️', base: 8, what: 'dégâts par tour' },
+  protecteur: { label: 'Protectrice', icon: '🛡️', base: 25, what: 'dégâts encaissés' },
+  soutien: { label: 'Soutien', icon: '💚', base: 5, what: 'PV soignés par tour' },
+  larve: { label: 'Larve', icon: '🐛', base: 3, what: 'dégâts par tour' },
+};
+const CREATURE_NAMES: Record<string, string> = {
+  'larve-mille-vies': 'Larve de Mille-Vies',
+  zombie: 'Zombie',
+};
+type SummonFx = { type?: unknown; sorte?: unknown; val?: unknown; tours?: unknown; nom?: unknown };
+const SOURCES = [
+  ['passif', 'Passif'],
+  ['ultime', 'Ultime'],
+  ['effet', 'Effet'],
+] as const;
+
+export function Summons({ entry }: { entry: CollectionEntry }) {
+  const card = entry.card as unknown as Record<string, SummonFx | null | undefined>;
+  const found = SOURCES.flatMap(([key, source]) => {
+    const fx = card[key];
+    return fx && fx.type === 'invocation' ? [{ fx, source }] : [];
+  });
+  if (!found.length) return null;
+  return (
+    <div className="rounded-lg border p-3">
+      <h3 className="font-semibold">Invocations</h3>
+      <div className="mt-2 flex flex-wrap gap-3">
+        {found.map(({ fx, source }, i) => {
+          const kind = SUMMON_KINDS[String(fx.sorte)] ?? SUMMON_KINDS['offensif']!;
+          const nom = typeof fx.nom === 'string' && fx.nom !== 'pictogramme' ? fx.nom : '';
+          const value = num(fx.val) || kind.base;
+          const turns = num(fx.tours) || 3;
+          return (
+            <div key={i} className="flex w-28 flex-col items-center gap-1 text-center text-xs">
+              {nom ? (
+                <img
+                  loading="lazy"
+                  src={`cadres/creature-${nom}.webp`}
+                  alt={CREATURE_NAMES[nom] ?? nom}
+                  className="aspect-3/4 w-full rounded-md border object-cover"
+                />
+              ) : (
+                <div className="flex aspect-3/4 w-full items-center justify-center rounded-md border bg-muted text-3xl">
+                  {kind.icon}
+                </div>
+              )}
+              <b className="text-sm">{CREATURE_NAMES[nom] ?? kind.label}</b>
+              <span className="text-muted-foreground">
+                {kind.label} · {source}
+              </span>
+              <span>
+                {value} {kind.what}
+                {fx.sorte === 'protecteur' ? '' : ` · ${turns} tours`}
+              </span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
