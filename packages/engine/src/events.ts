@@ -742,6 +742,7 @@ export type DomainEvent =
       amount: number;
     }
   | { type: 'summonSkipped'; side: SideIndex; uid: number; reason: 'frost' | 'stun' }
+  | { type: 'summonLightning'; side: SideIndex; uid: number; result: 'charged' | 'killed' }
   | {
       type: 'summonStatus';
       side: SideIndex;

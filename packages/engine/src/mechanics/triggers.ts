@@ -266,6 +266,7 @@ export const TRIGGER_FACT: { [K in EventType]: Classify<K> | null } = {
   summonAbsorbed: null,
   summonHurt: null,
   summonStatus: null,
+  summonLightning: null,
   summonEnded: null,
   summonSacrificed: null,
   charmed: fact('status'),

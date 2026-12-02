@@ -73,6 +73,7 @@ export type Summon = {
   hp: number; // its PV left (0 and hpMax 0: a creature without PV, V1)
   hpMax: number;
   statuses: CreatureStatus[]; // what it suffers, like a fighter (December 2, 2026)
+  charged: boolean; // a lightning bounce charged it: the next one kills it (mechanics/lightning.ts)
   fromPassive: boolean; // called by its owner's passive: replaced when gone (`relance`)
   born: number; // the combat's turn it came in (c.round): it acts from a later one
 };
@@ -186,6 +187,7 @@ export function summon(c: Combat, s: Side, e: EffectData, fromPassive = false): 
     hp: hpMax,
     hpMax,
     statuses: [],
+    charged: false,
     born: c.round,
     fromPassive,
   };
@@ -308,6 +310,18 @@ export function summonGuardStrike(c: Combat, { d }: Attack, st: Strike): StrikeF
     if (d.status.summons.includes(z)) st.guardUid = z.uid; // its statuses go on the guard
   }
   return undefined;
+}
+
+// A lightning bounce on a creature (mechanics/lightning.ts): it is charged; charged already, it dies,
+// as a magic or a trap would be destroyed.
+export function lightningOnCreature(c: Combat, s: Side, z: Summon): void {
+  if (z.charged) {
+    say(c, { type: 'summonLightning', side: id(c, s), uid: z.uid, result: 'killed' });
+    end(c, s, z, 'killed');
+    return;
+  }
+  z.charged = true;
+  say(c, { type: 'summonLightning', side: id(c, s), uid: z.uid, result: 'charged' });
 }
 
 // ── A creature's statuses ──

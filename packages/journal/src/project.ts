@@ -1748,6 +1748,15 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
           pv: e.hp,
         },
       };
+    case 'summonLightning':
+      return {
+        t: 'statut',
+        txt:
+          e.result === 'charged'
+            ? `L'éclair rebondit sur la créature de ${name(e.side)} et la charge`
+            : `L'éclair frappe la créature déjà chargée de ${name(e.side)}`,
+        o: { c: e.side, k: 'invocation_foudre', id: e.uid, r: e.result },
+      };
     case 'summonStatus':
       return {
         t: 'statut',

@@ -2440,3 +2440,17 @@ test('créature : gelée ou étourdie, elle saute son action', () => {
   assert.ok(lignes(r, e => e.k === 'invocation_statut' && e.s === 'gel').length > 0);
   assert.ok(lignes(r, e => e.k === 'invocation_bloquee' && e.c === 0).length > 0);
 });
+
+test('foudre : ses rebonds peuvent frapper les créatures (chargée, puis tuée au 2e rebond)', () => {
+  let vus = 0;
+  for (let seed = 1; seed <= 30; seed++) {
+    const r = combat([C('A', 1, SOLIDE), MAG('Nuée', { type: 'invocation', sorte: 'offensif', catq: 1, cpv: 500 })], [C('B', 1, SOLIDE, { passif: { type: 'foudre', chance: 100 } })], { seed, regles: { maxTours: 12, maxProlong: 0 } });
+    const coups = lignes(r, e => e.k === 'invocation_foudre' && e.c === 0);
+    if (!coups.length) continue;
+    vus++;
+    assert.equal(coups[0].r, 'charged', "le 1er rebond la charge");
+    const tue = coups.findIndex(e => e.r === 'killed');
+    if (tue >= 0) assert.equal(lignes(r, e => e.k === 'invocation_fin' && e.r === 'killed' && e.c === 0).length, 1);
+  }
+  assert.ok(vus > 0, 'au moins un combat où la foudre rebondit sur la créature');
+});
