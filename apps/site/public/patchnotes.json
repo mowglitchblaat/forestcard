@@ -1,5 +1,37 @@
 [
   {
+    "date": "2026-12-02",
+    "intro": "Les cartes peuvent maintenant invoquer des créatures en combat, et le calendrier de l’Avent ouvre ses portes sur le site.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Nouvelle mécanique, l’Invocation : une magie, un ultime, un piège ou un passif peut faire apparaître des créatures (offensive, protectrice, soutien, larves, provocatrice) qui se battent aux côtés de leur maître, et certaines cartes peuvent les sacrifier pour se soigner ou frapper plus fort.",
+          "Les créatures peuvent avoir leurs propres ATQ et PV : la protectrice encaisse les coups directs à la place de son maître, la provocatrice attire l’attaque de base, et de nouveaux effets permettent de chasser ou d’exorciser les créatures adverses.",
+          "Le gel, la brûlure, le souffle et les missiles servent aussi à contrer les créatures."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Dans la nouvelle animation de combat, les créatures apparaissent en mini-cartes sous leur combattant (jusqu’à 8 bien lisibles), avec leurs propres dessins comme la larve de Mille-Vies ou le zombie."
+        ]
+      },
+      {
+        "titre": "Collection et deck",
+        "points": [
+          "La fiche détaillée d’une carte montre les créatures qu’elle peut invoquer."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Calendrier de l’Avent : un cadeau par jour en vous connectant au site."
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-11-29",
     "intro": "Le terrain Orage épargne enfin les cartes de foudre, et l’encyclopédie dévoile les chiffres de chaque terrain.",
     "groupes": [
