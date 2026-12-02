@@ -31,20 +31,37 @@ const SUMMON_KIND: Record<string, string> = {
   protecteur: 'une créature protectrice',
   soutien: 'une créature de soutien',
   larve: 'une larve',
+  provocateur: 'une créature provocatrice',
 };
 const SUMMON_DEFAULT: Record<string, number> = {
   offensif: 8,
   protecteur: 25,
   soutien: 5,
   larve: 3,
+  provocateur: 0,
 };
 function summonTxt(e: EffectData): string {
   const kind = SUMMON_KIND[String(e.sorte || '')] ? String(e.sorte) : 'offensif';
   const v = nz(e.val) || (SUMMON_DEFAULT[kind] as number);
   const t = nz(e.tours) || 3;
+  const pv = nz(e.cpv) || (kind === 'provocateur' ? 30 : 0);
+  if (pv > 0) {
+    // a creature with ATQ and PV (December 2026): it dies at 0 PV, its duration is optional
+    const atq = nz(e.catq) || (kind === 'provocateur' ? 0 : v);
+    const stats =
+      kind === 'soutien'
+        ? `${pv} PV, soigne ${v} PV par tour`
+        : kind === 'protecteur'
+          ? `${pv} PV, prend à la place de son maître tous les coups qui le visent`
+          : kind === 'provocateur'
+            ? `${pv} PV, attire l'attaque de base et les créatures adverses${atq ? `, ${atq} ATQ` : ''}`
+            : `${atq} ATQ, ${pv} PV`;
+    const lasts = nz(e.tours) ? `pendant ${trs(nz(e.tours))}` : "jusqu'à sa mort";
+    return `Invoque ${SUMMON_KIND[kind]} (${stats}) ${lasts}, à partir de son tour suivant`;
+  }
   const what =
     kind === 'protecteur'
-      ? `qui encaisse ${v} dégâts de l'attaque de base à sa place`
+      ? `qui encaisse ${v} dégâts à sa place (attaque de base, ultimes, magies…)`
       : kind === 'soutien'
         ? `qui le soigne de ${v} PV par tour pendant ${trs(t)}`
         : `qui inflige ${v} dégâts par tour à l'adversaire pendant ${trs(t)}`;
@@ -779,6 +796,8 @@ const EFFECT_TEXT: Record<EffectType, (e: Fx, x: EffectContext) => string[]> = {
   atk_charme: attackEffect,
   invocation: (e) => [summonTxt(e)],
   sacrifice_invocation: (e) => [sacrificeTxt(e)],
+  blesse_creatures: (e) => [`Inflige ${nz(e.val)} dégâts à chaque créature adverse`],
+  tue_creature: () => ['Tue la créature adverse la plus résistante'],
   peau: (e) => [
     `Couvre son combattant d'une ${skinTxt(e).charAt(0).toLowerCase()}${skinTxt(e).slice(1)}${nz(e.tours) > 0 ? `, pendant ${trs(nz(e.tours))}` : " jusqu'à la fin du combat"}`,
   ],

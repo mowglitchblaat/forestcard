@@ -15,13 +15,14 @@ import type { CombatLine } from '../input/combat-message.ts';
 // A creature's drawing (assets/cadres), by the name the admin gives it (`nom`).
 export const creatureKey = (name: string): string => `cadres/creature-${name}.webp`;
 
-type Kind = 'offensive' | 'protector' | 'support' | 'larva';
+type Kind = 'offensive' | 'protector' | 'support' | 'larva' | 'taunt';
 
 const LOOK: Record<Kind, { fill: number; edge: number; icon: string }> = {
   offensive: { fill: 0x7f1d1d, edge: 0xf87171, icon: '⚔️' },
   protector: { fill: 0x1e3a8a, edge: 0x93c5fd, icon: '🛡️' },
   support: { fill: 0x14532d, edge: 0x86efac, icon: '💚' },
   larva: { fill: 0x3f6212, edge: 0xbef264, icon: '🐛' },
+  taunt: { fill: 0x78350f, edge: 0xfbbf24, icon: '🗿' },
 };
 
 // The band of the stage they stand in: under the fighters, over the banner.
@@ -36,11 +37,21 @@ const bandY = (): number => {
   return (top + COMBAT.banner.y - COMBAT.banner.size) / 2;
 };
 
-type Mini = { uid: number; kind: Kind; root: Container; label: Text; power: number; turns: number };
+type Mini = {
+  uid: number;
+  kind: Kind;
+  root: Container;
+  label: Text;
+  power: number;
+  turns: number;
+  atq: number; // creatures with PV (December 2026)
+  hp: number; // 0 with hpMax 0: a creature without PV
+  hpMax: number;
+};
 
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 const kindOf = (v: unknown): Kind =>
-  v === 'protector' || v === 'support' || v === 'larva' ? v : 'offensive';
+  v === 'protector' || v === 'support' || v === 'larva' || v === 'taunt' ? v : 'offensive';
 
 export class CombatSummons {
   private readonly root = new Container({ label: 'summons' });
@@ -82,9 +93,14 @@ export class CombatSummons {
           num(l.raw['n']),
           num(l.raw['tours']),
           typeof l.raw['nom'] === 'string' ? l.raw['nom'] : '',
+          num(l.raw['atq']),
+          num(l.raw['pv']),
         );
       case 'invocation_action':
         if (mini) await this.act(side, mini);
+        return;
+      case 'invocation_blessee':
+        if (mini) await this.absorb(mini, num(l.raw['reste']));
         return;
       case 'invocation_absorbe':
         if (mini) await this.absorb(mini, num(l.raw['reste']));
@@ -99,8 +115,12 @@ export class CombatSummons {
     }
   }
 
-  private text(mini: Pick<Mini, 'kind' | 'power' | 'turns'>): string {
-    return mini.kind === 'protector' ? `${mini.power}` : `${mini.power} · ${mini.turns}t`;
+  private text(m: Pick<Mini, 'kind' | 'power' | 'turns' | 'atq' | 'hp' | 'hpMax'>): string {
+    if (m.hpMax > 0) {
+      const lead = m.kind === 'support' ? `+${m.power}` : m.atq > 0 ? `${m.atq}⚔` : '';
+      return lead ? `${lead} ${m.hp}♥` : `${m.hp}♥`;
+    }
+    return m.kind === 'protector' ? `${m.power}` : `${m.power} · ${m.turns}t`;
   }
 
   private async add(
@@ -110,6 +130,8 @@ export class CombatSummons {
     power: number,
     turns: number,
     name: string,
+    atq = 0,
+    hp = 0,
   ) {
     const look = LOOK[kind];
     const root = new Container();
@@ -125,7 +147,7 @@ export class CombatSummons {
     });
     icon.y = -14;
     const label = new Text({
-      text: this.text({ kind, power, turns }),
+      text: this.text({ kind, power, turns, atq, hp, hpMax: hp }),
       anchor: 0.5,
       resolution: this.resolution,
       style: {
@@ -151,7 +173,7 @@ export class CombatSummons {
         .stroke({ color: look.edge, width: 3 });
       root.addChild(art, mask, edge, label);
     } else root.addChild(icon, label);
-    const mini: Mini = { uid, kind, root, label, power, turns };
+    const mini: Mini = { uid, kind, root, label, power, turns, atq, hp, hpMax: hp };
     this.minis[side].push(mini);
     this.root.addChild(root);
     this.layout(side, mini);
@@ -202,7 +224,7 @@ export class CombatSummons {
 
   // it leaps at the other side, then back
   private async act(side: 0 | 1, m: Mini): Promise<void> {
-    if (m.kind !== 'protector' && m.turns > 0) m.turns--;
+    if (m.kind !== 'protector' && m.hpMax <= 0 && m.turns > 0) m.turns--;
     m.label.text = this.text(m);
     const dir = side === 0 ? 1 : -1;
     const x = m.root.x,
@@ -225,7 +247,8 @@ export class CombatSummons {
 
   // it takes the blow: a jolt, and its number drops
   private async absorb(m: Mini, left: number): Promise<void> {
-    m.power = left;
+    if (m.hpMax > 0) m.hp = left;
+    else m.power = left;
     m.label.text = this.text(m);
     await this.shiver(m);
   }

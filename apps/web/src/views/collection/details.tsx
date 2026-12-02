@@ -245,15 +245,29 @@ export function Effects({ entry }: { entry: CollectionEntry }) {
 // the combat overlay's small cards); without one, the kind's pictogram.
 const SUMMON_KINDS: Record<string, { label: string; icon: string; base: number; what: string }> = {
   offensif: { label: 'Offensive', icon: '⚔️', base: 8, what: 'dégâts par tour' },
-  protecteur: { label: 'Protectrice', icon: '🛡️', base: 25, what: 'dégâts encaissés' },
+  protecteur: {
+    label: 'Protectrice',
+    icon: '🛡️',
+    base: 25,
+    what: 'dégâts encaissés pour son maître',
+  },
   soutien: { label: 'Soutien', icon: '💚', base: 5, what: 'PV soignés par tour' },
   larve: { label: 'Larve', icon: '🐛', base: 3, what: 'dégâts par tour' },
+  provocateur: { label: 'Provocatrice', icon: '🗿', base: 0, what: 'attire les coups' },
 };
 const CREATURE_NAMES: Record<string, string> = {
   'larve-mille-vies': 'Larve de Mille-Vies',
   zombie: 'Zombie',
 };
-type SummonFx = { type?: unknown; sorte?: unknown; val?: unknown; tours?: unknown; nom?: unknown };
+type SummonFx = {
+  type?: unknown;
+  sorte?: unknown;
+  val?: unknown;
+  tours?: unknown;
+  nom?: unknown;
+  catq?: unknown;
+  cpv?: unknown;
+};
 const SOURCES = [
   ['passif', 'Passif'],
   ['ultime', 'Ultime'],
@@ -276,6 +290,8 @@ export function Summons({ entry }: { entry: CollectionEntry }) {
           const nom = typeof fx.nom === 'string' && fx.nom !== 'pictogramme' ? fx.nom : '';
           const value = num(fx.val) || kind.base;
           const turns = num(fx.tours) || 3;
+          const pv = num(fx.cpv) || (fx.sorte === 'provocateur' ? 30 : 0);
+          const atq = num(fx.catq) || (fx.sorte === 'provocateur' ? 0 : value);
           return (
             <div key={i} className="flex w-28 flex-col items-center gap-1 text-center text-xs">
               {nom ? (
@@ -295,8 +311,9 @@ export function Summons({ entry }: { entry: CollectionEntry }) {
                 {kind.label} · {source}
               </span>
               <span>
-                {value} {kind.what}
-                {fx.sorte === 'protecteur' ? '' : ` · ${turns} tours`}
+                {pv > 0
+                  ? `${fx.sorte === 'soutien' ? `soigne ${value}` : atq > 0 ? `${atq} ATQ` : kind.what} · ${pv} PV${num(fx.tours) ? ` · ${turns} tours` : ''}`
+                  : `${value} ${kind.what}${fx.sorte === 'protecteur' ? '' : ` · ${turns} tours`}`}
               </span>
             </div>
           );

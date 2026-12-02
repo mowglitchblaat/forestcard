@@ -15,6 +15,7 @@
 //     (100 when empty) with the same bonus. It is not an attack: no dodge, no block, no attack
 //     passive; reductions apply (damage()).
 
+import { summonsShield } from './summon.ts';
 import type { Attack, Strike } from '../combat/attack.ts';
 import { emit, id, roll, round, type Combat } from '../combat/combat.ts';
 import { damage } from '../combat/damage.ts';
@@ -82,7 +83,7 @@ function scaledEffect(kind: ScalingKind, { c, e, o, x }: EffectContext): void {
   const bonus = bonusOf(kind, e, x, base);
   const pct = round(share(kind, x) * 100);
   emit(c, { type: 'scaled', kind, side: id(c, o), target: id(c, x), bonus, pct, active: true });
-  const n = damage(c, o, x, base + bonus);
+  const n = damage(c, o, x, summonsShield(c, x, base + bonus)); // a protector takes it first
   emit(c, { type: 'damaged', side: id(c, x), amount: n, cause: kind });
 }
 

@@ -154,6 +154,8 @@ const EFFECT_LABELS: Record<EffectType, (e: Fx) => string> = {
   peau: (e) => SKIN_LABELS[String(e.pstatut)] ?? 'Peau de lave',
   invocation: () => 'Invocation',
   sacrifice_invocation: () => 'Sacrifice',
+  blesse_creatures: () => 'Chasse aux créatures',
+  tue_creature: () => 'Exorcisme',
   reconstruction: () => 'Reconstruction',
   brisure_volonte: () => 'Brisure de volonté',
   verrouillage_total: () => 'Verrouillage total',

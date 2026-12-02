@@ -722,30 +722,33 @@ export type DomainEvent =
       type: 'summoned';
       side: SideIndex;
       uid: number;
-      kind: 'offensive' | 'protector' | 'support' | 'larva';
+      kind: 'offensive' | 'protector' | 'support' | 'larva' | 'taunt';
       name: string;
       power: number;
       turns: number;
+      atq: number; // its damage per act
+      hp: number; // its PV (0: none, it dies at the first blow)
     }
   | {
       type: 'summonRefused';
       side: SideIndex;
-      kind: 'offensive' | 'protector' | 'support' | 'larva';
+      kind: 'offensive' | 'protector' | 'support' | 'larva' | 'taunt';
     }
   | {
       type: 'summonActed';
       side: SideIndex;
       uid: number;
-      kind: 'offensive' | 'protector' | 'support' | 'larva';
+      kind: 'offensive' | 'protector' | 'support' | 'larva' | 'taunt';
       amount: number;
     }
   | { type: 'summonSkipped'; side: SideIndex; uid: number; reason: 'frost' | 'stun' }
+  | { type: 'summonHurt'; side: SideIndex; uid: number; amount: number; left: number }
   | { type: 'summonAbsorbed'; side: SideIndex; uid: number; amount: number; left: number }
   | {
       type: 'summonEnded';
       side: SideIndex;
       uid: number;
-      reason: 'expired' | 'spent' | 'burned' | 'breath' | 'cut' | 'sacrificed';
+      reason: 'expired' | 'spent' | 'burned' | 'breath' | 'cut' | 'sacrificed' | 'killed';
     }
   | {
       type: 'summonSacrificed';
