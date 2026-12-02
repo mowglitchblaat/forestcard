@@ -52,12 +52,25 @@ export type Summon = {
   name: string; // the creature's identity (image key), `nom` in the data
   power: number; // damage, heal or absorption left
   turns: number; // owner's turns left (protector: unused)
+  fromPassive: boolean; // called by its owner's passive: replaced when gone (`relance`)
   born: number; // the combat's turn it came in (c.round): it acts from a later one
 };
 
 // Its part of a card's status (combat/state.ts).
-export type SummonState = { summons: Summon[]; summonBoost: number };
-export const summonState = (): SummonState => ({ summons: [], summonBoost: 0 });
+// summonTurns: the owner's turns since it came into play (its passive's `chaque`); summonRespawns:
+// the turns left before each creature its passive replaces (its passive's `relance`).
+export type SummonState = {
+  summons: Summon[];
+  summonBoost: number;
+  summonTurns: number;
+  summonRespawns: number[];
+};
+export const summonState = (): SummonState => ({
+  summons: [],
+  summonBoost: 0,
+  summonTurns: 0,
+  summonRespawns: [],
+});
 
 export type SummonEvent = Extract<DomainEvent, { type: `summon${string}` }>;
 const say = (c: Combat, ev: SummonEvent) => emit(c, ev);
@@ -85,11 +98,18 @@ const end = (
 ) => {
   s.status.summons = s.status.summons.filter((y) => y !== z);
   say(c, { type: 'summonEnded', side: id(c, s), uid: z.uid, reason });
+  // its passive replaces it after `relance` turns (not when its owner gives it up: sacrifice)
+  const delay = z.fromPassive && reason !== 'sacrificed' ? countOf(passiveOf(s)?.relance) : 0;
+  if (delay > 0) s.status.summonRespawns.push(delay);
 };
+
+const countOf = (v: unknown): number => Math.max(0, parseInt(String(v), 10) || 0);
+const passiveOf = (s: Side): EffectData | undefined =>
+  s.passives.find((q) => q.type === 'invocation');
 
 // ── Laying ──
 
-export function summon(c: Combat, s: Side, e: EffectData): void {
+export function summon(c: Combat, s: Side, e: EffectData, fromPassive = false): void {
   if (s.hp <= 0) return;
   const kind = kindOf(e);
   const same = s.status.summons.filter((z) => z.kind === kind);
@@ -110,6 +130,7 @@ export function summon(c: Combat, s: Side, e: EffectData): void {
     power: Math.max(0, +(e.val || 0) || defaultPower(kind)),
     turns,
     born: c.round,
+    fromPassive,
   };
   s.status.summons.push(z);
   say(c, {
@@ -132,8 +153,11 @@ function defaultPower(kind: SummonKind): number {
 // terrain passives: simulate.ts, relay.ts).
 export function summonPassives(c: Combat, order: Side[]): void {
   order.forEach((s) => {
-    const p = s.passives.find((q) => q.type === 'invocation');
-    if (p) summon(c, s, p);
+    const p = passiveOf(s);
+    if (!p) return;
+    // `nb` creatures at once (1 by default), within the cap of their kind
+    const n = Math.max(1, countOf(p.nb));
+    for (let i = 0; i < n; i++) summon(c, s, p, true);
   });
 }
 
@@ -141,9 +165,24 @@ export function summonEffect({ e, o, c }: EffectContext): void {
   summon(c, o, e);
 }
 
+// Its passive at the start of its owner's turn: a new creature every `chaque` turns, and the
+// replacements whose delay is over. They act from its next turn (born now).
+function passiveAtStart(c: Combat, s: Side): void {
+  const p = passiveOf(s);
+  if (!p || s.hp <= 0) return;
+  const every = countOf(p.chaque);
+  s.status.summonTurns++;
+  if (every > 0 && s.status.summonTurns % every === 0) summon(c, s, p, true);
+  if (!s.status.summonRespawns.length) return;
+  const due = s.status.summonRespawns.map((t) => t - 1);
+  s.status.summonRespawns = due.filter((t) => t > 0);
+  for (const t of due) if (t <= 0) summon(c, s, p, true);
+}
+
 // ── Acting: start of the owner's turn (a step of START_OF_TURN, after regensAtStart) ──
 
 export function summonsAtStart(c: Combat, s: Side): Flow {
+  passiveAtStart(c, s);
   if (!s.status.summons.length) return undefined;
   const foe = opponent(c, s);
   const frozen = s.status.frosts.length > 0;

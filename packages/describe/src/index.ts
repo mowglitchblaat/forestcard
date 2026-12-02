@@ -50,6 +50,17 @@ function summonTxt(e: EffectData): string {
         : `qui inflige ${v} dégâts par tour à l'adversaire pendant ${trs(t)}`;
   return `Invoque ${SUMMON_KIND[kind]} ${what}, à partir de son tour suivant`;
 }
+function summonPassiveTxt(p: EffectData): string {
+  const one = summonTxt(p);
+  const n = Math.max(1, nz(p.nb));
+  const first =
+    n > 1
+      ? `En entrant en jeu, ${n} fois : ${one.charAt(0).toLowerCase()}${one.slice(1)}`
+      : `En entrant en jeu : ${one.charAt(0).toLowerCase()}${one.slice(1)}`;
+  const every = nz(p.chaque) ? ` ; une nouvelle tous les ${trs(nz(p.chaque))}` : '';
+  const back = nz(p.relance) ? ` ; une créature disparue revient après ${trs(nz(p.relance))}` : '';
+  return first + every + back;
+}
 function sacrificeTxt(e: EffectData): string {
   const v = nz(e.val);
   const gain =
@@ -463,8 +474,7 @@ const PASSIVE_TEXT: Record<PassiveType, (p: Fx, x: PassiveContext) => string> = 
   charme: (p, { c }) =>
     `Charme : ${c} % de chances, à chaque coup, de charmer la cible (${charmTxt(p)})`,
   peau: (p) => skinTxt(p),
-  invocation: (p) =>
-    `En entrant en jeu : ${summonTxt(p).charAt(0).toLowerCase()}${summonTxt(p).slice(1)}`,
+  invocation: (p) => summonPassiveTxt(p),
   fauche: (p) =>
     `Fauche : ${scalingChance(p)} % de chances, à chaque coup, de déchirer la cible : ${scytheBonus(p)}`,
   laser: (p) => `Tir laser : ${scalingChance(p)} % de chances, à chaque coup : ${laserBonus(p)}`,

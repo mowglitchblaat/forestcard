@@ -35,6 +35,8 @@ export type EffectData = {
   sorte?: string;
   nom?: string;
   nbmax?: Num;
+  chaque?: Num; // a summon passive: a new creature every X of its owner's turns
+  relance?: Num; // a summon passive: a gone creature comes back after X turns
   sacrif?: string;
 
   // Revive, rage and fatigue.

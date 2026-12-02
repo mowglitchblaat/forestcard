@@ -42,7 +42,9 @@ export const EDITOR_FIELDS = {
   ],
   // The creatures whose drawing is in assets/cadres/creature-<name>.webp (packages/overlay-3d
   // scenes/summons.ts); pictogramme: none, the kind's pictogram.
-  nom: ['Invocation : dessin de la créature', ['pictogramme', 'larve-mille-vies']],
+  nom: ['Invocation : dessin de la créature', ['pictogramme', 'larve-mille-vies', 'zombie']],
+  chaque: ['Invocation (passif) : une nouvelle créature tous les X tours (vide : non)', 'n'],
+  relance: ['Invocation (passif) : une créature disparue revient après X tours (vide : non)', 'n'],
   sacrif: ['Sacrifice : ce que rapporte la créature sacrifiée', ['soin', 'puissance']],
   conso: [
     "Détonation : % des dégâts restants des statuts infligés d'un coup (100 par défaut ; les statuts sont purgés dans tous les cas)",
@@ -225,12 +227,15 @@ export type EditorEntry = readonly [label: string, ...fields: FieldKey[]];
 // programmable passives and ultimes taken from this list and EDITOR_ULTIMATES).
 export const EDITOR_PASSIVES: Record<PassiveType, EditorEntry> = {
   invocation: [
-    '🐾 Invocation de créature : en entrant en jeu, invoque une créature (sorte au choix) qui agit à partir du tour suivant ; Valeur = dégâts ou soin par tour, ou absorption de la protectrice (vide : 8 / 5 / 25 / 3) ; pendant X tours (3 par défaut)',
+    '🐾 Invocation de créature : en entrant en jeu, invoque X créatures (Nombre, 1 par défaut) (sorte au choix) qui agit à partir du tour suivant ; Valeur = dégâts ou soin par tour, ou absorption de la protectrice (vide : 8 / 5 / 25 / 3) ; pendant X tours (3 par défaut)',
     'sorte',
     'val',
     'tours',
     'nbmax',
     'nom',
+    'nb',
+    'chaque',
+    'relance',
   ],
   programmation: [
     '⚙️ Programmation (collection mécanique) : se règle dans le cadre bleu qui apparaît juste en dessous',

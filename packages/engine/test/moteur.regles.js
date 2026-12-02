@@ -2342,3 +2342,23 @@ test('invocation (piège) : quand l\'adversaire attaque, une créature protectri
   assert.equal(lignes(r, e => e.k === 'invocation' && e.c === 0).length, 1);
   assert.ok(lignes(r, e => e.k === 'invocation_absorbe' && e.c === 0).length > 0);
 });
+
+test('invocation (passif) : nb créatures en entrant en jeu, dans le plafond de leur sorte', () => {
+  const r = combat([C('A', 1, SOLIDE, { passif: { type: 'invocation', sorte: 'larve', val: 3, tours: 5, nb: 3 } })], [C('B', 1, SOLIDE)], { regles: { maxTours: 4, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'invocation' && e.c === 0).length, 3);
+});
+
+test('invocation (passif) : une nouvelle créature tous les X tours', () => {
+  const r = combat([C('A', 1, SOLIDE, { passif: { type: 'invocation', sorte: 'larve', val: 3, tours: 9, chaque: 2 } })], [C('B', 1, SOLIDE)], { regles: { maxTours: 12, maxProlong: 0 } });
+  // 1 en entrant en jeu, puis une tous les 2 tours de A, jusqu'au plafond de 3 larves
+  const fin = indexDe(r, /^Tour 9$/);
+  const avant = r.journal.slice(0, fin).filter(e => e.k === 'invocation' && e.c === 0);
+  assert.equal(avant.length, 3);
+});
+
+test('invocation (passif) : une créature disparue revient après X tours', () => {
+  const r = combat([C('A', 1, SOLIDE, { passif: { type: 'invocation', sorte: 'offensif', val: 8, tours: 1, relance: 2 } })], [C('B', 1, SOLIDE)], { regles: { maxTours: 12, maxProlong: 0 } });
+  const inv = lignes(r, e => e.k === 'invocation' && e.c === 0).length;
+  assert.ok(inv >= 2, `revenue (${inv} invocations)`);
+  assert.ok(lignes(r, e => e.k === 'invocation_fin' && e.r === 'expired' && e.c === 0).length >= 1);
+});
