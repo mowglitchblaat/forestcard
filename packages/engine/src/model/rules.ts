@@ -40,6 +40,9 @@ export type ArsenalItem = {
   val?: number | null;
   durabilite?: number | null;
   actif?: boolean | null;
+  forgeurs?: (number | string)[] | null; // the cards that can forge it (107-…sql); empty: none
+  poids?: number | null; // its rarity's weight: how often the creation forge draws it
+  couleur?: string | null; // its rarity's colour
 };
 
 export const DEFAULT_RULES: Rules = {

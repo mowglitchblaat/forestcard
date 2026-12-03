@@ -77,6 +77,7 @@ export class CombatEquipment {
           num(l.raw['n']),
           num(l.raw['tours']),
           typeof l.raw['img'] === 'string' ? l.raw['img'] : '',
+          typeof l.raw['coul'] === 'string' ? l.raw['coul'] : '',
         );
       case 'equipement_absorbe': {
         const b = this.badges[side].protection;
@@ -130,10 +131,12 @@ export class CombatEquipment {
     val: number,
     uses: number,
     image: string,
+    color = '', // its rarity's colour (the Arsenal): its edge
   ): Promise<void> {
     const old = this.badges[side][slot];
     if (old) old.root.destroy({ children: true });
-    const look = LOOK[slot];
+    const hex = /^#?[0-9a-f]{6}$/i.test(color) ? parseInt(color.replace('#', ''), 16) : null;
+    const look = { ...LOOK[slot], ...(hex != null ? { edge: hex } : {}) };
     const root = new Container();
     const face = new Graphics()
       .roundRect(-BADGE / 2, -BADGE / 2, BADGE, BADGE, 18)

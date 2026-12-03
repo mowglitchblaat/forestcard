@@ -284,13 +284,16 @@ async function forgeCartes(...decks) {
   } catch { return undefined; }
 }
 // L'Arsenal (106-arsenal.sql, moteur : mechanics/equipment.ts) : les équipements du jeu, lus seulement quand un deck
-// a un équipement ou une forge de création. Illisible : le moteur garde les valeurs de chaque effet.
+// a un équipement ou une forge de création. Illisible : le moteur garde les valeurs de chaque effet. Vide : la liste vide
+// (la forge de création ne forge alors aucun équipement, personne n'étant coché).
 async function arsenal(...decks) {
   const txt = JSON.stringify(decks);
   if (!txt.includes('equipement') && !txt.includes('forge_creation')) return undefined;
   try {
-    const r = await rest('equipements?select=id,nom,image,emplacement,val,durabilite,actif');
-    return r.ok && Array.isArray(r.data) && r.data.length ? r.data : undefined;
+    const r = await rest('equipements?select=id,nom,image,emplacement,val,durabilite,actif,forgeurs,raretes(couleur,poids)');
+    if (!r.ok || !Array.isArray(r.data)) return undefined;
+    // la rareté (107-arsenal-forgerons-rarete.sql) : sa couleur et son poids, à plat pour le moteur
+    return r.data.map(({ raretes, ...x }) => ({ ...x, couleur: raretes?.couleur ?? null, poids: raretes?.poids ?? null }));
   } catch { return undefined; }
 }
 // Événement Orage (Admin > Réglages) : pendant les combats, au début de chaque tour, une chance qu'un éclair frappe

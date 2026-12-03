@@ -750,6 +750,7 @@ export type DomainEvent =
       slot: 'arme' | 'protection';
       name: string;
       image: string | null;
+      color: string | null; // its rarity's colour
       val: number;
       uses: number;
       replaced: boolean;

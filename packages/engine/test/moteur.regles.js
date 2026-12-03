@@ -2517,10 +2517,10 @@ test('arsenal : un effet qui nomme un objet prend ses valeurs et son image actue
 });
 
 test('arsenal : la forge de création pioche un objet actif de l\'Arsenal', () => {
-  const arsenal = [{ id: 1, nom: 'Bouclier ancien', image: 'b.webp', emplacement: 'protection', val: 30, actif: true }, { id: 2, nom: 'Caché', emplacement: 'arme', val: 99, actif: false }];
+  const arsenal = [{ id: 1, nom: 'Bouclier ancien', image: 'b.webp', emplacement: 'protection', val: 30, actif: true, forgeurs: [42] }, { id: 2, nom: 'Caché', emplacement: 'arme', val: 99, actif: false, forgeurs: [42] }, { id: 3, nom: 'Pas pour A', emplacement: 'arme', val: 5, actif: true, forgeurs: [7] }];
   let vu = false;
   for (let seed = 1; seed <= 30 && !vu; seed++) {
-    const r = combat([C('A', 10, 1000, { passif: { type: 'forge_creation', tours: 1 } })], [C('B', 1, SOLIDE)], { seed, regles: { maxTours: 4, maxProlong: 0, arsenal } });
+    const r = combat([C('A', 10, 1000, { id: 42, passif: { type: 'forge_creation', tours: 1 } })], [C('B', 1, SOLIDE)], { seed, regles: { maxTours: 4, maxProlong: 0, arsenal } });
     const l = lignes(r, e => e.k === 'equipement' && e.c === 0 && e.f === 1);
     if (l.length) { vu = true; for (const e of l) assert.equal(e.nom, 'Bouclier ancien'); }
   }
@@ -2534,4 +2534,23 @@ test('arme vivante : ne porte pas d\'objet, en absorbe la moitié de la puissanc
   assert.equal(a.length, 1);
   assert.equal(a[0].n, 3);
   assert.equal(lignes(r, e => e.t === 'degats' && e.c === 1)[0].txt, 'B subit 13 dégâts');
+});
+
+test('arsenal : un objet sans carte cochée n\'est forgé par personne (la forge crée une magie ou un piège)', () => {
+  const arsenal = [{ id: 1, nom: 'Interdit', emplacement: 'arme', val: 5, actif: true, forgeurs: [] }];
+  for (let seed = 1; seed <= 15; seed++) {
+    const r = combat([C('A', 10, 1000, { id: 42, passif: { type: 'forge_creation', tours: 1 } })], [C('B', 1, SOLIDE)], { seed, regles: { maxTours: 4, maxProlong: 0, arsenal } });
+    assert.equal(lignes(r, e => e.k === 'equipement' && e.f === 1).length, 0);
+    assert.ok(lignes(r, e => e.k === 'forge_creation').length > 0, 'elle forge quand même une carte');
+  }
+});
+
+test('arsenal : la rareté pèse sur le tirage (un objet de poids 9 sort plus souvent qu\'un de poids 1)', () => {
+  const arsenal = [{ id: 1, nom: 'Commun', emplacement: 'arme', val: 2, actif: true, forgeurs: [42], poids: 9 }, { id: 2, nom: 'Légendaire', emplacement: 'arme', val: 9, actif: true, forgeurs: [42], poids: 1, couleur: '#f5a623' }];
+  let commun = 0, leg = 0;
+  for (let seed = 1; seed <= 120; seed++) {
+    const r = combat([C('A', 10, 1000, { id: 42, passif: { type: 'forge_creation', tours: 1 } })], [C('B', 1, SOLIDE)], { seed, regles: { maxTours: 2, maxProlong: 0, arsenal } });
+    for (const e of lignes(r, e => e.k === 'equipement' && e.f === 1)) e.nom === 'Commun' ? commun++ : leg++;
+  }
+  assert.ok(commun > leg * 3, `commun ${commun}, légendaire ${leg}`);
 });

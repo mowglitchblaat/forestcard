@@ -1,6 +1,6 @@
 // Encyclopédie · Équipements (106-arsenal.sql, packages/engine mechanics/equipment.ts): the Arsenal's
 // active items, weapons then protections, each with its image, what it does, and the cards that give
-// it (an equipment effect naming it) or can forge it (a creation forge draws among all of them).
+// it (an equipment effect naming it) or can forge it (the creation forge cards ticked for it).
 
 import { useQuery } from '@tanstack/react-query';
 import { PageSkeleton } from '@/components/skeletons';
@@ -40,9 +40,9 @@ export function EquipmentPage() {
   if (!items.data || !cards.data) return <PageSkeleton />;
   const images = mirror.data ?? new Set<string>();
   const active = items.data.filter((i) => i.actif);
-  const forgers = cards.data.filter((k) =>
-    effectsOf(k).some((e) => e['type'] === 'forge_creation'),
-  );
+  // the cards ticked in the Arsenal (107-arsenal-forgerons-rarete.sql), published ones only
+  const forgersOf = (i: ArsenalItem) =>
+    cards.data.filter((k) => i.forgeurs.some((f) => String(f) === String(k.id)));
   const givers = (i: ArsenalItem) =>
     cards.data.filter((k) =>
       effectsOf(k).some((e) => e['type'] === 'equipement' && String(e['objet']) === String(i.id)),
@@ -76,6 +76,7 @@ export function EquipmentPage() {
                 {list.map((i) => {
                   const image = imageUrl(i.image, images);
                   const by = givers(i);
+                  const forgers = forgersOf(i);
                   return (
                     <Card key={i.id}>
                       <CardContent className="flex flex-col gap-3">
@@ -89,6 +90,7 @@ export function EquipmentPage() {
                           )}
                           <div className="flex flex-col gap-1">
                             <b className="text-base">{i.nom}</b>
+                            {i.raretes && <Badge variant="outline">{i.raretes.nom}</Badge>}
                             <span className="text-sm">{itemText(i)}</span>
                           </div>
                         </div>
