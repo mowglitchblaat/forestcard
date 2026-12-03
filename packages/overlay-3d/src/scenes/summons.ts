@@ -26,16 +26,19 @@ const LOOK: Record<Kind, { fill: number; edge: number; icon: string }> = {
   taunt: { fill: 0x78350f, edge: 0xfbbf24, icon: '🗿' },
 };
 
-// The band of the stage they stand in: under the fighters, over the banner.
+// The band of the stage they stand in: under each fighter's life bar (its name, bar and HP), over
+// the banner.
 const CARD = { w: 84, h: 120, gap: 10 };
 // The band's width under each fighter: it stops short of the screen's middle (fighters at 660 and
 // 1260 on 1920).
 const BAND_WIDTH = 520;
 const SHRUNK = 0.88; // past 5 creatures on a side
 const bandY = (): number => {
-  const P = COMBAT.place;
-  const top = P.y + P.fighter / 2;
-  return (top + COMBAT.banner.y - COMBAT.banner.size) / 2;
+  const P = COMBAT.place,
+    L = COMBAT.lifeBar;
+  // the life bar's block ends under its HP (scenes/life-bar.ts)
+  const lifeEnd = P.y + P.fighter / 2 + L.gap + L.nameSize * 1.3 + L.height + L.hpSize * 1.3;
+  return lifeEnd + 8 + CARD.h / 2;
 };
 
 type Mini = {
@@ -96,8 +99,8 @@ export class CombatSummons {
           num(l.raw['n']),
           num(l.raw['tours']),
           typeof l.raw['nom'] === 'string' ? l.raw['nom'] : '',
-          num(l.raw['atq']),
-          num(l.raw['pv']),
+          num(l.raw['catq']),
+          num(l.raw['cpv']),
         );
       case 'invocation_action':
         if (mini) await this.act(side, mini, num(l.raw['n']));
@@ -281,7 +284,7 @@ export class CombatSummons {
       160,
       (u) => {
         m.root.x = x + dir * 90 * u;
-        m.root.y = y - 30 * Math.sin(Math.PI * u);
+        m.root.y = y - 12 * Math.sin(Math.PI * u); // low: the HP are just above
       },
       'out-cubic',
     );

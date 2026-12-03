@@ -84,7 +84,8 @@ export type CombatConfig = {
 export const COMBAT: CombatConfig = {
   place: { y: 430, fighterX: [660, 1260], fighter: 540, side: 230, gap: 30, stack: 16 },
   deal: { fly: 560, settle: 160, out: 380, stagger: 120, offscreen: 300, arc: 150, turn: 28 },
-  banner: { y: 865, size: 40, width: 1500 },
+  // under the creatures' band (scenes/summons.ts)
+  banner: { y: 950, size: 40, width: 1500 },
   pace: {
     debut: 600,
     prolongation: 600,

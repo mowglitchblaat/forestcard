@@ -1744,8 +1744,9 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
           nom: e.name,
           n: e.power,
           tours: e.turns,
-          atq: e.atq,
-          pv: e.hp,
+          // not atq / pv: the line's fighter bars (atq, pv, max) would overwrite them
+          catq: e.atq,
+          cpv: e.hp,
         },
       };
     case 'itemWorn':
