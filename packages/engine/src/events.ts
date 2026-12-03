@@ -781,6 +781,19 @@ export type DomainEvent =
       level: number;
       max: number;
     }
+  // Transformation (mechanics/transformation.ts): side takes form `form` (-1: back to its base form),
+  // its card's name and image, its ATQ and PV after it.
+  | {
+      type: 'transformed';
+      side: SideIndex;
+      form: number;
+      name: string;
+      image: string | null;
+      atq: number;
+      hp: number;
+      maxHp: number;
+      back: boolean;
+    }
   | { type: 'summonLightning'; side: SideIndex; uid: number; result: 'charged' | 'killed' }
   | {
       type: 'summonStatus';

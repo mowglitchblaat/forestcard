@@ -1761,6 +1761,14 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
           cpv: e.hp,
         },
       };
+    case 'transformed':
+      return {
+        t: 'statut',
+        txt: e.back
+          ? `${name(e.side)} reprend sa forme d'origine`
+          : `Transformation ! ${e.name} entre en scène (${e.atq} ATQ, ${e.hp}/${e.maxHp} PV)`,
+        o: { c: e.side, k: 'transformation', id: e.form, nom: e.name, img: e.image },
+      };
     case 'itemWorn':
       return {
         t: 'statut',

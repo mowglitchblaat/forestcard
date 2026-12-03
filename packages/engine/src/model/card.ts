@@ -265,6 +265,7 @@ export type Card = {
   imageCombat?: string | null;
   rar?: unknown;
   collection_id?: Num; // its collection (a terrain favours its own: mechanics/terrain.ts)
+  formes?: unknown[]; // a fighter's transformations (mechanics/transformation.ts, Form)
   // Set on the engine's "no magic" / "no trap" placeholders only.
   vide?: number;
 };
