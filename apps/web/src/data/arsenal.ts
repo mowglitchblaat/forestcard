@@ -21,6 +21,15 @@ export const ArsenalItem = z.object({
   durabilite: NumOrNull,
   description: z.string().nullable(),
   actif: z.boolean(),
+  // the cards that can forge it (107-arsenal-forgerons-rarete.sql): none ticked, nobody
+  forgeurs: z
+    .array(Num)
+    .nullable()
+    .transform((v) => v ?? []),
+  rarete_id: z
+    .union([z.number(), z.string(), z.null()])
+    .transform((v) => (v == null || v === '' ? null : Number(v))),
+  raretes: z.object({ nom: z.string(), couleur: z.string().nullable() }).nullable().optional(),
 });
 export type ArsenalItem = z.infer<typeof ArsenalItem>;
 
@@ -29,7 +38,9 @@ export const arsenalKeys = { all: ['arsenal'] as const };
 export async function fetchArsenal(): Promise<ArsenalItem[]> {
   const { data, error } = await supabase
     .from('equipements')
-    .select('id,nom,image,emplacement,val,durabilite,description,actif')
+    .select(
+      'id,nom,image,emplacement,val,durabilite,description,actif,forgeurs,rarete_id,raretes(nom,couleur)',
+    )
     .order('emplacement')
     .order('nom');
   if (error) throw new Error(`equipements: ${error.message}`);
@@ -43,6 +54,8 @@ export type ArsenalDraft = {
   durabilite: number;
   description: string;
   actif: boolean;
+  forgeurs: number[];
+  rarete_id: number | null;
 };
 
 export async function addArsenalItem(d: ArsenalDraft, file: File | null): Promise<void> {
@@ -75,3 +88,20 @@ export const itemText = (i: Pick<ArsenalItem, 'emplacement' | 'val' | 'durabilit
   i.emplacement === 'protection'
     ? `Encaisse ${i.val} dégâts à la place de son porteur`
     : `+${i.val} ATQ à chaque coup${i.durabilite ? `, s'use après ${i.durabilite} attaques` : ''}`;
+
+// The cards that have a creation forge, in any slot (a fighter's passive or ultimate, a magic's or a
+// trap's effect): the ones an Arsenal item can be forged by. Every card, published or not (admin).
+export type ForgerCard = { id: number; nom: string; type: string };
+export async function fetchForgerCards(): Promise<ForgerCard[]> {
+  const { data, error } = await supabase
+    .from('cartes')
+    .select('id,nom,type,passif,ultime,effet')
+    .order('nom');
+  if (error) throw new Error(`cartes: ${error.message}`);
+  return (data as Record<string, unknown>[])
+    .filter((k) =>
+      JSON.stringify([k['passif'], k['ultime'], k['effet']]).includes('forge_creation'),
+    )
+    .map((k) => ({ id: Number(k['id']), nom: String(k['nom']), type: String(k['type']) }));
+}
+export const forgerKeys = { all: ['arsenal', 'forgers'] as const };

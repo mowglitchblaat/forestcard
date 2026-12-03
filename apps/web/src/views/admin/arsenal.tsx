@@ -19,10 +19,14 @@ import {
   type ArsenalItem,
   arsenalKeys,
   deleteArsenalItem,
+  type ForgerCard,
   fetchArsenal,
+  fetchForgerCards,
+  forgerKeys,
   itemText,
   updateArsenalItem,
 } from '@/data/arsenal';
+import { adminKeys, fetchRarities, type RarityRow } from '@/data/admin';
 import { fetchMirror, imageKeys, imageUrl } from '@/data/images';
 import { ICONS } from '@/lib/icons';
 import { AdminError, AdminSection, Choice, Field, NoticeView, useAction } from './kit';
@@ -34,10 +38,16 @@ const EMPTY: ArsenalDraft = {
   durabilite: 0,
   description: '',
   actif: true,
+  forgeurs: [],
+  rarete_id: null,
 };
+
+const TYPE_LABEL: Record<string, string> = { combattant: '⚔️', magie: '✨', piege: '🪤' };
 
 export function ArsenalAdmin() {
   const items = useQuery({ queryKey: arsenalKeys.all, queryFn: fetchArsenal });
+  const forgers = useQuery({ queryKey: forgerKeys.all, queryFn: fetchForgerCards });
+  const rarities = useQuery({ queryKey: adminKeys.rarities, queryFn: fetchRarities });
   const mirror = useQuery({
     queryKey: imageKeys.mirror,
     queryFn: fetchMirror,
@@ -45,8 +55,10 @@ export function ArsenalAdmin() {
   });
   const add = useAction();
   const action = useAction();
-  if (items.error) return <AdminError error={items.error} />;
-  if (!items.data) return <PageSkeleton />;
+  const error = items.error ?? forgers.error ?? rarities.error;
+  if (error) return <AdminError error={error} />;
+  if (!items.data || !forgers.data || !rarities.data) return <PageSkeleton />;
+  const lists = { forgers: forgers.data, rarities: rarities.data };
   const images = mirror.data ?? new Set<string>();
   const weapons = items.data.filter((i) => i.emplacement === 'arme');
   const armours = items.data.filter((i) => i.emplacement === 'protection');
@@ -58,6 +70,7 @@ export function ArsenalAdmin() {
         description="Chaque arme ou protection est créée une fois ici. Dans une carte, l'effet « Équipement » choisit un objet de l'Arsenal : le modifier ici le modifie pour toutes les cartes qui le donnent. La forge de création pioche parmi les objets actifs."
       >
         <ItemForm
+          lists={lists}
           initial={EMPTY}
           pending={add.pending}
           submit="Ajouter à l'Arsenal"
@@ -89,6 +102,7 @@ export function ArsenalAdmin() {
                 <ItemTile
                   key={i.id}
                   item={i}
+                  lists={lists}
                   image={imageUrl(i.image, images)}
                   pending={action.pending}
                   run={action.run}
@@ -102,12 +116,16 @@ export function ArsenalAdmin() {
   );
 }
 
+type Lists = { forgers: ForgerCard[]; rarities: RarityRow[] };
+
 function ItemForm({
+  lists,
   initial,
   pending,
   submit,
   onSubmit,
 }: {
+  lists: Lists;
   initial: ArsenalDraft;
   pending: boolean;
   submit: string;
@@ -156,6 +174,49 @@ function ItemForm({
           </Field>
         )}
       </div>
+      <Field label="Rareté" hint="sa couleur ; plus rare, moins souvent forgé">
+        <NativeSelect
+          value={d.rarete_id == null ? '' : String(d.rarete_id)}
+          onChange={(e) => set('rarete_id', e.target.value ? Number(e.target.value) : null)}
+          className="w-64"
+        >
+          <option value="">— Sans rareté —</option>
+          {lists.rarities.map((r) => (
+            <option key={r.id} value={String(r.id)}>
+              {r.nom}
+            </option>
+          ))}
+        </NativeSelect>
+      </Field>
+      <Field
+        label="Peut être forgé par"
+        hint="les cartes à forge de création ; aucune cochée : personne ne peut le forger"
+      >
+        {lists.forgers.length === 0 ? (
+          <span className="text-sm text-muted-foreground">
+            Aucune carte n'a de forge de création pour l'instant.
+          </span>
+        ) : (
+          <div className="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-3">
+            {lists.forgers.map((k) => (
+              <Choice key={k.id}>
+                <Checkbox
+                  checked={d.forgeurs.includes(k.id)}
+                  onChange={(e) =>
+                    set(
+                      'forgeurs',
+                      e.target.checked
+                        ? [...d.forgeurs, k.id]
+                        : d.forgeurs.filter((f) => f !== k.id),
+                    )
+                  }
+                />{' '}
+                {TYPE_LABEL[k.type] ?? ''} {k.nom}
+              </Choice>
+            ))}
+          </div>
+        )}
+      </Field>
       <Field label="Description" hint="facultatif : un peu d'histoire, montrée aux joueurs">
         <Textarea value={d.description} onChange={(e) => set('description', e.target.value)} />
       </Field>
@@ -188,11 +249,13 @@ function ItemForm({
 
 function ItemTile({
   item,
+  lists,
   image,
   pending,
   run,
 }: {
   item: ArsenalItem;
+  lists: Lists;
   image: string | null;
   pending: boolean;
   run: (action: () => Promise<string | void>) => void;
@@ -211,13 +274,23 @@ function ItemTile({
           )}
           <div className="flex flex-col gap-1">
             <b>{item.nom}</b>
+            {item.raretes && <Badge variant="outline">{item.raretes.nom}</Badge>}
             <span className="text-sm">{itemText(item)}</span>
+            <span className="text-xs text-muted-foreground">
+              {item.forgeurs.length
+                ? `Forgé par : ${lists.forgers
+                    .filter((k) => item.forgeurs.includes(k.id))
+                    .map((k) => k.nom)
+                    .join(', ')}`
+                : 'Forgé par personne'}
+            </span>
             {!item.actif && <Badge variant="outline">Inactif</Badge>}
           </div>
         </div>
         {item.description && <p className="text-xs text-muted-foreground">{item.description}</p>}
         {editing ? (
           <ItemForm
+            lists={lists}
             initial={{
               nom: item.nom,
               emplacement: item.emplacement,
@@ -225,6 +298,8 @@ function ItemTile({
               durabilite: item.durabilite,
               description: item.description ?? '',
               actif: item.actif,
+              forgeurs: item.forgeurs,
+              rarete_id: item.rarete_id,
             }}
             pending={pending}
             submit="Enregistrer"
