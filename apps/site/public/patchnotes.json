@@ -1,5 +1,37 @@
 [
   {
+    "date": "2026-12-03",
+    "intro": "Les combattants peuvent maintenant s’équiper d’une arme et d’une protection, et les créatures invoquées se battent désormais comme de vraies cartes.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Nouvelle mécanique, l’Équipement : une arme ajoute de l’ATQ à chaque coup de l’attaque de base et s’use avec le temps, une protection encaisse un total de dégâts avant de céder ; certaines cartes peuvent voler ou briser l’équipement adverse, et la forge peut l’améliorer ou même en fabriquer un.",
+          "Une arme vivante ne porte jamais d’objet : elle en absorbe la moitié de la puissance pour tout le combat.",
+          "Les créatures frappent maintenant comme des cartes (esquive, bouclier et réductions s’appliquent, les renvois les blessent), subissent brûlure, poison, gel ou charme, et les rebonds de la foudre peuvent les toucher."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Créatures et équipements ont de nouvelles animations (halos, particules, éclairs, éclats, forge), et les créatures affichent enfin leur ATQ et leurs PV, juste sous les barres de vie."
+        ]
+      },
+      {
+        "titre": "Collection et deck",
+        "points": [
+          "Nouvelle page Équipements dans l’Encyclopédie, et la fiche d’une carte montre l’équipement qu’elle porte, vole ou brise."
+        ]
+      },
+      {
+        "titre": "Admin",
+        "points": [
+          "Un Arsenal pour créer les objets (image, valeur, rareté, cartes qui peuvent les forger), un éditeur de carte plus clair avec les effets rangés par catégories, et un combat de test avec toutes les cartes, même non publiées."
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-12-02",
     "intro": "Les cartes peuvent maintenant invoquer des créatures en combat, et le calendrier de l’Avent ouvre ses portes sur le site.",
     "groupes": [
