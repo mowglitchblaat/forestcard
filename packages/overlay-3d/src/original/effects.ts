@@ -2872,6 +2872,10 @@ export function legacyEffects(app: Application, fx: LegacyCanvas) {
           '#fda4af',
         );
     },
+    /** A fighter leaves its side (relay, control): a link it carried or laid goes with it. */
+    unlinkSide(c: 0 | 1) {
+      if (NFX.lien && (NFX.lien.c === c || NFX.lien.to === c)) NFX.lien = null;
+    },
     // a heal shared: it runs up the tendril one way or the other, spread over each strand
     async linkHeal(healed: 0 | 1) {
       if (!NFX.lien) return;
