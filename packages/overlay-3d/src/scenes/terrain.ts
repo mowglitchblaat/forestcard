@@ -2,7 +2,9 @@
 // cards for the rest of the combat. Each terrain has its own look (one per collection, never a flower on
 // the Cathedral): a wash of colour over the stage, a few lights of its own, and a handful of particles
 // drifting in its manner (embers, petals, pages, motes…). The Cathedral of programming has its own
-// scenery besides (cathedralDecor: gears, circuits with running pulses, code, bits), still sprites only.
+// scenery besides (cathedralDecor: gears, circuits with running pulses, code, bits), and so has the
+// Grand Théâtre (theatreDecor: velvet curtains, valance, spotlights, threads and controls), still
+// sprites only, their textures drawn once.
 // When it acts on a card (statut whose kind is the terrain: the swarm stings, the forest's sap heals…)
 // it plays a small burst there; the move that goes with it, if any, is the combat scene's.
 //
@@ -15,7 +17,7 @@ import { Container, Particle, ParticleContainer, Sprite, Texture } from 'pixi.js
 import { particleCount, quality } from '../config/quality.ts';
 import type { Particles } from '../engine/particles.ts';
 import { glowTexture, sparkTexture } from '../engine/textures.ts';
-import { every, tween, detach, type Stoppable } from '../engine/time.ts';
+import { every, tween, detach, wait, type Stoppable } from '../engine/time.ts';
 import { burst, puffTexture, ringTexture, streakTexture } from '../kit/draw.ts';
 
 export type TerrainName =
@@ -350,6 +352,351 @@ const cathedralDecor: Decor = (root, w, h) => {
   };
 };
 
+// ---- the Grand Théâtre (Marionnettia) --------------------------------------------------------------
+// The scenery the site shows for it (the legacy overlay's terrainDecor), drawn anew: velvet curtains
+// on both sides, gathered by a gold tie-back with its tassel; a valance of swags across the top, gold
+// fringe, tassels where they meet; two spotlights sweeping the stage; footlights; threads hanging
+// from the flies, and two puppeteer's controls swaying; gold dust rising in the light (its particles).
+
+// a tassel hanging from (x, y)
+function tassel(g: CanvasRenderingContext2D, x: number, y: number, s: number): void {
+  g.save();
+  g.translate(x, y);
+  g.scale(s, s);
+  const knob = g.createRadialGradient(-4, 4, 2, 0, 8, 14);
+  knob.addColorStop(0, '#fff3c4');
+  knob.addColorStop(0.5, '#e0b04a');
+  knob.addColorStop(1, '#7a5214');
+  g.fillStyle = knob;
+  g.beginPath();
+  g.arc(0, 8, 12, 0, Math.PI * 2);
+  g.fill();
+  for (let k = -9; k <= 9; k += 2) {
+    const l = g.createLinearGradient(0, 18, 0, 70);
+    l.addColorStop(0, '#f2c75c');
+    l.addColorStop(1, '#8a5e18');
+    g.strokeStyle = l;
+    g.lineWidth = 2.4;
+    g.beginPath();
+    g.moveTo(k * 0.8, 18);
+    g.quadraticCurveTo(k * 1.1, 44, k * 1.4, 70);
+    g.stroke();
+  }
+  g.fillStyle = '#c8922c';
+  g.fillRect(-11, 18, 22, 6);
+  g.restore();
+}
+
+// The left curtain (the right one is it mirrored): velvet in folds, its inner edge running from the
+// top toward the tie-back (60 % down), then flaring to the floor; a gold braid along that edge.
+const CURTAIN_W = 300;
+const curtainTexture = (h: number) =>
+  drawn(`terrain-curtain-${h}`, CURTAIN_W, h, (g) => {
+    const W = CURTAIN_W,
+      tie = h * 0.6;
+    const edge = (y: number) => {
+      if (y < tie) {
+        const u = y / tie;
+        return W * (0.94 - 0.56 * u * u * (3 - 2 * u));
+      }
+      return W * (0.38 + 0.2 * Math.sqrt((y - tie) / (h - tie)));
+    };
+    const outline = (dx: number) => {
+      g.beginPath();
+      for (let y = 0; y <= h; y += 6) {
+        if (y) g.lineTo(edge(y) + dx, y);
+        else g.moveTo(edge(y) + dx, y);
+      }
+    };
+    g.save();
+    g.beginPath();
+    g.moveTo(0, 0);
+    for (let y = 0; y <= h; y += 6) g.lineTo(edge(y), y);
+    g.lineTo(0, h);
+    g.closePath();
+    g.clip();
+    // the folds: dark in the hollows, crimson on the ridges, a thin sheen on their crest
+    for (let y = 0; y < h; y += 2) {
+      const e = edge(y),
+        row = g.createLinearGradient(0, 0, e, 0);
+      for (let k = 0; k <= 40; k++) {
+        const u = k / 40,
+          f = 0.5 + 0.5 * Math.cos(u * 7 * Math.PI * 2 + 0.6),
+          deep = Math.pow(f, 1.6),
+          crest = Math.pow(f, 13);
+        const r = 40 + 150 * deep + 60 * crest,
+          gr = 4 + 14 * deep + 40 * crest,
+          b = 12 + 30 * deep + 40 * crest;
+        row.addColorStop(u, `rgb(${r | 0},${gr | 0},${b | 0})`);
+      }
+      g.fillStyle = row;
+      g.fillRect(0, y, e + 2, 2);
+    }
+    // shadow in the wings, and at the top and the floor
+    const side = g.createLinearGradient(0, 0, W, 0);
+    side.addColorStop(0, 'rgba(0,0,0,.55)');
+    side.addColorStop(0.6, 'rgba(0,0,0,0)');
+    g.fillStyle = side;
+    g.fillRect(0, 0, W, h);
+    const v = g.createLinearGradient(0, 0, 0, h);
+    v.addColorStop(0, 'rgba(0,0,0,.35)');
+    v.addColorStop(0.25, 'rgba(0,0,0,0)');
+    v.addColorStop(0.85, 'rgba(0,0,0,0)');
+    v.addColorStop(1, 'rgba(0,0,0,.45)');
+    g.fillStyle = v;
+    g.fillRect(0, 0, W, h);
+    g.restore();
+    // the gold braid
+    const braid = g.createLinearGradient(0, 0, 0, h);
+    braid.addColorStop(0, '#7a5214');
+    braid.addColorStop(0.5, '#f5cf6b');
+    braid.addColorStop(1, '#8a5e18');
+    g.lineWidth = 7;
+    g.strokeStyle = braid;
+    outline(-3);
+    g.stroke();
+    g.lineWidth = 2;
+    g.strokeStyle = 'rgba(255,240,190,.8)';
+    outline(-5);
+    g.stroke();
+    // the tie-back: a gold rope, and its tassel
+    const tx = edge(tie);
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(0, tie - 30);
+    g.quadraticCurveTo(tx * 0.6, tie + 26, tx + 6, tie - 4);
+    for (const [lw, c] of [
+      [14, '#8a5e18'],
+      [8, '#f2c75c'],
+      [2, 'rgba(255,248,220,.9)'],
+    ] as const) {
+      g.lineWidth = lw;
+      g.strokeStyle = c;
+      g.stroke();
+    }
+    tassel(g, tx + 4, tie, 1.1);
+    // the gold fringe on the floor
+    g.fillStyle = '#d4a63a';
+    g.fillRect(0, h - 18, edge(h), 4);
+    for (let x = 2; x < edge(h); x += 5) {
+      g.fillStyle = x % 10 < 5 ? '#f2c75c' : '#a07020';
+      g.fillRect(x, h - 14, 2.5, 14);
+    }
+  });
+
+// The valance across the top (w x 170): a pleated band, six swags, their gold trim and fringe, a gold
+// rail, tassels where the swags meet.
+const valanceTexture = (w: number) =>
+  drawn(`terrain-valance-${w}`, w, 170, (g) => {
+    const n = 6,
+      sw = w / n,
+      base = 170 * 0.32,
+      dip = 170 * 0.42;
+    const band = g.createLinearGradient(0, 0, 0, base);
+    band.addColorStop(0, '#2a0308');
+    band.addColorStop(0.6, '#8e1424');
+    band.addColorStop(1, '#5a0812');
+    g.fillStyle = band;
+    g.fillRect(0, 0, w, base + 4);
+    for (let x = 0; x < w; x += 24) {
+      const p = g.createLinearGradient(x, 0, x + 24, 0);
+      p.addColorStop(0, 'rgba(0,0,0,.35)');
+      p.addColorStop(0.5, 'rgba(255,120,140,.12)');
+      p.addColorStop(1, 'rgba(0,0,0,.35)');
+      g.fillStyle = p;
+      g.fillRect(x, 0, 24, base);
+    }
+    for (let i = 0; i < n; i++) {
+      const x0 = i * sw,
+        x1 = x0 + sw,
+        xm = (x0 + x1) / 2;
+      // the swag's folds, following its curve
+      for (let k = 0; k < 9; k++) {
+        const u = k / 8,
+          f = 0.5 + 0.5 * Math.cos(u * Math.PI * 3.2);
+        g.strokeStyle = `rgb(${(60 + 140 * f) | 0},${(6 + 18 * f) | 0},${(16 + 24 * f) | 0})`;
+        g.lineWidth = (dip / 8) * 1.4;
+        g.beginPath();
+        g.moveTo(x0 - 4, base - 10 + u * 8);
+        const yd = base - 6 + (dip + 6) * u + dip * 0.55 * (1 - u * 0.2);
+        g.quadraticCurveTo(xm, yd, x1 + 4, base - 10 + u * 8);
+        g.stroke();
+      }
+      // its lower edge: the gold trim, the fringe
+      const low = (t: number): [number, number] => {
+        const a = (1 - t) * (1 - t),
+          b = 2 * t * (1 - t),
+          c = t * t;
+        return [
+          a * x0 + b * xm + c * x1,
+          a * (base - 2) + b * (base + dip * 1.55) + c * (base - 2),
+        ];
+      };
+      g.beginPath();
+      for (let s = 0; s <= 40; s++) {
+        const [x, y] = low(s / 40);
+        if (s) g.lineTo(x, y);
+        else g.moveTo(x, y);
+      }
+      g.lineWidth = 6;
+      g.strokeStyle = '#e8b850';
+      g.stroke();
+      g.lineWidth = 1.6;
+      g.strokeStyle = 'rgba(255,246,210,.9)';
+      g.stroke();
+      g.lineWidth = 2;
+      for (let s = 1; s < 80; s++) {
+        const [x, y] = low(s / 80);
+        g.strokeStyle = s % 2 ? '#d9a63c' : '#9a6a1e';
+        g.beginPath();
+        g.moveTo(x, y + 3);
+        g.lineTo(x, y + 15);
+        g.stroke();
+      }
+    }
+    const rail = g.createLinearGradient(0, 0, 0, 14);
+    rail.addColorStop(0, '#5a3a0c');
+    rail.addColorStop(0.5, '#f5cf6b');
+    rail.addColorStop(1, '#6a460e');
+    g.fillStyle = rail;
+    g.fillRect(0, 0, w, 12);
+    for (let i = 1; i < n; i++) tassel(g, i * sw, base - 8, 0.9);
+  });
+
+// A spotlight's beam (128 x 256): a soft cone from its top centre, brightest near the lamp.
+const coneTexture = () =>
+  drawn('terrain-cone', 128, 256, (g) => {
+    const W = 128,
+      H = 256,
+      img = g.createImageData(W, H);
+    for (let y = 0; y < H; y++) {
+      const v = y / H,
+        half = 0.06 + 0.44 * v;
+      for (let x = 0; x < W; x++) {
+        const e = Math.max(0, 1 - Math.abs(x / W - 0.5) / half);
+        const a = Math.pow(e, 1.4) * (0.35 + 0.65 * Math.pow(1 - v, 1.5)) * Math.min(1, v * 12);
+        const i = (y * W + x) * 4;
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = 255;
+        img.data[i + 3] = Math.round(255 * Math.min(1, a));
+      }
+    }
+    g.putImageData(img, 0, 0);
+  });
+
+// A puppeteer's control (140 x 260, hung from its top centre): a wooden cross, its strings down.
+const controlTexture = () =>
+  drawn('terrain-control', 140, 260, (g) => {
+    g.translate(70, 22);
+    const wood = (x: number, y: number, w: number, h: number) => {
+      const l = g.createLinearGradient(x, y, x, y + h);
+      l.addColorStop(0, '#d9a56a');
+      l.addColorStop(0.5, '#8a5a2c');
+      l.addColorStop(1, '#4a2c12');
+      g.fillStyle = l;
+      g.beginPath();
+      g.roundRect(x, y, w, h, h / 2);
+      g.fill();
+    };
+    g.strokeStyle = 'rgba(255,255,255,.7)';
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(0, -22);
+    g.lineTo(0, 0);
+    g.stroke();
+    for (const x of [-46, -22, 0, 22, 46]) {
+      const l = g.createLinearGradient(0, 0, 0, 238);
+      l.addColorStop(0, 'rgba(255,255,255,.85)');
+      l.addColorStop(1, 'rgba(255,255,255,0)');
+      g.strokeStyle = l;
+      g.lineWidth = 1.3;
+      g.beginPath();
+      g.moveTo(x, x === 0 ? 30 : Math.abs(x) > 30 ? 8 : 40);
+      g.lineTo(x * 1.25, 238);
+      g.stroke();
+    }
+    wood(-56, 2, 112, 12);
+    wood(-7, -6, 14, 50);
+    wood(-30, 34, 60, 10);
+    g.fillStyle = '#f2c75c';
+    for (const x of [-50, 50]) {
+      g.beginPath();
+      g.arc(x, 8, 3, 0, Math.PI * 2);
+      g.fill();
+    }
+  });
+
+const theatreDecor: Decor = (root, w, h) => {
+  const swing: { s: Container; amp: number; speed: number; phase: number }[] = [];
+  // the spotlights, from the top corners, crossing over the stage
+  const beams = [
+    { x: w * 0.22, base: -0.42 },
+    { x: w * 0.78, base: 0.4 },
+  ].map(({ x, base }, k) => {
+    const s = new Sprite({ texture: coneTexture(), anchor: { x: 0.5, y: 0 }, tint: 0xffe2a8 });
+    s.position.set(x, 40);
+    s.width = 700;
+    s.height = 1250;
+    s.alpha = 0.34;
+    s.blendMode = 'add';
+    root.addChild(s);
+    return { s, base, phase: k * 2.1 };
+  });
+  // the footlights along the floor
+  for (let i = 0; i < 9; i++) {
+    const s = new Sprite({ texture: glowTexture(), anchor: 0.5, tint: 0xffc878 });
+    s.position.set(w * (0.135 + i * 0.091), h + 10);
+    s.width = 300;
+    s.height = 220;
+    s.alpha = 0.35;
+    s.blendMode = 'add';
+    root.addChild(s);
+  }
+  // threads from the flies, a gold hook at their end
+  for (const [fx, len] of [
+    [0.17, 420],
+    [0.46, 250],
+    [0.53, 360],
+    [0.58, 180],
+    [0.83, 300],
+  ] as const) {
+    const c = new Container();
+    c.position.set(w * fx, 110);
+    const t = new Sprite({ texture: threadTexture(), anchor: { x: 0.5, y: 0 }, tint: 0xebd7ff });
+    t.width = 3;
+    t.height = len;
+    t.alpha = 0.6;
+    const hook = new Sprite({ texture: sparkTexture(), anchor: 0.5, tint: 0xf2c75c });
+    hook.y = len + 4;
+    hook.width = hook.height = 14;
+    c.addChild(t, hook);
+    root.addChild(c);
+    swing.push({ s: c, amp: 0.05, speed: 0.6 + Math.random() * 0.4, phase: Math.random() * 6 });
+  }
+  // the puppeteer's controls
+  for (const [fx, y] of [
+    [0.5, 95],
+    [0.13, 120],
+  ] as const) {
+    const s = new Sprite({ texture: controlTexture(), anchor: { x: 0.5, y: 0 } });
+    s.position.set(w * fx, y);
+    root.addChild(s);
+    swing.push({ s, amp: 0.06, speed: 0.5 + Math.random() * 0.3, phase: Math.random() * 6 });
+  }
+  // the curtains (they breathe a little, from their rail) and the valance over them
+  const left = new Sprite({ texture: curtainTexture(h) });
+  const right = new Sprite({ texture: curtainTexture(h) });
+  right.scale.x = -1;
+  right.x = w;
+  const valance = new Sprite({ texture: valanceTexture(w) });
+  root.addChild(left, right, valance);
+  return (_dt, t) => {
+    for (const b of beams) b.s.rotation = b.base + 0.2 * Math.sin(t * 0.45 + b.phase);
+    for (const q of swing) q.s.rotation = q.amp * Math.sin(t * q.speed + q.phase);
+    left.skew.x = 0.012 * Math.sin(t * 0.6);
+    right.skew.x = -0.012 * Math.sin(t * 0.6 + 1.3);
+  };
+};
+
 type Motion = 'rise' | 'fall' | 'drift' | 'swarm' | 'hang';
 type Light = {
   x: number;
@@ -375,7 +722,7 @@ type Look = {
     add: boolean;
   };
   flashes?: boolean; // the storm: a white flash now and then
-  decor?: Decor; // its own scenery (the Cathedral's gears, circuits and code)
+  decor?: Decor; // its own scenery (the Cathedral's gears and circuits, the Theatre's curtains)
   burst: number; // the colour of its burst on a card
 };
 
@@ -515,20 +862,17 @@ const LOOKS: Readonly<Record<TerrainName, Look>> = {
   theatre: {
     wash: 0x3a0610,
     washAlpha: 0.6,
-    lights: [
-      { x: 960, y: 980, w: 1100, h: 260, tint: 0xffd890, alpha: 0.3 },
-      { x: -40, y: 540, w: 420, h: 1300, tint: 0x8a0a1a, alpha: 0.75 },
-      { x: 1960, y: 540, w: 420, h: 1300, tint: 0x8a0a1a, alpha: 0.75 },
-    ],
+    lights: [],
     particles: {
-      texture: threadTexture,
-      tints: [0xd8b0ff, 0xffffff],
-      size: 4,
-      motion: 'hang',
-      count: 10,
-      speed: 30,
+      texture: sparkTexture,
+      tints: [0xffe196, 0xffc864, 0xfff3d0],
+      size: 9,
+      motion: 'rise',
+      count: 26,
+      speed: 18,
       add: true,
     },
+    decor: theatreDecor,
     burst: 0xc08aff,
   },
 };
@@ -744,10 +1088,64 @@ export class CombatTerrain {
     ]);
   }
 
-  /** It acts on a card at (x, y), `size` its height: a burst in its colour. */
+  /**
+   * It acts on a card at (x, y), `size` its height: a burst in its colour. In the Theatre, a thread
+   * drops from the flies onto the card first, its control at the top of the screen.
+   */
   act(particles: Particles, x: number, y: number, size: number): void {
     const n = this.current?.name;
     if (!n) return;
+    if (n === 'theatre') {
+      detach(this.threadDrops(x, y - size * 0.42).then(() => this.hit(particles, n, x, y, size)));
+      return;
+    }
+    this.hit(particles, n, x, y, size);
+  }
+
+  // a glowing thread falls from the top of the screen to (x, y), then lingers and fades
+  private async threadDrops(x: number, y: number): Promise<void> {
+    const box = new Container();
+    const t = new Sprite({ texture: threadTexture(), anchor: { x: 0.5, y: 0 }, tint: 0xf0abfc });
+    t.width = 4;
+    t.y = 70;
+    t.blendMode = 'add';
+    const knot = new Sprite({ texture: glowTexture(), anchor: 0.5, tint: 0xf5d0fe });
+    knot.width = knot.height = 36;
+    knot.blendMode = 'add';
+    const control = new Sprite({ texture: controlTexture(), anchor: { x: 0.5, y: 0 } });
+    control.scale.set(0.55);
+    control.y = 4;
+    box.addChild(t, control, knot);
+    box.x = x;
+    this.layer.parent?.addChild(box);
+    const len = Math.max(40, y - 70);
+    await tween(
+      260,
+      (u) => {
+        t.height = Math.max(1, len * u);
+        knot.y = 70 + len * u;
+        box.alpha = Math.min(1, u * 3);
+      },
+      'in-cubic',
+      box,
+    );
+    detach(
+      wait(450).then(() =>
+        tween(
+          350,
+          (u) => {
+            box.alpha = 1 - u;
+            box.rotation = 0.04 * Math.sin(u * 9);
+          },
+          'linear',
+          box,
+        ),
+      ),
+      () => box.destroy({ children: true }),
+    );
+  }
+
+  private hit(particles: Particles, n: TerrainName, x: number, y: number, size: number): void {
     const look = LOOKS[n];
     burst(particles, {
       x,
