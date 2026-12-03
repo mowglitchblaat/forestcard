@@ -43,6 +43,7 @@ export type ArsenalItem = {
   forgeurs?: (number | string)[] | null; // the cards that can forge it (107-…sql); empty: none
   poids?: number | null; // its rarity's weight: how often the creation forge draws it
   couleur?: string | null; // its rarity's colour
+  proprietes?: unknown; // the passives it gives its wearer (110-arsenal-proprietes.sql)
 };
 
 export const DEFAULT_RULES: Rules = {

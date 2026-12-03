@@ -65,7 +65,9 @@ export async function fetchTestRules(): Promise<TestRules> {
     supabase.from('reglages_jeu').select('valeur').eq('cle', 'niveaux_statuts').maybeSingle(),
     supabase
       .from('equipements')
-      .select('id,nom,image,emplacement,val,durabilite,actif,forgeurs,raretes(couleur,poids)'),
+      .select(
+        'id,nom,image,emplacement,val,durabilite,actif,forgeurs,proprietes,raretes(couleur,poids)',
+      ),
     supabase.rpc('forge_cartes', {}),
   ]);
   let niveaux: unknown;

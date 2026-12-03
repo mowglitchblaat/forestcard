@@ -48,6 +48,7 @@ import { emit, id, opponent, round, type Combat } from '../combat/combat.ts';
 import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
 import type { Flow } from '../combat/flow.ts';
 import { normalizePassives, type Side } from '../combat/state.ts';
+import { gearPassives } from './equipment.ts';
 import type { DomainEvent } from '../events.ts';
 import type { Card, EffectData, Num } from '../model/card.ts';
 
@@ -232,7 +233,12 @@ function become(c: Combat, s: Side, i: number, dying = false): void {
   const [r = 0, n = 0] = st.transformRound;
   st.transformRound = r === c.round ? [r, n + 1] : [c.round, 1];
   if (!st.transformBase)
-    st.transformBase = { fighter: s.fighter, atq: s.atq, maxHp: s.maxHp, passives: s.passives };
+    st.transformBase = {
+      fighter: s.fighter,
+      atq: s.atq,
+      maxHp: s.maxHp,
+      passives: s.passives.filter((p) => !p.fromItem), // its items' properties stay apart
+    };
   const base = st.transformBase;
   const forms = formsOf(s);
   const f = i >= 0 ? forms[i] : undefined;
@@ -257,7 +263,8 @@ function become(c: Combat, s: Side, i: number, dying = false): void {
   s.hp = Math.min(maxTo, Math.max(1, hp));
   // passives: the form's replace them; back: its base ones
   if (f?.passif || back) {
-    s.passives = f?.passif ? normalizePassives(f.passif) : base.passives;
+    // what its items give stays with it (equipment.ts)
+    s.passives = [...(f?.passif ? normalizePassives(f.passif) : base.passives), ...gearPassives(s)];
     st.reacts = s.passives.some(
       (p) => p.type === 'reaction' || p.type === 'mutation' || p.type === 'mue',
     );

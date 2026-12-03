@@ -14,13 +14,20 @@
 //   - the Arsenal (rules.arsenal, 106-arsenal.sql): an effect naming an item (`objet`) takes its
 //     current values and image from it; the creation forge draws among its active items;
 //   - a living weapon (arme_vivante) never wears an item: it absorbs half of its power instead, a
-//     weapon's +ATQ as ATQ, a protection's value as PV (max and current), for the whole combat.
+//     weapon's +ATQ as ATQ, a protection's value as PV (max and current), for the whole combat, and
+//     its properties with their chances and values halved;
+//   - properties (`proprietes`, decided December 3, 2026): an item may give its wearer any passive
+//     of the game (statuses on its strikes, a skin, a reflection, a dodge…), while it is worn; they
+//     go with it when it breaks or is stolen;
+//   - a protection without a value (`val` empty, with properties) takes no damage: it wears out
+//     after `durabilite` hits taken (empty: never).
 
 import type { Attack, Strike } from '../combat/attack.ts';
 import { emit, id, round, type Combat } from '../combat/combat.ts';
 import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
 import type { Flow, StrikeFlow } from '../combat/flow.ts';
 import type { Side } from '../combat/state.ts';
+import { normalizePassives } from '../combat/state.ts';
 import type { EffectData } from '../model/card.ts';
 
 export type EquipSlot = 'arme' | 'protection';
@@ -32,9 +39,11 @@ export type Equip = {
   image: string | null; // its Arsenal image (a path in the cards' storage)
   color: string | null; // its rarity's colour (Arsenal)
   val: number; // weapon: ATQ more per strike; protection: damage it can still take
-  uses: number; // weapon: attacks left (0: it never wears out); protection: unused
+  uses: number; // weapon: attacks left; protection without a value: hits left (0: never wears out)
   forged: number; // forges it took
   spent: boolean; // a weapon with no attack left: it breaks at the end of its owner's turn
+  absorbs: boolean; // a protection with a value: it takes damage (else only its properties)
+  passives: EffectData[]; // its properties: the passives it gives its wearer
 };
 
 // Its part of a card's status (combat/state.ts).
@@ -46,10 +55,34 @@ const slotOf = (e: EffectData): EquipSlot =>
   e.emplacement === 'protection' ? 'protection' : 'arme';
 const itemIn = (s: Side, slot: EquipSlot): Equip | null =>
   slot === 'arme' ? s.status.weapon : s.status.armour;
+// Puts item in s's slot (null: empties it): the old item's properties leave its passives, the new
+// one's come in (marked with their slot: a forge's copy keeps the mark).
 const put = (s: Side, slot: EquipSlot, item: Equip | null) => {
   if (slot === 'arme') s.status.weapon = item;
   else s.status.armour = item;
+  s.passives = s.passives.filter((p) => p.fromItem !== slot);
+  if (!item?.passives.length) return;
+  s.passives = [...s.passives, ...item.passives.map((p) => ({ ...p, fromItem: slot }))];
+  s.status.reacts ||= item.passives.some((p) =>
+    ['reaction', 'mutation', 'mue'].includes(String(p.type)),
+  );
+  if (item.passives.some((p) => p.type === 'evite_mort'))
+    s.status.avoidDeathCharges = Math.max(s.status.avoidDeathCharges, 1);
 };
+
+// The passives s holds from its items (a transformation keeps them: transformation.ts).
+export const gearPassives = (s: Side): EffectData[] => s.passives.filter((p) => !!p.fromItem);
+
+// Half of a property, for a living weapon: its chances and values halved (1 at least).
+const HALVED = ['chance', 'val', 'pctpv', 'degtour', 'niveau'] as const;
+function halved(p: EffectData): EffectData {
+  const q: Record<string, unknown> = { ...p };
+  for (const k of HALVED) {
+    const v = Number(q[k]);
+    if (Number.isFinite(v) && v > 0) q[k] = Math.max(1, round(v / 2));
+  }
+  return q as EffectData;
+}
 
 // The values a new item gets when the admin leaves `val` empty.
 const DEFAULT_VAL: Record<EquipSlot, number> = { arme: 4, protection: 20 };
@@ -62,10 +95,12 @@ export function wear(c: Combat, s: Side, item: Equip, forged = false): void {
     // a living weapon absorbs half of its power
     const gain = Math.max(1, round(item.val / 2));
     if (item.slot === 'arme') s.atq += gain;
-    else {
+    else if (item.absorbs) {
       s.maxHp += gain;
       s.hp += gain;
     }
+    // and its properties, halved, for the whole combat
+    if (item.passives.length) s.passives = [...s.passives, ...item.passives.map(halved)];
     emit(c, { type: 'itemAbsorbed', side: id(c, s), slot: item.slot, name: item.name, gain });
     return;
   }
@@ -97,18 +132,25 @@ export function itemOf(e: EffectData, c?: Combat): Equip {
         emplacement: a.emplacement,
         val: a.val ?? 0,
         durabilite: a.durabilite ?? 0,
+        proprietes: (a.proprietes ?? null) as EffectData | null,
       }
     : e;
   const slot = slotOf(src);
+  const passives = normalizePassives(src.proprietes);
+  // an item with properties and no value gives only them (a protection then takes no damage)
+  const val = countOf(src.val) || (passives.length ? 0 : DEFAULT_VAL[slot]);
+  const absorbs = slot === 'protection' && val > 0;
   return {
     slot,
     name: src.nom && src.nom !== 'pictogramme' ? String(src.nom) : slot,
     image: a ? (a.image ?? null) : typeof e.img === 'string' ? e.img : null,
     color: a?.couleur ?? null,
-    val: countOf(src.val) || DEFAULT_VAL[slot],
-    uses: slot === 'arme' ? countOf(src.durabilite) : 0,
+    val,
+    uses: slot === 'arme' || !absorbs ? countOf(src.durabilite) : 0,
     forged: 0,
     spent: false,
+    absorbs,
+    passives,
   };
 }
 
@@ -184,6 +226,11 @@ export function armourStrike(c: Combat, { d }: Attack, st: Strike): StrikeFlow {
 export function armourShot(c: Combat, d: Side, n: number): number {
   const p = d.status.armour;
   if (!p || n <= 0) return n;
+  if (!p.absorbs) {
+    // it takes no damage: a hit wears it
+    if (p.uses > 0 && --p.uses <= 0) breakItem(c, d, 'protection', 'used');
+    return n;
+  }
   const taken = Math.min(p.val, n);
   p.val -= taken;
   emit(c, { type: 'equipmentAbsorbed', side: id(c, d), amount: taken, left: p.val });
