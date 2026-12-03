@@ -92,7 +92,7 @@ type Passive = Parameters<typeof fxPassif>[0];
 export function propertyTexts(proprietes: unknown): string[] {
   const p = proprietes as { briques?: Passive[] } | Passive | null | undefined;
   const list = !p ? [] : 'briques' in p && p.briques ? p.briques : [p as Passive];
-  return list.filter((q) => q && q.type).map((q) => fxPassif(q));
+  return list.filter((q): q is Passive => !!q && !!q.type).map((q) => fxPassif(q));
 }
 
 // What an item does, in one line.
