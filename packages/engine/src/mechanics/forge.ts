@@ -457,7 +457,11 @@ function forgeEquipment(c: Combat, o: Side): boolean {
       (k) => k.actif !== false && (k.forgeurs ?? []).some((f) => mine.includes(String(f))),
     );
     if (!allowed.length) return false;
-    const weight = (k: (typeof allowed)[number]) => (k.poids && k.poids > 0 ? k.poids : 1);
+    // its rarity's weight (the database gives it as text: "0.5"); none: 1
+    const weight = (k: (typeof allowed)[number]) => {
+      const w = Number(k.poids);
+      return Number.isFinite(w) && w > 0 ? w : 1;
+    };
     let u = c.random() * allowed.reduce((n, k) => n + weight(k), 0);
     let a = allowed[allowed.length - 1];
     for (const k of allowed) {

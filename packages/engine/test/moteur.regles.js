@@ -2804,3 +2804,13 @@ test('équipement : une transformation garde les propriétés de ses objets', ()
   assert.ok(iT > 0);
   assert.ok(r.journal.slice(iT).some(e => e.c === 1 && /empoisonn/.test(e.txt)), 'elle empoisonne encore');
 });
+
+test('arsenal : le poids de rareté venu de la base en texte (« 0.5 ») pèse bien sur le tirage', () => {
+  const arsenal = [{ id: 1, nom: 'Commun', emplacement: 'arme', val: 2, actif: true, forgeurs: [42], poids: '76' }, { id: 2, nom: 'Légendaire', emplacement: 'arme', val: 9, actif: true, forgeurs: [42], poids: '0.5' }];
+  let commun = 0, leg = 0;
+  for (let seed = 1; seed <= 150; seed++) {
+    const r = combat([C('A', 10, 1000, { id: 42, passif: { type: 'forge_creation', tours: 1 } })], [C('B', 1, SOLIDE)], { seed, regles: { maxTours: 2, maxProlong: 0, arsenal } });
+    for (const e of lignes(r, e => e.k === 'equipement' && e.f === 1)) e.nom === 'Commun' ? commun++ : leg++;
+  }
+  assert.ok(commun > 10 && leg <= 2, `commun ${commun}, légendaire ${leg}`);
+});
