@@ -68,6 +68,7 @@ export function magicCancelEnd(c: Combat, s: Side): Flow {
     s.magicActive = 1;
     s.magicCancelStage = 0;
     s.magicNeverActed = 0;
+    s.magicActed = 1;
     emit(c, { type: 'magicBack', side: id(c, s) });
     applyEffect(c, effetOf(c, s.magic), s, opponent(c, s), true, !neverActed);
     c.sides.forEach((k) => (k.cardActivated = 1));

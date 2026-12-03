@@ -31,6 +31,7 @@ export function equipEffect({ c, e, o, x }: EffectContext): void {
   if (e.carte === 'magie') {
     o.magic = card;
     o.magicActive = 1;
+    o.magicActed = 1;
     applyEffect(c, effetOf(c, card), o, x, true);
   } else {
     o.trap = card;

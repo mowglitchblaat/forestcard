@@ -913,6 +913,39 @@ test('magie de vol au tour X : le vol a lieu au début du X-ième tour de la car
   assert.equal(tourDe(r, vol), 3);
   assert.equal(vol.de, 'piege');
 });
+test('magie volée avant d\'avoir agi : elle agit chez le voleur à son tour de départ, puis revient intacte (décembre 2026)', () => {
+  // seed 2 : la magie de A (le voleur) joue la première, la magie de B n'a pas encore agi
+  const r = combat([C('a', 10, SOLIDE), MAG('Larcin', { type: 'voler', carte: 'magie', duree: 4 })],
+                   [C('b', 10, SOLIDE), MAG('Force tardive', { type: 'atq_mod', cible: 'soi', val: 50, magdebut: 3 })], { seed: 2, regles: { maxTours: 8, maxProlong: 0 } });
+  const attente = r.journal.find(e => e.k === 'vol_attente'), agit = r.journal.find(e => e.k === 'vol_agit');
+  assert.ok(attente && attente.c === 0 && attente.n === 3, 'le voleur attend son tour 3');
+  assert.ok(agit, 'la magie volée agit chez le voleur');
+  assert.equal(tourDe(r, agit), 3);
+  assert.equal(r.journal[r.journal.indexOf(agit) + 1].atq[0], 60);
+  const ret = r.journal.find(e => e.k === 'vol_retour');
+  assert.ok(ret && ret.ok === 1);
+  const apres = r.journal[r.journal.indexOf(ret) + 1];
+  assert.deepEqual(apres.atq, [10, 60], 'revenue, elle agit pour son propriétaire (pas une carte morte)');
+});
+test('magie volée rendue sans avoir jamais agi : elle repart neuve chez son propriétaire, à son tour de départ (décembre 2026)', () => {
+  const r = combat([C('a', 10, SOLIDE), MAG('Larcin', { type: 'voler', carte: 'magie', duree: 2 })],
+                   [C('b', 10, SOLIDE), MAG('Force tardive', { type: 'atq_mod', cible: 'soi', val: 50, magdebut: 5 })], { seed: 2, regles: { maxTours: 8, maxProlong: 0 } });
+  assert.ok(!r.journal.some(e => e.k === 'vol_agit'), 'rendue avant son tour 5 chez le voleur');
+  const ret = r.journal.find(e => e.k === 'vol_retour');
+  const attente = r.journal.find(e => e.k === 'magie_attente' && e.c === 1);
+  assert.ok(ret && attente && r.journal.indexOf(attente) > r.journal.indexOf(ret), 'de retour, elle attend son tour 5');
+  const agit = r.journal.find(e => e.t === 'magie' && e.c === 1 && /agit/.test(e.txt));
+  assert.ok(agit);
+  assert.equal(tourDe(r, agit), 5);
+  assert.equal(r.journal.at(-1).atq[1], 60);
+});
+test('terrain volé avant d\'avoir agi : revenu, il est invoqué par son propriétaire (décembre 2026)', () => {
+  const r = combat([C('a', 10, SOLIDE), MAG('Larcin', { type: 'voler', carte: 'magie', duree: 2 })],
+                   [C('b', 10, SOLIDE), MAG('Éclair', { type: 'terrain', terrain: 'orage' })], { seed: 2, regles: { maxTours: 6, maxProlong: 0 } });
+  const ret = r.journal.find(e => e.k === 'vol_retour');
+  assert.ok(ret);
+  assert.ok(r.journal.slice(r.journal.indexOf(ret)).some(e => e.t === 'terrain' && e.c === 1), 'b invoque l\'Orage au retour');
+});
 test('passif de vol : une seule fois, au tour choisi (1er tour si vide), puis retour après X tours', () => {
   const r = combat([C('a', 10, SOLIDE, { passif: { type: 'voler', carte: 'piege', tourdecl: 2, duree: 1 } })],
                    [C('b', 10, SOLIDE), PIE('Mine', { type: 'proprio_meurt' }, { type: 'degats', val: 5 })], { regles: { maxTours: 6, maxProlong: 0 } });

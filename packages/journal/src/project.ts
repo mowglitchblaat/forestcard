@@ -508,6 +508,18 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
         o: { c: e.side, carte: magic.nom, img: magic.image || null },
       };
     }
+    case 'stolenMagicDelayed':
+      return {
+        t: 'statut',
+        txt: `La magie volée par ${pseudo(e.side)} attend : ${e.card.nom} agira au début de son tour ${e.turn}`,
+        o: { c: e.side, k: 'vol_attente', carte: e.card.nom, n: e.turn },
+      };
+    case 'stolenMagicActivated':
+      return {
+        t: 'magie',
+        txt: `La magie volée par ${pseudo(e.side)} agit : ${e.card.nom}`,
+        o: { c: e.side, k: 'vol_agit', carte: e.card.nom, img: e.card.image || null },
+      };
     case 'magicExpired':
       return {
         t: 'statut',

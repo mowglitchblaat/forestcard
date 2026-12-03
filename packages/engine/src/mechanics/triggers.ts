@@ -316,6 +316,8 @@ export const TRIGGER_FACT: { [K in EventType]: Classify<K> | null } = {
   magicDelayed: null,
   magicActivated: null,
   magicExpired: fact('magicEnd'),
+  stolenMagicDelayed: null,
+  stolenMagicActivated: (e) => ({ kind: 'magicAct', who: e.side }),
   trapCounted: null,
   trapPrimed: null,
   trapChained: null,

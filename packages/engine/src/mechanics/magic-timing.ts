@@ -26,6 +26,7 @@ function act(c: Combat, s: Side): void {
   const e = effetOf(c, s.magic);
   if (!e || !hasModes(e)) {
     applyEffect(c, e, s, opponent(c, s), true);
+    s.magicActed = 1;
     s.magicTurnsLeft = duration(e);
     if (e) noticeFact(c, { kind: 'magicAct', who: id(c, s) });
     return;
@@ -55,6 +56,12 @@ const hasModes = (e: EffectData) =>
 // The start of the combat (and of each overtime): the magic shows, and acts now or waits.
 export function revealMagic(c: Combat, s: Side): void {
   emit(c, { type: 'magicRevealed', side: id(c, s) });
+  startMagic(c, s);
+}
+
+// The magic acts now, or waits for its start turn (a stolen magic that comes back to its owner
+// without ever having acted starts this way too, mechanics/theft.ts).
+export function startMagic(c: Combat, s: Side): void {
   const at = startTurn(effetOf(c, s.magic));
   if (at > s.status.turnsPlayed + 1) {
     s.magicStartTurn = at;
@@ -63,6 +70,9 @@ export function revealMagic(c: Combat, s: Side): void {
   }
   act(c, s);
 }
+
+// The turn of its card at which a magic starts (0: at once).
+export const magicStartOf = startTurn;
 
 // Start of its turn: a waiting magic acts when its turn comes (if it is still there).
 export function delayedMagicAtStart(c: Combat, s: Side): Flow {

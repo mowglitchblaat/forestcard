@@ -161,6 +161,7 @@ export type Side = {
   magicCancelStage: number; // 1: cancelled before acting, 2: shown then crossed out
   magicCancelTurns: number; // 0: the whole combat
   magicNeverActed: number;
+  magicActed: number; // its magic acted for it at least once (stolen before that, it is taken whole)
   magicStolen: number;
   trapBlocked: number; // blocked by immunity, may re-arm
   magicStartTurn: number; // a waiting magic acts at the start of this turn of its card (0: none)

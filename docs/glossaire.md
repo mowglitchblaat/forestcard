@@ -92,7 +92,7 @@ Clés de `EFFECT_TYPES`, exécutées par `applyEffect` (`packages/engine/src/com
 | `insensible_piege` | les pièges adverses se déclenchent sans effet pendant X tours | `trap-immunity.ts` |
 | `annule_magies` | annule la magie adverse (`tours` à 0 ou vide : jusqu'à la fin du combat) | `magic-cancel.ts` |
 | `detruire` | détruit la magie ou le piège adverse (`carte`) | `cards.ts` |
-| `voler` | vole la magie ou le piège adverse, tout de suite ou au début du tour X (`tourdecl`), pour `duree` tours ou tout le combat ; un piège volé garde ses déclenchements (déjà utilisé, il ne se redéclenche pas chez le voleur) | `theft.ts` |
+| `voler` | vole la magie ou le piège adverse, tout de suite ou au début du tour X (`tourdecl`), pour `duree` tours ou tout le combat ; un piège volé garde ses déclenchements (déjà utilisé, il ne se redéclenche pas chez le voleur). Une magie volée **avant d'avoir agi** pour son propriétaire (la magie du voleur a joué la première, ou elle attendait son tour de départ `magdebut`) est prise entière (décembre 2026) : elle agit chez le voleur à son propre tour de départ, compté en tours du voleur (tout de suite s'il est passé ; journal `vol_attente` puis `vol_agit`), et si elle revient sans avoir jamais agi chez son propriétaire, elle repart neuve chez lui (ses effets « une fois » jouent, terrain compris, et elle garde son tour de départ) au lieu de revenir morte (`Side.magicActed`) | `theft.ts` |
 | `equiper` | équipe une autre magie ou un autre piège du deck | `cards.ts` |
 | `echange_atq` | échange les ATQ des deux cartes | `stats.ts` |
 | `echange_pv` | échange les PV (et PV max) des deux cartes | `stats.ts` |

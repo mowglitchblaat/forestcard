@@ -894,6 +894,10 @@ export type DomainEvent =
   | { type: 'magicDelayed'; side: SideIndex; turn: number }
   | { type: 'magicActivated'; side: SideIndex }
   | { type: 'magicExpired'; side: SideIndex }
+  // A stolen magic that had not acted yet (mechanics/theft.ts): it waits for the thief's turn
+  // `turn` (its own start turn), then acts for the thief.
+  | { type: 'stolenMagicDelayed'; side: SideIndex; card: Card; turn: number }
+  | { type: 'stolenMagicActivated'; side: SideIndex; card: Card }
   // Trap modes (mechanics/trap-modes.ts): its condition met count times out of `of`; due in `turns`
   // turns; its card's ultimate or magic set off.
   | { type: 'trapCounted'; side: SideIndex; count: number; of: number }

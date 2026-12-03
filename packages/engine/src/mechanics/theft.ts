@@ -4,6 +4,12 @@
 // / trap slot. A stolen trap keeps its count of triggers (one with 1 trigger, already used, does
 // nothing more for the thief). duree: turns OF THE THIEF it keeps the card; then it goes back to its owner (empty or 0
 // = until the end of the combat).
+//
+// A magic stolen before it ever acted for its owner (the thief's magic played first, or it was
+// waiting for its start turn, `magdebut`) is taken whole: it acts for the thief at the thief's own
+// start turn (at once if that turn has come), and if it goes back still unused, it starts for its
+// owner as a fresh magic (its "once" effects play, its start turn is kept), instead of coming back
+// dead.
 
 import { effetOf, emit, id, opponent, over, type Combat } from '../combat/combat.ts';
 import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
@@ -12,8 +18,11 @@ import type { Flow } from '../combat/flow.ts';
 import type { MagicDelta, Side } from '../combat/state.ts';
 import type { Card, EffectData, Num } from '../model/card.ts';
 import { magicLocked } from './magic-modes.ts';
+import { magicStartOf, startMagic } from './magic-timing.ts';
 
 export type DeferredTheft = { effect: EffectData; atTurn: number; source: string };
+// A stolen magic waiting for the thief's turn `atTurn` (its start turn) before acting.
+export type StolenMagicWaiting = { card: Card; atTurn: number; theft: MagicTheft | null };
 export type PreviousTrap = { trap: Card; active: number; triggers: number; blocked: number };
 export type TimedTheft =
   | {
@@ -24,6 +33,7 @@ export type TimedTheft =
       card: Card;
       previous: PreviousTrap | null;
       deltas: MagicDelta[];
+      fresh: boolean; // it had never acted for its owner when stolen
     }
   | {
       turns: number;
@@ -35,15 +45,19 @@ export type TimedTheft =
       ownerTriggers: number;
     };
 
+export type MagicTheft = Extract<TimedTheft, { kind: 'magie' }>;
+
 // Its part of a card's status (combat/state.ts).
 export type TheftState = {
   timedThefts: TimedTheft[];
   deferredThefts: DeferredTheft[];
+  stolenMagicWaiting: StolenMagicWaiting[];
   theftPassivesUsed: Record<number, number>; // per passive index
 };
 export const theftState = (): TheftState => ({
   timedThefts: [],
   deferredThefts: [],
+  stolenMagicWaiting: [],
   theftPassivesUsed: [],
 });
 
@@ -61,8 +75,10 @@ export function steal(
     // a locked magic stays (mechanics/magic-modes.ts)
   } else if (carte === 'magie' && (x.magicActive || x.magicCancelTurns)) {
     const wasActive = x.magicActive;
+    const fresh = !x.magicActed; // it never acted for its owner: taken whole
     x.magicActive = 0;
     x.magicCancelTurns = 0;
+    x.magicStartTurn = 0; // its wait goes with it
     x.magicStolen = 1;
     if (wasActive) undoMagic(x);
     // Stolen by a trap: it takes that trap's place (the trap is consumed).
@@ -73,19 +89,22 @@ export function steal(
         : null;
     if (source === 'piege') o.trapActive = 0;
     emit(c, { type: 'magicStolen', side: id(c, o), from: id(c, x), card: x.magic, slot, turns });
-    const firstDelta = o.magicDeltas.length;
-    applyEffect(c, effetOf(c, x.magic), o, x, true);
-    // Its effects are kept apart, to be removed when it goes back.
-    if (turns > 0)
-      o.status.timedThefts.push({
-        turns,
-        kind: 'magie',
-        slot,
-        owner: x,
-        card: x.magic,
-        previous,
-        deltas: o.magicDeltas.splice(firstDelta),
-      });
+    const theft: MagicTheft | null =
+      turns > 0
+        ? { turns, kind: 'magie', slot, owner: x, card: x.magic, previous, deltas: [], fresh }
+        : null;
+    const at = magicStartOf(effetOf(c, x.magic));
+    if (fresh && at > o.status.turnsPlayed + 1) {
+      // Not started yet: it waits for the thief's own start turn.
+      o.status.stolenMagicWaiting.push({ card: x.magic, atTurn: at, theft });
+      emit(c, { type: 'stolenMagicDelayed', side: id(c, o), card: x.magic, turn: at });
+    } else {
+      const firstDelta = o.magicDeltas.length;
+      applyEffect(c, effetOf(c, x.magic), o, x, true);
+      // Its effects are kept apart, to be removed when it goes back.
+      if (theft) theft.deltas = o.magicDeltas.splice(firstDelta);
+    }
+    if (theft) o.status.timedThefts.push(theft);
   } else if (carte === 'piege' && x.trapActive) {
     x.trapActive = 0;
     // The stolen trap takes the place of the thief's trap.
@@ -119,7 +138,8 @@ export function giveBack(c: Combat, o: Side, theft: TimedTheft): void {
   const x = theft.owner;
   if (x !== opponent(c, o)) return;
   if (theft.kind === 'magie') {
-    // The thief loses the stolen magic's effects.
+    // The thief loses the stolen magic's effects (or its wait, if it had not acted yet).
+    o.status.stolenMagicWaiting = o.status.stolenMagicWaiting.filter((w) => w.theft !== theft);
     replayDeltas(theft.deltas);
     if (theft.previous) restoreTrap(o, theft.previous);
     const ok = x.magic === theft.card && !x.magicActive;
@@ -133,11 +153,13 @@ export function giveBack(c: Combat, o: Side, theft: TimedTheft): void {
       uncovered: theft.slot === 'piege' ? theft.previous && theft.previous.trap : o.magic,
       ok,
     });
-    // Back home: its "once" effects do not replay.
+    // Back home: its "once" effects do not replay, unless it had never acted for its owner (then it
+    // starts as a fresh magic, now or at its start turn).
     const back = effetOf(c, theft.card);
     if (ok && back) {
       x.magicActive = 1;
-      applyEffect(c, back, x, o, true, true);
+      if (theft.fresh) startMagic(c, x);
+      else applyEffect(c, back, x, o, true, true);
       c.sides.forEach((s) => (s.cardActivated = 1));
     }
   } else {
@@ -192,6 +214,21 @@ export function undoMagic(s: Side): void {
 export function theftsAtStart(c: Combat, s: Side): Flow {
   const nextTurn = s.status.turnsPlayed + 1;
   const x = opponent(c, s);
+  // A stolen magic that waited for its start turn acts for the thief.
+  let acted = false;
+  s.status.stolenMagicWaiting = s.status.stolenMagicWaiting.filter((w) => {
+    if (nextTurn < w.atTurn) return true;
+    const effect = effetOf(c, w.card);
+    if (!effect) return false;
+    emit(c, { type: 'stolenMagicActivated', side: id(c, s), card: w.card });
+    const firstDelta = s.magicDeltas.length;
+    applyEffect(c, effect, s, x, true);
+    if (w.theft) w.theft.deltas = s.magicDeltas.splice(firstDelta);
+    c.sides.forEach((k) => (k.cardActivated = 1));
+    acted = true;
+    return false;
+  });
+  if (acted && (s.hp <= 0 || over(c))) return 'stop';
   s.status.deferredThefts = s.status.deferredThefts.filter((deferred) => {
     if (nextTurn < deferred.atTurn) return true;
     steal(c, s, x, deferred.effect.carte, deferred.source, deferred.effect.duree);

@@ -413,9 +413,11 @@ export function forgeCreation(c: Combat, o: Side): void {
     o.magicCancelStage = 0;
     o.magicCancelTurns = 0;
     o.magicStartTurn = 0;
+    o.magicActed = 0;
     o.magicTurnsLeft = 0;
     emit(c, { type: 'forgeCreated', side: id(c, o), kind, card, effect: key, replaced });
     applyEffect(c, effect, o, x, true);
+    o.magicActed = 1;
   } else {
     const condition = trapCondition(c);
     const card: Card = {
@@ -509,6 +511,7 @@ function forgeExisting(
     o.magicCancelStage = 0;
     o.magicCancelTurns = 0;
     o.magicStartTurn = 0;
+    o.magicActed = 0;
     o.magicTurnsLeft = 0;
     emit(c, { type: 'forgeCreated', side: id(c, o), kind, card, replaced });
     revealMagic(c, o);

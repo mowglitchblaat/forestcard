@@ -141,6 +141,7 @@ export function actMagic(c: Combat, s: Side, e: EffectData): void {
     emit(c, { type: 'magicTwist', side: id(c, s), how: e.mparasite ? 'parasite' : 'partage' });
   play(c, s, current(c, e, m));
   m.acted = 1;
+  s.magicActed = 1;
   noticeFact(c, { kind: 'magicAct', who: id(c, s) });
 }
 
