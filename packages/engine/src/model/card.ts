@@ -37,6 +37,8 @@ export type EffectData = {
   nbmax?: Num;
   nb?: Num; // a summon passive: creatures called when it comes into play (1 by default)
   emplacement?: string; // equipment (mechanics/equipment.ts): arme or protection
+  objet?: Num; // equipment: the Arsenal item it gives (its id; mechanics/equipment.ts)
+  img?: string | null; // equipment: its Arsenal item's image, copied by the admin
   durabilite?: Num; // a weapon's attacks before it breaks (empty: it never wears out)
   catq?: Num; // a summoned creature's ATQ (mechanics/summon.ts)
   cpv?: Num; // a summoned creature's PV (empty: none, it dies at the first blow)

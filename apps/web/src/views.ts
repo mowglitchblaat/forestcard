@@ -26,6 +26,7 @@ export const ENCYCLOPEDIA_PAGES = {
   raretes: 'Raretés',
   effets: 'Effets',
   terrains: 'Terrains',
+  equipements: 'Équipements',
 } as const;
 export type EncyclopediaPage = keyof typeof ENCYCLOPEDIA_PAGES;
 
@@ -51,6 +52,7 @@ export const ADMIN_VIEWS = {
   raretes: 'Raretés',
   cadeaux: 'Cadeaux',
   dos: 'Dos de cartes',
+  arsenal: '\u{1F5E1}\u{FE0F} Arsenal',
   reglages: 'Réglages',
   joueurs: 'Joueurs',
   tournois: '\u{1F396}\u{FE0F} Tournois',

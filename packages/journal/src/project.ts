@@ -1757,10 +1757,17 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
           k: 'equipement',
           s: e.slot,
           nom: e.name,
+          img: e.image,
           n: e.val,
           tours: e.uses,
           f: e.forged ? 1 : 0,
         },
+      };
+    case 'itemAbsorbed':
+      return {
+        t: 'statut',
+        txt: `${name(e.side)}, arme vivante, absorbe ${e.slot === 'arme' ? "l'arme" : 'la protection'} : +${e.gain} ${e.slot === 'arme' ? 'ATQ' : 'PV'}`,
+        o: { c: e.side, k: 'equipement_absorbee', s: e.slot, n: e.gain },
       };
     case 'equipmentAbsorbed':
       return {

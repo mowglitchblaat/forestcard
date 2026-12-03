@@ -7,7 +7,7 @@
 // still to take. It shudders when the protection takes a blow, glows when a
 // forge improves it, and fades when the item breaks or is stolen.
 
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
 import { COMBAT } from '../config/combat.ts';
 import { tween } from '../engine/time.ts';
 import type { CombatLine } from '../input/combat-message.ts';
@@ -31,9 +31,18 @@ export class CombatEquipment {
   private readonly badges: [Partial<Record<Slot, Badge>>, Partial<Record<Slot, Badge>>] = [{}, {}];
   private fighters: [string, string] = ['', ''];
   private readonly resolution: number;
+  private readonly textures: Readonly<Record<string, Texture>>;
+  private readonly imageKey: (path: string) => string;
 
-  constructor(o: { parent: Container; resolution: number }) {
+  constructor(o: {
+    parent: Container;
+    resolution: number;
+    textures: Readonly<Record<string, Texture>>;
+    imageKey: (path: string) => string;
+  }) {
     this.resolution = o.resolution;
+    this.textures = o.textures;
+    this.imageKey = o.imageKey;
     o.parent.addChild(this.root);
   }
 
@@ -50,7 +59,13 @@ export class CombatEquipment {
     const slot = slotOf(l.raw['s']);
     switch (l.k) {
       case 'equipement':
-        return this.wear(side, slot, num(l.raw['n']), num(l.raw['tours']));
+        return this.wear(
+          side,
+          slot,
+          num(l.raw['n']),
+          num(l.raw['tours']),
+          typeof l.raw['img'] === 'string' ? l.raw['img'] : '',
+        );
       case 'equipement_absorbe': {
         const b = this.badges[side].protection;
         if (b) {
@@ -89,7 +104,13 @@ export class CombatEquipment {
     b.label.text = this.text(slot, b);
   }
 
-  private async wear(side: 0 | 1, slot: Slot, val: number, uses: number): Promise<void> {
+  private async wear(
+    side: 0 | 1,
+    slot: Slot,
+    val: number,
+    uses: number,
+    image: string,
+  ): Promise<void> {
     const old = this.badges[side][slot];
     if (old) old.root.destroy({ children: true });
     const look = LOOK[slot];
@@ -117,7 +138,20 @@ export class CombatEquipment {
       },
     });
     label.y = BADGE / 2 - 20;
-    root.addChild(face, icon, label);
+    // its Arsenal image, when it has one: it fills the badge, under its edge and its number
+    const tex = image ? this.textures[this.imageKey(image)] : undefined;
+    if (tex) {
+      const art = new Sprite({ texture: tex, anchor: 0.5 });
+      art.scale.set(Math.max((BADGE - 8) / tex.width, (BADGE - 8) / tex.height));
+      const mask = new Graphics()
+        .roundRect(-BADGE / 2 + 4, -BADGE / 2 + 4, BADGE - 8, BADGE - 8, 14)
+        .fill(0xffffff);
+      art.mask = mask;
+      const edge = new Graphics()
+        .roundRect(-BADGE / 2, -BADGE / 2, BADGE, BADGE, 18)
+        .stroke({ color: look.edge, width: 4 });
+      root.addChild(face, art, mask, edge, label);
+    } else root.addChild(face, icon, label);
     // hooked on the card's inner edge, half over it
     const inner = side === 0 ? 1 : -1;
     root.position.set(

@@ -192,7 +192,7 @@ export async function giveBackTitleFight(division: string, player: string | null
 // Images of the storage (public `cartes`, players' `propositions`) cited by no column of the
 // database (65-images-inutilisees-generique.sql). Never listed either, a second safety net: the
 // composed cards' bare drawings still in use, the tournaments' images (cups, scarves, the trophies
-// given to players), the announcements', puzzles' and lore's. If one of those lists cannot be read,
+// given to players), the announcements', puzzles' and lore's, the Arsenal's. If one of those lists cannot be read,
 // nothing is listed.
 const UnusedImage = z.object({
   chemin: z.string().nullable(),
@@ -225,6 +225,8 @@ export async function fetchUnusedImages(): Promise<UnusedImages> {
         'evenements_options',
       ].map((t) => call(supabase.from(t).select('image_path'))),
       call(supabase.from('annonces').select('image_path:puzzle_fond')),
+      // the Arsenal's equipment (106-arsenal.sql)
+      call(supabase.from('equipements').select('image_path:image')),
     ]);
   const kept = new Set<string>();
   const keep = (path: string | null | undefined) => {

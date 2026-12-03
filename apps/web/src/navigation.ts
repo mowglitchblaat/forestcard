@@ -24,7 +24,13 @@ export const PLAYER_GROUPS: { label: string; items: NavItem[] }[] = [
   { label: 'Combats', items: views('historique', 'classement', 'ceintures', 'tournois') },
   {
     label: 'Encyclopédie',
-    items: [{ page: 'catalogue' }, { page: 'raretes' }, { page: 'effets' }, { page: 'terrains' }],
+    items: [
+      { page: 'catalogue' },
+      { page: 'raretes' },
+      { page: 'effets' },
+      { page: 'terrains' },
+      { page: 'equipements' },
+    ],
   },
   { label: 'Communauté', items: [...views('profil', 'propos', 'patch'), { site: 'votes' }] },
 ];
@@ -35,7 +41,7 @@ export const FOOTER_VIEWS: PlayerView[] = ['regles'];
 export const ADMIN_GROUPS: NavGroup<AdminView>[] = [
   {
     label: 'Admin · Contenu',
-    views: ['cartes', 'collections', 'raretes', 'effets', 'boosters', 'dos'],
+    views: ['cartes', 'collections', 'raretes', 'effets', 'boosters', 'dos', 'arsenal'],
   },
   { label: 'Admin · Joueurs', views: ['joueurs', 'cadeaux'] },
   { label: 'Admin · Tournois', views: ['tournois', 'recompenses'] },

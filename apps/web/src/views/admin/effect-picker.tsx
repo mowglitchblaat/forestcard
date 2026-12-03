@@ -4,10 +4,12 @@
 // and for several effects { briques: [...] }.
 
 import { EDITOR_FIELDS } from '@forestcard/describe';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { arsenalKeys, fetchArsenal, itemText } from '@/data/arsenal';
 import { ICONS } from '@/lib/icons';
 import { GROUPS, groupOf, splitLabel, splitEffect } from './effect-groups';
 import { Field } from './kit';
@@ -148,6 +150,12 @@ export function EffectPicker({
             const { title, hint } = splitLabel(spec?.[0] ?? key);
             const input = spec?.[1] ?? 'n';
             const current = value[key];
+            if (key === 'objet')
+              return (
+                <Field key={key} label={title} hint={hint || undefined}>
+                  <ArsenalSelect value={value} onChange={onChange} />
+                </Field>
+              );
             return (
               <Field key={key} label={title} hint={hint || undefined}>
                 {input === 'n' ? (
@@ -334,3 +342,40 @@ export const cleanMulti = (catalog: Catalog, value: unknown): Multi =>
       .map((b) => clean(catalog, b))
       .filter((b): b is Fx => b !== null),
   );
+
+// The equipment effect's Arsenal item (106-arsenal.sql): choosing one copies its name, image, slot,
+// value and durability into the effect (the card's text and the collection read them; the engine
+// takes the Arsenal's current values by its id).
+function ArsenalSelect({ value, onChange }: { value: Fx; onChange: (value: Fx | null) => void }) {
+  const items = useQuery({ queryKey: arsenalKeys.all, queryFn: fetchArsenal });
+  const current = value['objet'];
+  return (
+    <NativeSelect
+      value={current == null || current === '' ? '' : String(current)}
+      onChange={(e) => {
+        const item = items.data?.find((i) => String(i.id) === e.target.value);
+        if (!item) {
+          const { objet: _objet, img: _img, ...rest } = value;
+          onChange(rest as Fx);
+          return;
+        }
+        onChange({
+          ...value,
+          objet: item.id,
+          nom: item.nom,
+          img: item.image,
+          emplacement: item.emplacement,
+          val: item.val,
+          durabilite: item.durabilite,
+        });
+      }}
+    >
+      <option value="">— Aucun (valeurs ci-dessous) —</option>
+      {(items.data ?? []).map((i) => (
+        <option key={i.id} value={String(i.id)}>
+          {i.emplacement === 'arme' ? '🗡️' : '🛡️'} {i.nom} ({itemText(i)})
+        </option>
+      ))}
+    </NativeSelect>
+  );
+}

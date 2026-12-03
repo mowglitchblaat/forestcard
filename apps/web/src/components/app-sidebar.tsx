@@ -98,6 +98,7 @@ const ADMIN_ICONS: Record<AdminView, LucideIcon> = {
   raretes: ICONS.rarities,
   cadeaux: ICONS.gifts,
   dos: ICONS.backs,
+  arsenal: ICONS.arsenal,
   reglages: ICONS.settings,
   joueurs: ICONS.players,
   tournois: ICONS.tournaments,
@@ -207,6 +208,7 @@ const ENCYCLOPEDIA_ICONS: Record<EncyclopediaPage, LucideIcon> = {
   raretes: ICONS.rarities,
   effets: ICONS.effects,
   terrains: ICONS.terrains,
+  equipements: ICONS.arsenal,
 };
 
 function EncyclopediaLink({ page }: { page: EncyclopediaPage }) {

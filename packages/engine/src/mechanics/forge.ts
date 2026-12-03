@@ -445,9 +445,17 @@ export function forgeCreation(c: Combat, o: Side): void {
   c.sides.forEach((s) => (s.cardActivated = 1));
 }
 
-// The creation forge makes an equipment: one of the game's (an equipment effect of its existing
-// magic and trap cards, so that it shows with its drawing), else a plain weapon or protection.
+// The creation forge makes an equipment: one of the Arsenal's active items (with its image), else one
+// of the game's (an equipment effect of its existing magic and trap cards), else a plain weapon or
+// protection.
 function forgeEquipment(c: Combat, o: Side): void {
+  // the Arsenal's active items first (106-arsenal.sql)
+  const arsenal = (c.rules.arsenal ?? []).filter((k) => k.actif !== false);
+  if (arsenal.length) {
+    const a = arsenal[Math.floor(c.random() * arsenal.length)];
+    wear(c, o, itemOf({ type: 'equipement', objet: a?.id as string }, c), true);
+    return;
+  }
   const found: EffectData[] = [];
   const walk = (e: unknown): void => {
     if (!e || typeof e !== 'object') return;
@@ -467,7 +475,7 @@ function forgeEquipment(c: Combat, o: Side): void {
           durabilite: 4,
         }
       : { type: 'equipement', emplacement: 'protection', val: 15 + Math.floor(c.random() * 16) };
-  wear(c, o, itemOf(e), true);
+  wear(c, o, itemOf(e, c), true);
 }
 
 // The creation forge forges one of the game's existing cards: a copy of it (its own identity in this

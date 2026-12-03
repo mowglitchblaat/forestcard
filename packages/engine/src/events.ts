@@ -749,10 +749,19 @@ export type DomainEvent =
       side: SideIndex;
       slot: 'arme' | 'protection';
       name: string;
+      image: string | null;
       val: number;
       uses: number;
       replaced: boolean;
       forged?: true;
+    }
+  // a living weapon absorbed half of an item's power (gain: ATQ for a weapon, PV for a protection)
+  | {
+      type: 'itemAbsorbed';
+      side: SideIndex;
+      slot: 'arme' | 'protection';
+      name: string;
+      gain: number;
     }
   | { type: 'equipmentAbsorbed'; side: SideIndex; amount: number; left: number }
   | {
