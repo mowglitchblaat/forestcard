@@ -2743,3 +2743,17 @@ test('transformation : soin de X % en prenant la forme', () => {
   const avant = r.journal[r.journal.indexOf(t) - 1].pv[0];
   assert.equal(t.pv[0], avant + 30);
 });
+
+test('transformation élémentaire : le statut le plus récent l\'emporte, puis retour à la forme du statut qui reste', () => {
+  const F = (nom, statut) => ({ nom, conditions: [{ type: 'statut', statut }], retour: true, recent: true });
+  const formes = [F('Feu', 'brulure'), F('Glace', 'gel'), F('Toxique', 'poison'), F('Orage', 'foudre')];
+  const B = C('B', 1, SOLIDE, { passif: { type: 'brulure', chance: 100, niveau: 1, tours: 99 }, ultime: { type: 'poison_effet', ciblem: 'adversaire', chance: 100, degtour: 1, tours: 2, apres_tours: 3, utilisations: 1 } });
+  const r = combat([C('A', 1, SOLIDE, { formes })], [B], { regles: { maxTours: 14, maxProlong: 0 } });
+  assert.deepEqual(transfos(r).map(e => e.nom).slice(0, 3), ['Feu', 'Toxique', 'Feu'], 'empoisonnée en brûlant : toxique ; le poison fini : feu');
+});
+
+test('transformation élémentaire : la marque de foudre est un statut', () => {
+  const formes = [{ nom: 'Orage', conditions: [{ type: 'statut', statut: 'foudre' }], retour: true, recent: true }];
+  const r = combat([C('A', 1, SOLIDE, { formes })], [C('B', 1, SOLIDE, { passif: { type: 'foudre', chance: 100 } })], { regles: { maxTours: 4, maxProlong: 0 } });
+  assert.equal(transfos(r)[0].nom, 'Orage');
+});
