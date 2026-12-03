@@ -11,6 +11,7 @@ import { Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
 import { COMBAT } from '../config/combat.ts';
 import { tween } from '../engine/time.ts';
 import type { CombatLine } from '../input/combat-message.ts';
+import { MiniFx } from './mini-fx.ts';
 
 type Slot = 'arme' | 'protection';
 
@@ -44,6 +45,17 @@ export class CombatEquipment {
     this.textures = o.textures;
     this.imageKey = o.imageKey;
     o.parent.addChild(this.root);
+    this.fx = new MiniFx(o.parent); // over the badges
+  }
+  private readonly fx: MiniFx;
+
+  // Where a side's badge of a slot hangs: on its card's inner edge.
+  private spot(side: 0 | 1, slot: Slot): { x: number; y: number } {
+    const inner = side === 0 ? 1 : -1;
+    return {
+      x: COMBAT.place.fighterX[side]! + inner * (CARD_W / 2),
+      y: COMBAT.place.y + LOOK[slot].dy,
+    };
   }
 
   async line(l: CombatLine): Promise<void> {
@@ -71,6 +83,7 @@ export class CombatEquipment {
         if (b) {
           b.val = num(l.raw['reste']);
           this.refresh('protection', b);
+          this.fx.shield(b.root.x, b.root.y, LOOK.protection.edge, BADGE);
           await this.shiver(b);
         }
         return;
@@ -80,6 +93,7 @@ export class CombatEquipment {
         if (b) {
           b.val = num(l.raw['n']);
           this.refresh(slot, b);
+          this.fx.forge(b.root.x, b.root.y, BADGE);
           await tween(360, (u) => b.root.scale.set(1 + 0.3 * Math.sin(Math.PI * u)));
         }
         return;
@@ -87,11 +101,17 @@ export class CombatEquipment {
       case 'equipement_vol': {
         // the thief's line: the item leaves the other side (its own wear line follows)
         const from = num(l.raw['de']) === 0 ? 0 : 1;
-        await this.drop(from, slot);
+        await this.fly(from, side, slot);
         return;
       }
-      case 'equipement_fin':
+      case 'equipement_fin': {
+        const b = this.badges[side][slot];
+        // destroyed or spent: it shatters; worn out: it fades
+        if (b) this.fx.end(b.root.x, b.root.y, LOOK[slot].edge, BADGE, l.raw['r'] !== 'used');
         return this.drop(side, slot);
+      }
+      case 'equipement_absorbee':
+        return this.absorbed(side, slot);
     }
   }
 
@@ -152,24 +172,24 @@ export class CombatEquipment {
         .stroke({ color: look.edge, width: 4 });
       root.addChild(face, art, mask, edge, label);
     } else root.addChild(face, icon, label);
-    // hooked on the card's inner edge, half over it
-    const inner = side === 0 ? 1 : -1;
-    root.position.set(
-      COMBAT.place.fighterX[side]! + inner * (CARD_W / 2),
-      COMBAT.place.y + look.dy,
-    );
+    // hooked on the card's inner edge, half over it: it falls in from above, lands with a flash
+    const at = this.spot(side, slot);
+    root.position.set(at.x, at.y - 160);
     this.root.addChild(root);
     const b: Badge = { root, label, val, uses };
     this.badges[side][slot] = b;
     root.alpha = 0;
     await tween(
-      320,
+      300,
       (u) => {
-        root.alpha = u;
-        root.scale.set(0.5 + 0.5 * u);
+        root.alpha = Math.min(1, u * 2);
+        root.y = at.y - 160 * (1 - u) * (1 - u);
+        root.rotation = 0.5 * (1 - u);
       },
-      'out-back',
+      'in-out-quad',
     );
+    this.fx.appear(at.x, at.y, look.edge, BADGE);
+    await tween(160, (u) => root.scale.set(1 + 0.18 * Math.sin(Math.PI * u)));
   }
 
   private async shiver(b: Badge): Promise<void> {
@@ -188,6 +208,58 @@ export class CombatEquipment {
       b.root.rotation = 0.4 * u;
     });
     b.root.destroy({ children: true });
+  }
+
+  // A stolen item: its badge flies across to the thief, a streak behind it (the thief's own badge
+  // comes with its wear line).
+  private async fly(from: 0 | 1, to: 0 | 1, slot: Slot): Promise<void> {
+    const b = this.badges[from][slot];
+    if (!b) return;
+    delete this.badges[from][slot];
+    const a = { x: b.root.x, y: b.root.y };
+    const z = this.spot(to, slot);
+    this.fx.trail(a.x, a.y, z.x, z.y, LOOK[slot].edge, 18);
+    await tween(
+      420,
+      (u) => {
+        b.root.position.set(
+          a.x + (z.x - a.x) * u,
+          a.y + (z.y - a.y) * u - Math.sin(Math.PI * u) * 120,
+        );
+        b.root.rotation = Math.PI * 2 * u;
+      },
+      'in-out-quad',
+    );
+    b.root.destroy({ children: true });
+  }
+
+  // A living weapon takes an item into itself: its pictogram comes down into the card's heart and melts
+  // in a glow.
+  private async absorbed(side: 0 | 1, slot: Slot): Promise<void> {
+    const look = LOOK[slot];
+    const icon = new Text({
+      text: look.icon,
+      anchor: 0.5,
+      resolution: this.resolution,
+      style: { fontSize: 64 },
+    });
+    const at = this.spot(side, slot);
+    const cx = COMBAT.place.fighterX[side]!,
+      cy = COMBAT.place.y;
+    icon.position.set(at.x, at.y - 140);
+    this.root.addChild(icon);
+    await tween(
+      520,
+      (u) => {
+        icon.position.set(at.x + (cx - at.x) * u, at.y - 140 + (cy - at.y + 140) * u);
+        icon.alpha = 1 - u * 0.6;
+        icon.scale.set(1 - 0.5 * u);
+      },
+      'in-out-quad',
+    );
+    this.fx.glow(cx, cy, look.edge, CARD_W * 1.2);
+    this.fx.forge(cx, cy, BADGE);
+    icon.destroy();
   }
 
   clear(side: 0 | 1): void {

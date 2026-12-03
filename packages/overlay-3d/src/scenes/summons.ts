@@ -11,6 +11,7 @@ import { Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
 import { COMBAT } from '../config/combat.ts';
 import { detach, tween, wait } from '../engine/time.ts';
 import type { CombatLine } from '../input/combat-message.ts';
+import { MiniFx } from './mini-fx.ts';
 
 // A creature's drawing (assets/cadres), by the name the admin gives it (`nom`).
 export const creatureKey = (name: string): string => `cadres/creature-${name}.webp`;
@@ -69,7 +70,9 @@ export class CombatSummons {
     this.resolution = o.resolution;
     this.textures = o.textures;
     o.parent.addChild(this.root);
+    this.fx = new MiniFx(o.parent); // over the creatures
   }
+  private readonly fx: MiniFx;
 
   // A journal line: what it changes among the creatures.
   async line(l: CombatLine): Promise<void> {
@@ -97,22 +100,52 @@ export class CombatSummons {
           num(l.raw['pv']),
         );
       case 'invocation_action':
-        if (mini) await this.act(side, mini);
+        if (mini) await this.act(side, mini, num(l.raw['n']));
         return;
       case 'invocation_blessee':
-        if (mini) await this.absorb(mini, num(l.raw['reste']));
+        if (mini) {
+          this.fx.hurt(mini.root.x, mini.root.y, CARD.h);
+          await this.absorb(mini, num(l.raw['reste']));
+        }
         return;
       case 'invocation_absorbe':
-        if (mini) await this.absorb(mini, num(l.raw['reste']));
+        if (mini) {
+          this.fx.shield(mini.root.x, mini.root.y, LOOK[mini.kind].edge, CARD.h);
+          await this.absorb(mini, num(l.raw['reste']));
+        }
         return;
-      case 'invocation_foudre': // a lightning bounce charges it
-      case 'invocation_statut': // a status laid on it: it shudders (its ticks show as lost PV)
-      case 'invocation_bloquee':
-        if (mini) await this.shiver(mini);
+      case 'invocation_foudre': // a lightning bounce: a bolt from above
+        if (mini) {
+          this.fx.bolt(mini.root.x, mini.root.y, CARD.h);
+          await this.shiver(mini);
+        }
+        return;
+      case 'invocation_statut': // a status takes hold (its ticks show as lost PV)
+        if (mini) {
+          this.fx.status(mini.root.x, mini.root.y, String(l.raw['s']), CARD.h);
+          await this.shiver(mini);
+        }
+        return;
+      case 'invocation_bloquee': // frozen or stunned: it skips its act
+        if (mini) {
+          this.fx.status(
+            mini.root.x,
+            mini.root.y,
+            l.raw['r'] === 'stun' ? 'etourdir' : 'gel',
+            CARD.h,
+          );
+          await this.shiver(mini);
+        }
         return;
       case 'invocation_fin':
       case 'invocation_sacrifice':
-        if (mini) await this.remove(side, mini);
+        if (mini) {
+          const r = String(l.raw['r'] ?? '');
+          const violent =
+            l.k === 'invocation_sacrifice' || ['killed', 'burned', 'breath', 'cut'].includes(r);
+          this.fx.end(mini.root.x, mini.root.y, LOOK[mini.kind].edge, CARD.h, violent);
+          await this.remove(side, mini);
+        }
         return;
     }
   }
@@ -179,6 +212,7 @@ export class CombatSummons {
     this.minis[side].push(mini);
     this.root.addChild(root);
     this.layout(side, mini);
+    this.fx.appear(root.x, root.y, look.edge, CARD.h * this.size[side]);
     // it rises from the ground
     root.alpha = 0;
     const y = root.y,
@@ -224,18 +258,25 @@ export class CombatSummons {
     });
   }
 
-  // it leaps at the other side, then back
-  private async act(side: 0 | 1, m: Mini): Promise<void> {
+  // it leaps at the other side, a streak of light to its target, an impact there; then back. A
+  // support's glow breathes and its light flows to its owner.
+  private async act(side: 0 | 1, m: Mini, dealt: number): Promise<void> {
     if (m.kind !== 'protector' && m.hpMax <= 0 && m.turns > 0) m.turns--;
     m.label.text = this.text(m);
     const dir = side === 0 ? 1 : -1;
     const x = m.root.x,
       y = m.root.y;
+    const P = COMBAT.place;
     if (m.kind === 'support') {
       const s0 = this.size[side];
+      this.fx.heal(x, y, P.fighterX[side]!, P.y, CARD.w);
       await tween(300, (u) => m.root.scale.set(s0 * (1 + 0.25 * Math.sin(Math.PI * u))));
       return;
     }
+    // its target: the other fighter (a taunt in front of it takes it: the hurt line follows)
+    const tx = P.fighterX[side === 0 ? 1 : 0]!,
+      ty = P.y + P.fighter * 0.15;
+    this.fx.trail(x, y - CARD.h * 0.2, tx, ty, LOOK[m.kind].edge);
     await tween(
       160,
       (u) => {
@@ -244,6 +285,7 @@ export class CombatSummons {
       },
       'out-cubic',
     );
+    if (dealt > 0) this.fx.impact(tx, ty, LOOK[m.kind].edge, dir as -1 | 1);
     await tween(200, (u) => (m.root.x = x + dir * 90 * (1 - u)), 'smooth');
   }
 
