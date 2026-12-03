@@ -2614,3 +2614,132 @@ test('transformation : après N tours, la carte change d\'ultime', () => {
   assert.equal(lignes(r, e => e.k === 'transformation' && e.c === 0).length, 1);
   assert.ok(lignes(r, e => e.t === 'degats' && e.c === 1 && /77/.test(e.txt)).length > 0, "l'ultime de la forme frappe");
 });
+
+// ================= Transformation (décembre 2026) =================
+const transfos = (r, c = 0) => lignes(r, e => e.k === 'transformation' && e.c === c);
+
+test('transformation : conditions en ET, il les faut toutes (PV sous 50 % et empoisonnée)', () => {
+  const formes = [{ nom: 'Mue toxique', conditions: [{ type: 'pv_sous', val: 50 }, { type: 'statut', statut: 'poison' }], logique: 'et' }];
+  const sansPoison = combat([C('A', 1, 200, { formes })], [C('B', 30, SOLIDE)], { regles: { maxTours: 10, maxProlong: 0 } });
+  assert.equal(transfos(sansPoison).length, 0, 'sous 50 % sans poison : rien');
+  const avec = combat([C('A', 1, 200, { formes })], [C('B', 30, SOLIDE, { passif: { type: 'poison', chance: 100, degtour: 1, tours: 99 } })], { regles: { maxTours: 10, maxProlong: 0 } });
+  assert.equal(transfos(avec).length, 1);
+  const i = avec.journal.indexOf(transfos(avec)[0]);
+  assert.ok(avec.journal[i].pv[0] * 100 <= avec.journal[i].max[0] * 50 + 100, 'transformée sous la moitié de ses PV');
+});
+
+test('transformation : conditions en OU, l\'une suffit', () => {
+  const formes = [{ nom: 'Furie', conditions: [{ type: 'pv_sous', val: 1 }, { type: 'statut', statut: 'poison' }], logique: 'ou' }];
+  const r = combat([C('A', 1, SOLIDE, { formes })], [C('B', 1, SOLIDE, { passif: { type: 'poison', chance: 100, degtour: 1, tours: 99 } })], { regles: { maxTours: 6, maxProlong: 0 } });
+  assert.equal(transfos(r).length, 1);
+});
+
+test('transformation : dès que c\'est vrai, pendant le tour adverse (juste après le coup qui la fait passer sous le seuil)', () => {
+  const formes = [{ nom: 'Golem', conditions: [{ type: 'pv_sous', val: 50 }] }];
+  const r = combat([C('A', 1, 100, { formes })], [C('B', 60, SOLIDE)], { regles: { maxTours: 6, maxProlong: 0 } });
+  const i = r.journal.indexOf(transfos(r)[0]);
+  assert.ok(i > 0);
+  assert.equal(r.journal[i - 1].t, 'degats', 'la ligne d\'avant est le coup reçu');
+  assert.equal(r.journal[i - 1].c, 0);
+});
+
+test('transformation « à la mort » : le coup mortel la transforme, avant « évite la mort », PV pleins', () => {
+  const formes = [{ nom: 'Phénix', conditions: [{ type: 'mort' }], pv: 120 }];
+  const r = combat([C('A', 1, 100, { formes, passif: { type: 'evite_mort' } })], [C('B', 150, SOLIDE)], { regles: { maxTours: 4, maxProlong: 0 } });
+  const t = transfos(r);
+  assert.equal(t.length, 1);
+  assert.equal(t[0].mort, 1);
+  assert.equal(t[0].nom, 'Phénix');
+  assert.deepEqual([t[0].pv[0], t[0].max[0]], [120, 120], 'pleins PV par défaut');
+  const iT = r.journal.indexOf(t[0]), iP = r.journal.findIndex(e => e.k === 'protege' || e.t === 'protege');
+  assert.ok(iP === -1 || iP > iT, '« évite la mort » ne passe pas avant');
+});
+
+test('transformation « à la mort » : une exécution la tue quand même', () => {
+  const formes = [{ nom: 'Phénix', conditions: [{ type: 'mort' }] }];
+  const r = combat([C('a', 95, SOLIDE, { passif: { type: 'execution', chance: 100, seuilexec: 1 } })], [C('b', 1, 1000, { formes })], { regles: { maxTours: 30, maxProlong: 0 } });
+  assert.ok(lignes(r, e => e.k === 'execution').length > 0, 'exécutée');
+  assert.equal(transfos(r, 1).length, 0, 'pas de transformation');
+  assert.equal(r.gagnant, 0);
+});
+
+test('transformation temporaire : X tours puis retour, et pas reprise tant que la condition tient', () => {
+  const formes = [{ nom: 'Rage', conditions: [{ type: 'pv_sous', val: 90 }], duree: 2, atq: 50 }];
+  const r = combat([C('A', 5, SOLIDE, { formes })], [C('B', 1000, SOLIDE)], { regles: { maxTours: 12, maxProlong: 0 } });
+  const t = transfos(r);
+  assert.equal(t.length, 2, 'une transformation puis un retour');
+  assert.ok(/forme d'origine/.test(t[1].txt));
+  const entre = auxAttaquesDeA(r, e => t.includes(e));
+  assert.equal(entre[1] - entre[0], 2, 'deux de ses attaques sous sa forme');
+});
+
+test('transformation avec retour : tant que ses conditions tiennent', () => {
+  const formes = [{ nom: 'Forme de feu', conditions: [{ type: 'statut', statut: 'brulure' }], retour: true }];
+  const r = combat([C('A', 1, SOLIDE, { formes })], [C('B', 1, SOLIDE, { passif: { type: 'brulure', chance: 100, niveau: 1, tours: 1 } }), ], { regles: { maxTours: 8, maxProlong: 0 } });
+  const t = transfos(r);
+  assert.ok(t.length >= 2);
+  assert.ok(/forme d'origine/.test(t[1].txt), 'elle revient quand la brûlure s\'arrête');
+});
+
+test('transformation : embranchement, la forme 2 seulement depuis la forme 1 (A → B → C)', () => {
+  const formes = [
+    { nom: 'Chrysalide', conditions: [{ type: 'pv_sous', val: 80 }] },
+    { nom: 'Papillon', conditions: [{ type: 'pv_sous', val: 60 }], depuis: [1] },
+  ];
+  const r = combat([C('A', 1, 1000, { formes })], [C('B', 150, SOLIDE)], { regles: { maxTours: 8, maxProlong: 0 } });
+  assert.deepEqual(transfos(r).map(e => e.nom), ['Chrysalide', 'Papillon']);
+  // directement sous 60 % : elle passe quand même par la chrysalide
+  const r2 = combat([C('A', 1, 1000, { formes })], [C('B', 450, SOLIDE)], { regles: { maxTours: 4, maxProlong: 0 } });
+  assert.deepEqual(transfos(r2).map(e => e.nom).slice(0, 2), ['Chrysalide', 'Papillon']);
+});
+
+test('transformation : l\'ordre de l\'admin décide quand deux formes sont possibles', () => {
+  const formes = [{ nom: 'Première', conditions: [{ type: 'pv_sous', val: 90 }] }, { nom: 'Seconde', conditions: [{ type: 'pv_sous', val: 90 }], depuis: [0] }];
+  const r = combat([C('A', 1, 1000, { formes })], [C('B', 200, SOLIDE)], { regles: { maxTours: 4, maxProlong: 0 } });
+  assert.equal(transfos(r)[0].nom, 'Première');
+});
+
+test('transformation : après X coups encaissés (compte depuis son dernier changement)', () => {
+  const formes = [{ nom: 'Carapace', conditions: [{ type: 'coups_recus', val: 3 }] }];
+  const r = combat([C('A', 1, SOLIDE, { formes })], [C('B', 5, SOLIDE)], { regles: { maxTours: 10, maxProlong: 0 } });
+  const t = transfos(r);
+  assert.equal(t.length, 1);
+  const recus = r.journal.slice(0, r.journal.indexOf(t[0])).filter(e => e.t === 'degats' && e.c === 0 && !e.k).length;
+  assert.equal(recus, 3);
+});
+
+test('transformation : après son ultime, et la forme garde la jauge et donne son nouvel ultime', () => {
+  const formes = [{ nom: 'Éveillée', conditions: [{ type: 'ultime' }], ultime: { type: 'degats', val: 77, apres_tours: 1, utilisations: 1 } }];
+  const r = combat([C('A', 1, SOLIDE, { formes, ultime: { type: 'soin', val: 5, apres_tours: 1, utilisations: 1 } })], [C('B', 1, SOLIDE)], { regles: { maxTours: 10, maxProlong: 0 } });
+  const t = transfos(r);
+  assert.equal(t.length, 1);
+  const iU = r.journal.findIndex(e => e.t === 'ultime' && e.c === 0);
+  assert.ok(r.journal.indexOf(t[0]) > iU, 'après le premier ultime');
+  assert.ok(lignes(r, e => e.t === 'degats' && e.c === 1 && /77/.test(e.txt)).length > 0, 'le nouvel ultime frappe');
+});
+
+test('transformation : une créature morte la déclenche', () => {
+  const formes = [{ nom: 'Veuve', conditions: [{ type: 'creature_morte' }] }];
+  const r = combat([C('A', 1, SOLIDE, { formes, passif: { type: 'invocation', sorte: 'protecteur', cpv: 10 } })], [C('B', 6, SOLIDE)], { regles: { maxTours: 8, maxProlong: 0 } });
+  const iFin = r.journal.findIndex(e => e.k === 'invocation_fin' && e.c === 0);
+  assert.ok(iFin > 0, 'la protectrice tombe');
+  assert.ok(r.journal.indexOf(transfos(r)[0]) > iFin);
+});
+
+test('transformation : l\'effet « transformation » (ultime) et les effets joués en prenant la forme', () => {
+  const formes = [{ nom: 'Titan', atq: 30, pv: 400, pv_mode: 'complet', effets: [{ type: 'degats', val: 55 }] }];
+  const r = combat([C('A', 1, 200, { formes, ultime: { type: 'transformation', forme: 1, apres_tours: 2, utilisations: 1 } })], [C('B', 1, SOLIDE)], { regles: { maxTours: 10, maxProlong: 0 } });
+  const t = transfos(r);
+  assert.equal(t.length, 1, 'sans condition : seulement par l\'effet');
+  assert.deepEqual([t[0].pv[0], t[0].max[0], t[0].atq[0]], [400, 400, 30]);
+  const i = r.journal.indexOf(t[0]);
+  assert.ok(r.journal.slice(i).some(e => e.t === 'degats' && e.c === 1 && /55/.test(e.txt)), 'ses effets jouent');
+});
+
+test('transformation : soin de X % en prenant la forme', () => {
+  const formes = [{ nom: 'Régénérée', conditions: [{ type: 'pv_sous', val: 50 }], pv_mode: 'soin', pv_soin: 30 }];
+  const r = combat([C('A', 1, 100, { formes })], [C('B', 60, SOLIDE)], { regles: { maxTours: 3, maxProlong: 0 } });
+  const t = transfos(r)[0];
+  const avant = r.journal[r.journal.indexOf(t) - 1].pv[0];
+  assert.equal(t.pv[0], avant + 30);
+});

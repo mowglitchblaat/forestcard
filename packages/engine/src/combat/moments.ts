@@ -61,7 +61,7 @@ import {
 } from '../mechanics/transcendence.ts';
 import { ultimate } from '../mechanics/ultimates.ts';
 import { armourStrike, equipmentEnd, weaponStrike } from '../mechanics/equipment.ts';
-import { transformAtStart } from '../mechanics/transformation.ts';
+import { transformAtStart, transformEnd } from '../mechanics/transformation.ts';
 import {
   guardStatuses,
   summonBoostStrike,
@@ -228,6 +228,7 @@ const END_OF_TURN: TurnStep[] = [
   magicDurationEnd, // a magic with a duration is spent
   summonsEnd, // its creatures' turns count down
   equipmentEnd, // a worn-out weapon breaks
+  transformEnd, // a timed form counts down (mechanics/transformation.ts)
 ];
 
 // ── The skeletons ──

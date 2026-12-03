@@ -61,6 +61,7 @@ import { effects as terrain } from '../mechanics/terrain.ts';
 import { effects as magicModes } from '../mechanics/magic-modes.ts';
 import { effects as charm } from '../mechanics/charm.ts';
 import { effects as summon } from '../mechanics/summon.ts';
+import { effects as transformation } from '../mechanics/transformation.ts';
 import { effects as equipment } from '../mechanics/equipment.ts';
 import { effects as skin } from '../mechanics/skin.ts';
 import type { EffectData } from '../model/card.ts';
@@ -132,6 +133,7 @@ export const rules = (): Record<EffectType, EffectRule> =>
     ...magicModes,
     ...charm,
     ...summon,
+    ...transformation,
     ...equipment,
     ...skin,
   });

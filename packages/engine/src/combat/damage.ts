@@ -1,4 +1,6 @@
 // Damage and healing, and the order of a lethal hit (legacy/docs/workflow-combat.md, schema 3):
+//   0. a form taken at its death (mechanics/transformation.ts), before everything, except an
+//      execution and the knell;
 //   1. avoid-death, BEFORE everything (revive included): magic, then passive, then trap; the card
 //      stays at 1 HP, the damage line shows first, the protection right after
 //      (mechanics/avoid-death.ts). While the trap resolves the card is at 1 HP: a counter-trap that
@@ -16,6 +18,7 @@ import { furyOnHeal, furyOnLoss } from '../mechanics/fury.ts';
 import { weakened } from '../mechanics/contamination.ts';
 import { shareHeal, sharedParts } from '../mechanics/parasite.ts';
 import { reviveOnLethal, reviveTrapOnLethal, type TrapRevive } from '../mechanics/revive.ts';
+import { transformOnLethal } from '../mechanics/transformation.ts';
 import { emit, id, round, type Combat } from './combat.ts';
 import type { Side } from './state.ts';
 import { scan } from './traps.ts';
@@ -44,8 +47,15 @@ export function damage(c: Combat, src: Side, dst: Side, n: number): number {
   let after: (() => void) | null = null;
   let trapRevive: TrapRevive | null = null;
   if (n >= dst.hp) {
+    // A form taken at its death comes first: it stays at 1 HP, the damage line shows, then it takes
+    // its form (mechanics/transformation.ts). An execution and the knell still kill it.
+    const transform = transformOnLethal(c, dst);
+    if (transform) {
+      after = transform;
+      n = dst.hp - 1;
+    }
     // An execution ignores avoid-death, and breaks it; the knell ignores it.
-    if (!c.executing && !c.knelling) {
+    else if (!c.executing && !c.knelling) {
       // While its protection resolves, the card hangs on at 1 HP: what answers its avoid-death trap
       // (a counter-trap, adv_piege) hits the card the lethal hit left, not its HP from before.
       const before = dst.hp;

@@ -818,6 +818,9 @@ const EFFECT_TEXT: Record<EffectType, (e: Fx, x: EffectContext) => string[]> = {
   brise_equipement: (e) => [`Brise ${aimTxt(e)} de l'adversaire`],
   blesse_creatures: (e) => [`Inflige ${nz(e.val)} dégâts à chaque créature adverse`],
   tue_creature: () => ['Tue la créature adverse la plus résistante'],
+  transformation: (e) => [
+    nz(e.forme) > 0 ? `Se transforme (forme ${nz(e.forme)})` : 'Se transforme (sa forme suivante)',
+  ],
   peau: (e) => [
     `Couvre son combattant d'une ${skinTxt(e).charAt(0).toLowerCase()}${skinTxt(e).slice(1)}${nz(e.tours) > 0 ? `, pendant ${trs(nz(e.tours))}` : " jusqu'à la fin du combat"}`,
   ],
