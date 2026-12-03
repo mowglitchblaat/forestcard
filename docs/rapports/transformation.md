@@ -48,6 +48,25 @@
 10. Collection : les formes dans la galerie des cartes (fiche de la carte).
 11. Animations : en faire quelques-unes, peut-être n'en garder qu'une.
 
+## Réponses de l'auteur (3 décembre 2026, midi)
+
+- **Conditions** : toutes. En plus des PV sous un seuil, du statut subi et du nombre de tours : l'ultime lancé (ou l'ultime qui *est* la transformation), une créature ou un allié mort, un nombre de coups reçus ou donnés (coups encaissés, esquives, critiques), un effet « transformation » posé par une magie, un piège ou un passif.
+- **Plusieurs conditions par forme**, combinées en ET ou en OU au choix.
+- **Moment** : dès que la condition est vraie, même pendant le tour adverse (juste après le coup qui la fait passer sous le seuil).
+- **Priorité** : la première forme de la liste (ordre de l'admin) dont la condition est vraie.
+- **Temporaire** : au choix par forme, une durée en tours ou une condition de retour.
+- **Statuts, bonus et malus** : gardés (la transformation ne purge rien, sauf un effet de purge de la forme).
+- **Embranchements** : sans limite, chaque forme liste ses formes suivantes (A → B → C).
+- **Contre** : l'adversaire ne peut ni empêcher ni annuler une transformation, pour l'instant.
+- **Tour** : la transformation est gratuite, elle ne coûte pas le tour.
+- **Ultime** : la jauge est gardée, le nouvel ultime a ses propres utilisations.
+- **Au changement** : une liste d'effets libres, comme une magie (invocation, équipement, terrain, soin, dégâts…).
+- **À la mort** : la transformation passe avant « évite la mort » et la réanimation.
+- **Exécution** : l'exécution gagne contre une forme déclenchée sous le même seuil.
+- **Fils, ultime volé, passif copié** : tout reste après la transformation.
+- **Mue et mutation** : possibles si la forme a le passif.
+- **Animations à proposer** : éclat de lumière, fondu sombre, onde de choc.
+
 ## Reste à faire (après les réponses)
 
 Base (colonne `formes`), admin (bloc « 🦋 Transformations » dans l'éditeur de carte : formes, conditions, images, stats, passifs, ultime), textes de la carte, collection (galerie des formes), overlay (changement de face de la carte et animation), tests des interactions, fichier edge.
