@@ -17,8 +17,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run pages
       - run: pip install playwright && python -m playwright install --with-deps chromium
-      - run: (cd _site && python -m http.server 8080 &) && sleep 2 && python tools/apercu/shoot.py
+      - run: du -sh _site/* | sort -h | tail -15
       - run: |
           git config user.name apercu-bot && git config user.email apercu@example.invalid
           git checkout -b apercu-shots
-          git add -f shots && git commit -qm "shots" && git push -f origin apercu-shots
+          mkdir -p site && rsync -a --max-size=3m _site/ site/ && du -sh site && git add -f site && git commit -qm "shots" && git push -f origin apercu-shots
