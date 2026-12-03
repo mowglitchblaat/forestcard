@@ -41,6 +41,7 @@ export type FormDraft = {
   utilisations: string;
   delai_tours: string;
   effets: unknown;
+  recent: boolean;
 };
 
 // The conditions, with what their value means (empty: no value).
@@ -66,6 +67,7 @@ const STATUSES: [string, string][] = [
   ['fatigue', '💤 Fatigue'],
   ['etourdi', '💫 Étourdi'],
   ['charme', '💗 Charme'],
+  ['foudre', '⚡ Marque de foudre'],
 ];
 const ANIMS: [string, string][] = [
   ['eclat', '✨ Éclat de lumière'],
@@ -98,6 +100,7 @@ export const emptyForm = (): FormDraft => ({
   utilisations: '1',
   delai_tours: '0',
   effets: null,
+  recent: false,
 });
 
 // The forms as stored, read into the editor.
@@ -133,6 +136,7 @@ export function formsFromCard(stored: unknown): FormDraft[] {
           ? { briques: f.effets }
           : (f.effets[0] ?? null)
         : null,
+      recent: !!f.recent,
     };
   });
 }
@@ -175,6 +179,7 @@ export function formsToSave(lists: Lists, forms: FormDraft[]): unknown[] | null 
       passif,
       ultime,
       effets: effets.length ? effets : null,
+      ...(f.recent ? { recent: true } : {}),
     };
     return out;
   });
@@ -198,8 +203,20 @@ export function FormsEditor({
     [next[i], next[j]] = [next[j]!, next[i]!];
     onChange(next);
   };
+  const recent = value.some((f) => f.recent);
   return (
     <div className="flex flex-col gap-4">
+      {value.length > 1 && (
+        <Choice>
+          <Checkbox
+            checked={recent}
+            onChange={(e) => onChange(value.map((f) => ({ ...f, recent: e.target.checked })))}
+          />{' '}
+          Le statut le plus récent l'emporte (cartes élémentaires) : brûlée, elle prend sa forme de
+          feu ; gelée ensuite, sa forme de glace même si elle brûle encore ; la glace fondue, elle
+          revient à sa forme de feu. Sans cette case, l'ordre de la liste décide.
+        </Choice>
+      )}
       {value.map((f, i) => (
         <FormBlock
           key={i}

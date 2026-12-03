@@ -16,6 +16,7 @@ const STATUS_NAMES: Record<string, string> = {
   fatigue: 'fatiguée',
   etourdi: 'étourdie',
   charme: 'charmée',
+  foudre: 'marquée par la foudre',
 };
 const n1 = (v: unknown): number => nz(v) || 1;
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;

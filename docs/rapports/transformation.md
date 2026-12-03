@@ -67,6 +67,13 @@
 - **Mue et mutation** : possibles si la forme a le passif.
 - **Animations à proposer** : éclat de lumière, fondu sombre, onde de choc.
 
-## Reste à faire (après les réponses)
+## Fait (3 décembre 2026)
 
-Base (colonne `formes`), admin (bloc « 🦋 Transformations » dans l'éditeur de carte : formes, conditions, images, stats, passifs, ultime), textes de la carte, collection (galerie des formes), overlay (changement de face de la carte et animation), tests des interactions, fichier edge.
+Moteur complet (toutes les réponses ci-dessus, tests de règles), base (`cartes.formes`, `_deck_combat`), admin (bloc « 🦋 Transformations » : image envoyée dans `formes/`, conditions ET/OU, depuis, durée, retour, stats, PV, passifs, ultime, effets, animation), fiche de la carte (galerie « Transformations »), overlay 3D (trois animations : éclat de lumière, fondu sombre, onde de choc ; la face de la carte change, les chiffres sont écrits en direct), effet `transformation` dans l'éditeur.
+
+Ajouté ensuite (cartes élémentaires, demandé par l'auteur) : la marque de foudre comme statut, et la règle « le statut le plus récent l'emporte » (`recent`, une case pour toutes les formes de la carte).
+
+## À regarder ensemble
+
+- choisir l'animation (ou en garder plusieurs, réglables par forme comme aujourd'hui) ;
+- un passif « à l'entrée en jeu » d'une forme (invocation, terrain) ne joue pas : ses effets d'arrivée passent par « En se transformant, elle lance… ».

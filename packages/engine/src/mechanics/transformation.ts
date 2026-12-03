@@ -7,7 +7,7 @@
 // `condition` still reads):
 //   - pv_sous: its PV at or under `val` % of its max PV;
 //   - statut: it suffers `statut` (brulure, poison, saignement, gel, malediction, fatigue, etourdi,
-//     charme);
+//     charme, foudre: a lightning mark);
 //   - tours: it played `val` turns;
 //   - ultime: it cast its ultimate `val` times (1 by default);
 //   - creature_morte: `val` of its creatures died (1 by default; a creature whose turns ran out
@@ -24,6 +24,10 @@
 // When: as soon as a condition holds (after the line that made it true: a damage, a status, a
 // creature's death…), on its turn or the opponent's. The first form of the list whose conditions
 // hold and that it can take wins. Taking a form never costs its turn.
+// The most recent status wins (`recent` on its forms, the elemental cards): among the forms whose
+// conditions hold, the one whose status it received last takes over, whatever their order (burnt:
+// its fire form; frozen then: its ice form, even burning still; the ice gone: back to its fire form
+// if it still burns). Forms of equal recency (no status condition): the list's order.
 // From where (`depuis`, numbers: 0 its base form, 1 its first form…; empty: from anywhere): forms
 // chain without limit (A → B → C). While its current form still holds, only a later form of the
 // list (or one naming it in `depuis`) takes over: two forms holding at once do not swap back and
@@ -65,6 +69,7 @@ export type Form = {
   ultime?: EffectData | null;
   effets?: EffectData[] | null;
   anim?: string | null; // its animation on the overlays (eclat, fondu, onde)
+  recent?: boolean | null; // the most recent status wins
 };
 
 const COUNTED = [
@@ -91,6 +96,8 @@ export type TransformState = {
   transformSeen: number[]; // forms taken once (an avoid-death passive charges once per form)
   transformQueued: boolean; // a check waits in the pending effects
   transformRound: number[]; // [round, changes in it]: a safety cap against endless swaps
+  transformOnsets: Record<string, number>; // when each status it suffers began (a sequence number)
+  transformSeq: number;
 };
 export const transformState = (): TransformState => ({
   transformForm: -1,
@@ -101,6 +108,8 @@ export const transformState = (): TransformState => ({
   transformSeen: [],
   transformQueued: false,
   transformRound: [0, 0],
+  transformOnsets: {},
+  transformSeq: 0,
 });
 
 const MAX_CHANGES_PER_ROUND = 8;
@@ -134,7 +143,25 @@ const STATUS_OF: Record<string, (s: Side) => boolean> = {
   fatigue: (s) => s.status.fatigues.length > 0,
   etourdi: (s) => s.status.stunTurns > 0,
   charme: (s) => !!s.status.charm,
+  foudre: (s) => !!s.status.lightning,
 };
+
+// Notes when each status it suffers began, and forgets those gone.
+function trackOnsets(s: Side): void {
+  const st = s.status;
+  for (const [k, on] of Object.entries(STATUS_OF))
+    if (!on(s)) delete st.transformOnsets[k];
+    else if (!(k in st.transformOnsets)) st.transformOnsets[k] = ++st.transformSeq;
+}
+
+// How recent form f's status conditions are (0: none of them began).
+const recency = (s: Side, f: Form): number =>
+  Math.max(
+    0,
+    ...conditionsOf(f)
+      .filter((k) => k.type === 'statut')
+      .map((k) => s.status.transformOnsets[String(k.statut)] ?? 0),
+  );
 
 // One condition, now (`dying`: the hit that would bring it down is landing).
 function one(s: Side, k: FormCondition, dying: boolean): boolean {
@@ -177,6 +204,18 @@ function reachable(s: Side, f: Form, i: number): boolean {
 function candidate(s: Side, dying = false): number {
   const forms = formsOf(s);
   const cur = s.status.transformForm;
+  if (!dying && forms.some((f) => f.recent)) {
+    // the most recent status wins: the current form stays while it is the most recent one
+    let best = -1,
+      bestAt = -1;
+    forms.forEach((f, i) => {
+      if (i !== cur && (!reachable(s, f, i) || s.status.transformSpent.includes(i))) return;
+      if (!holds(s, f)) return;
+      const at = recency(s, f);
+      if (at > bestAt) [best, bestAt] = [i, at];
+    });
+    return best === cur ? -1 : best;
+  }
   const curForm = cur >= 0 ? forms[cur] : undefined;
   const curHolds = !!curForm && (holds(s, curForm) || !curForm.retour);
   return forms.findIndex((f, i) => {
@@ -269,6 +308,7 @@ function check(c: Combat, s: Side): void {
   const forms = formsOf(s);
   if (!forms.length || s.hp <= 0 || !c.sides.includes(s)) return;
   const st = s.status;
+  trackOnsets(s);
   for (let guard = 0; guard <= forms.length; guard++) {
     const [r = 0, n = 0] = st.transformRound;
     if (r === c.round && n >= MAX_CHANGES_PER_ROUND) return;
