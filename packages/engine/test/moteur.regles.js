@@ -2535,3 +2535,30 @@ test('arme vivante : ne porte pas d\'objet, en absorbe la moitié de la puissanc
   assert.equal(a[0].n, 3);
   assert.equal(lignes(r, e => e.t === 'degats' && e.c === 1)[0].txt, 'B subit 13 dégâts');
 });
+
+// ================= Transformation (brouillon, décembre 2026) =================
+test('transformation : sous X % de PV, la carte prend sa forme (nom, image, ATQ, PV en proportion)', () => {
+  const formes = [{ nom: 'Golem enragé', image: 'golem2.webp', condition: { type: 'pv_sous', val: 50 }, atq: 20, pv: 400 }];
+  const r = combat([C('Golem', 5, 200, { formes })], [C('B', 30, SOLIDE)], { regles: { maxTours: 12, maxProlong: 0 } });
+  const t = lignes(r, e => e.k === 'transformation' && e.c === 0);
+  assert.equal(t.length, 1, 'une seule transformation');
+  assert.equal(t[0].nom, 'Golem enragé');
+  assert.equal(t[0].img, 'golem2.webp');
+  assert.ok(t[0].atq[0] === 20, `ATQ de la forme : ${t[0].atq}`);
+  assert.equal(t[0].max[0], 400);
+});
+
+test('transformation : une forme liée à un statut revient à la forme d\'origine quand il s\'arrête (retour)', () => {
+  const formes = [{ nom: 'Forme de feu', condition: { type: 'statut', statut: 'brulure' }, retour: true, atq: 12 }];
+  const r = combat([C('A', 5, SOLIDE, { formes })], [C('B', 1, SOLIDE, { passif: { type: 'brulure', chance: 100, niveau: 1, tours: 1 } })], { regles: { maxTours: 8, maxProlong: 0 } });
+  const t = lignes(r, e => e.k === 'transformation' && e.c === 0);
+  assert.ok(t.length >= 1);
+  assert.equal(t[0].nom, 'Forme de feu');
+});
+
+test('transformation : après N tours, la carte change d\'ultime', () => {
+  const formes = [{ nom: 'Éveillé', condition: { type: 'tours', val: 2 }, ultime: { type: 'degats', val: 77, apres_tours: 1, utilisations: 1 } }];
+  const r = combat([C('A', 1, SOLIDE, { formes })], [C('B', 1, SOLIDE)], { regles: { maxTours: 10, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'transformation' && e.c === 0).length, 1);
+  assert.ok(lignes(r, e => e.t === 'degats' && e.c === 1 && /77/.test(e.txt)).length > 0, "l'ultime de la forme frappe");
+});

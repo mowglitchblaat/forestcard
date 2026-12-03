@@ -1,0 +1,40 @@
+# Transformation : brouillon (branche `transformation`, rien en ligne)
+
+État au 3 décembre 2026, nuit. Le moteur sait déjà transformer une carte (`packages/engine/src/mechanics/transformation.ts`, 3 tests). Rien n'est encore branché dans l'admin, la collection ni l'overlay : ça dépend des réponses ci-dessous.
+
+## Ce que fait déjà le moteur (choix par défaut, à confirmer)
+
+- Une carte combattant peut avoir une liste de formes (`formes`). Chaque forme : nom, image, condition, `retour` (revient à la forme d'origine quand la condition n'est plus remplie), et ce qui change : ATQ, PV max (les PV gardent la même proportion), passifs (remplacés), ultime (remplacé, compteurs remis à zéro). Une case vide = inchangé.
+- Conditions : **PV sous X %**, **porte un statut** (brûlure, poison, saignement, gel, malédiction, fatigue, étourdi, charme), **après N tours**.
+- Vérifié **au début de chaque tour** de la carte, avant tout le reste. La première forme (dans l'ordre de la carte) dont la condition est remplie l'emporte ; une forme suivante peut prendre le relais (enchaînement).
+- Statuts, créatures et équipement restent après une transformation. Les gains et pertes d'ATQ du combat sont conservés.
+- Journal : « Transformation ! [nom] entre en scène (ATQ, PV) », ou « reprend sa forme d'origine ».
+
+## Questions pour l'auteur
+
+1. **Où ranger les formes ?** Je propose une nouvelle colonne `formes` dans la table des cartes (une liste, comme les passifs). C'est un ajout pur, rien d'existant ne bouge. D'accord ?
+2. **Les images des formes** : une illustration composée comme une vraie carte (dessin seul, cadre, écriteau et chiffres générés par l'admin, comme aujourd'hui), ou une image complète déjà prête ? Je conseille la composée : la forme ressemble à une vraie carte, avec ses nouveaux chiffres et ses nouveaux passifs écrits dessus.
+3. **Conditions** : en plus de PV sous X %, statut et après N tours, lesquelles veux-tu ? Propositions :
+   - **à la mort** : au lieu de mourir, elle se transforme (avec X % de PV) ;
+   - **après avoir utilisé son ultime** ;
+   - **après avoir tué un adversaire** (en relais) ;
+   - **sur un terrain précis** (Orage, Essaim…) ;
+   - **avec X créatures en jeu** ;
+   - **une chance de X % à chaque tour** ;
+   - **déclenchée par un effet** (une magie, un piège ou un ultime « se transforme ») ;
+   - **la condition du piège** (réutiliser toute la liste des conditions de piège).
+4. **Moment de la vérification** : au début de son tour suffit-il ? Ou faut-il qu'une forme « PV sous X % » se déclenche **tout de suite**, au moment où le coup la fait passer sous le seuil (même pendant le tour adverse) ?
+5. **Les PV à la transformation** : garder la même proportion (ce que fait le brouillon), **soigner complètement**, ou un réglage par forme (« soigne X % ») ?
+6. **Combien de fois ?** Une transformation peut-elle se refaire après un retour (forme de feu → normale → feu…), ou une seule fois par combat et par forme ?
+7. **Embranchements** : forme 1 → forme 2 → forme 3 (progression), et/ou des formes au choix selon la condition (feu OU glace) ? Le brouillon permet les deux (ordre de la liste) ; faut-il pouvoir dire « la forme 3 n'est possible que depuis la forme 2 » ?
+8. **Ce qui peut changer, au-delà de ATQ/PV/passifs/ultime** : équipement donné à la transformation ? créature invoquée ? terrain invoqué ? magie ou piège remplacés ? effet immédiat (dégâts de zone, soin, purification) au moment de la transformation ?
+9. **Interactions** :
+   - une marionnette (fils), un passif copié ou un ultime volé : la transformation les garde ou les annule ?
+   - l'exécution, « évite la mort » et la réanimation face à une transformation « à la mort » : laquelle passe en premier ?
+   - la mue et la mutation insecte : une carte transformée peut-elle encore muer ?
+10. **Collection** : les formes sont-elles des cartes à collectionner à part (comme les versions alternatives), ou seulement montrées dans la fiche de la carte de base ? Je propose : montrées dans la fiche (une galerie « Formes » avec leur condition), pas à collectionner.
+11. **Animation** : une transformation spectaculaire (la carte se fissure de lumière, éclate et se reforme avec la nouvelle illustration, onde de choc), et une couleur ou un style par forme ?
+
+## Reste à faire (après les réponses)
+
+Base (colonne `formes`), admin (bloc « 🦋 Transformations » dans l'éditeur de carte : formes, conditions, images, stats, passifs, ultime), textes de la carte, collection (galerie des formes), overlay (changement de face de la carte et animation), tests des interactions, fichier edge.
