@@ -1,13 +1,14 @@
 // Encyclopédie · Terrains (packages/engine/src/mechanics/terrain.ts): the ground a combat is fought
-// on, drawn at its start or invoked by a card. Each terrain as a button; the selected one plays its
-// scenery and what it does in the preview panel beside the list (on top on a small screen).
+// on, drawn at its start or invoked by a card. Each terrain as a button; the selected one plays in the
+// preview panel beside the list (on top on a small screen): a short combat on it, in the stream's own
+// overlay (combat-3d.html, data/terrain-demo.ts), its scenery and what it does, again and again.
 
 import { TERRAIN_INFO } from '@forestcard/describe';
 import { TERRAIN_DEFAULTS } from '@forestcard/engine';
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
-import { useRef } from 'react';
-import { FxPreview } from '@/components/fx-preview';
+import { useEffect, useRef } from 'react';
+import { terrainDemo } from '@/data/terrain-demo';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { supabase } from '@/lib/supabase';
 
@@ -71,6 +72,38 @@ function stats(
   return { tous, bonus, tirage };
 }
 
+// The stream's overlay in a frame: once it listens (« pret »), a demonstration combat on the terrain;
+// once played (« combat-fini »), another. A new frame per terrain (its key).
+function TerrainScene({ terrain, camp }: { terrain: string; camp: string }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    let seed = 1;
+    const send = () =>
+      frame.current?.contentWindow?.postMessage(
+        { fc: 'combat', res: terrainDemo(terrain, camp, seed++) },
+        location.origin,
+      );
+    const listen = (e: MessageEvent<unknown>) => {
+      const data = e.data as { fc?: unknown } | null;
+      if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
+      if (data?.fc === 'pret') send();
+      else if (data?.fc === 'combat-fini') setTimeout(send, 800);
+    };
+    addEventListener('message', listen);
+    return () => removeEventListener('message', listen);
+  }, [terrain, camp]);
+  return (
+    <div className="overflow-hidden rounded-md bg-muted/40">
+      <iframe
+        ref={frame}
+        src={`combat-3d.html?site&v=${__FX_PREVIEW_VERSION__}`}
+        title={`Terrain : ${terrain}`}
+        className="pointer-events-none aspect-video w-full border-0"
+      />
+    </div>
+  );
+}
+
 // The terrains shown: not those of a collection still secret.
 const SHOWN = TERRAIN_INFO.filter((t) => !('secret' in t && t.secret));
 
@@ -129,14 +162,8 @@ export function TerrainsPage() {
         <h2 className="text-lg font-semibold">
           {selected.emoji} {selected.titre}
         </h2>
-        {/* A new frame per terrain: the preview plays once its page is ready. */}
-        <FxPreview
-          key={selected.key}
-          effect={`terrain_${selected.key}`}
-          card={{ nom: 'Combattant', image: null, rar: null }}
-          opponent={{ nom: 'Adversaire', image: null, rar: null }}
-          className="h-72"
-        />
+        {/* A new frame per terrain: the combat starts once its page is ready. */}
+        <TerrainScene key={selected.key} terrain={selected.key} camp={selected.camp} />
         <p className="text-sm">
           <b>Pour tous :</b> {selected.regle}.
         </p>
