@@ -1790,6 +1790,7 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
           nom: e.name,
           img: e.image,
           coul: e.color,
+          rar: e.rarity,
           n: e.val,
           tours: e.uses,
           f: e.forged ? 1 : 0,

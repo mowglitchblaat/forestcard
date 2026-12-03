@@ -38,6 +38,7 @@ export type Equip = {
   name: string; // its name (`nom`)
   image: string | null; // its Arsenal image (a path in the cards' storage)
   color: string | null; // its rarity's colour (Arsenal)
+  rarity: string | null; // its rarity's name (Arsenal): its aura on the overlays
   val: number; // weapon: ATQ more per strike; protection: damage it can still take
   uses: number; // weapon: attacks left; protection without a value: hits left (0: never wears out)
   forged: number; // forges it took
@@ -113,6 +114,7 @@ export function wear(c: Combat, s: Side, item: Equip, forged = false): void {
     name: item.name,
     image: item.image,
     color: item.color,
+    rarity: item.rarity,
     val: item.val,
     uses: item.uses,
     replaced,
@@ -145,6 +147,7 @@ export function itemOf(e: EffectData, c?: Combat): Equip {
     name: src.nom && src.nom !== 'pictogramme' ? String(src.nom) : slot,
     image: a ? (a.image ?? null) : typeof e.img === 'string' ? e.img : null,
     color: a?.couleur ?? null,
+    rarity: a?.rarete ?? null,
     val,
     uses: slot === 'arme' || !absorbs ? countOf(src.durabilite) : 0,
     forged: 0,

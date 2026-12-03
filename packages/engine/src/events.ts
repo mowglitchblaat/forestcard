@@ -751,6 +751,7 @@ export type DomainEvent =
       name: string;
       image: string | null;
       color: string | null; // its rarity's colour
+      rarity: string | null; // its rarity's name
       val: number;
       uses: number;
       replaced: boolean;

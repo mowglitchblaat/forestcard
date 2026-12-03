@@ -3,6 +3,7 @@
 // it (an equipment effect naming it) or can forge it (the creation forge cards ticked for it).
 
 import { useQuery } from '@tanstack/react-query';
+import { ItemArt, ItemRarityBadge } from '@/components/item-art';
 import { PageSkeleton } from '@/components/skeletons';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -81,16 +82,10 @@ export function EquipmentPage() {
                     <Card key={i.id}>
                       <CardContent className="flex flex-col gap-3">
                         <div className="flex gap-3">
-                          {image ? (
-                            <img src={image} alt="" className="size-24 rounded-lg object-cover" />
-                          ) : (
-                            <div className="flex size-24 items-center justify-center rounded-lg bg-muted text-4xl">
-                              {slot === 'arme' ? '🗡️' : '🛡️'}
-                            </div>
-                          )}
-                          <div className="flex flex-col gap-1">
+                          <ItemArt image={image} slot={slot} rarity={i.raretes} />
+                          <div className="flex flex-col items-start gap-1">
                             <b className="text-base">{i.nom}</b>
-                            {i.raretes && <Badge variant="outline">{i.raretes.nom}</Badge>}
+                            <ItemRarityBadge rarity={i.raretes} />
                             <span className="text-sm">{itemText(i)}</span>
                           </div>
                         </div>

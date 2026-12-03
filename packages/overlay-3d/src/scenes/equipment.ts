@@ -9,13 +9,62 @@
 
 import { Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
 import { COMBAT } from '../config/combat.ts';
-import { tween } from '../engine/time.ts';
+import { glowTexture } from '../engine/textures.ts';
+import { every, tween } from '../engine/time.ts';
+import { ringTexture } from '../kit/draw.ts';
 import type { CombatLine } from '../input/combat-message.ts';
 import { MiniFx } from './mini-fx.ts';
 
 type Slot = 'arme' | 'protection';
 
 const BADGE = 92; // px, a square with round corners
+
+// Its rarity's aura (the Arsenal), by tier, as on the site (index.css tier-frame): none for common;
+// a soft halo for rare; a breathing halo for épique; for légendaire, a brighter breathing halo and a
+// golden ring turning around it; for GGEZ, a halo whose colour runs through the rainbow.
+type Tier = 'commun' | 'rare' | 'epique' | 'legendaire' | 'ggez' | 'autre';
+const TIERS = ['ggez', 'legendaire', 'epique', 'rare', 'commun'] as const;
+const tierOf = (name: string): Tier => {
+  const n = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  return TIERS.find((k) => n.includes(k)) ?? 'autre';
+};
+const RAINBOW = [0xff3b6b, 0xffb703, 0x5eead4, 0x60a5fa, 0xc084fc];
+function aura(root: Container, tier: Tier, tint: number): void {
+  if (tier === 'commun' || tier === 'autre') return;
+  const halo = new Sprite({ texture: glowTexture(), anchor: 0.5, tint });
+  halo.blendMode = 'add';
+  halo.width = halo.height = BADGE * 1.9;
+  halo.alpha = tier === 'rare' ? 0.35 : 0.5;
+  root.addChildAt(halo, 0);
+  if (tier === 'rare') return;
+  const ring =
+    tier === 'legendaire' || tier === 'ggez'
+      ? new Sprite({
+          texture: ringTexture(),
+          anchor: 0.5,
+          tint: tier === 'ggez' ? 0xffffff : 0xffd166,
+        })
+      : null;
+  if (ring) {
+    ring.blendMode = 'add';
+    ring.width = ring.height = BADGE * 1.45;
+    ring.alpha = 0.55;
+    root.addChildAt(ring, 1);
+  }
+  every(root, (_dt, t) => {
+    const k = tier === 'epique' ? 0.4 : 0.55;
+    halo.alpha = k + 0.25 * Math.sin(t * (tier === 'epique' ? 2.6 : 3.2));
+    if (ring) ring.rotation = t * 0.9;
+    if (tier === 'ggez') {
+      const i = Math.floor(t * 1.5) % RAINBOW.length;
+      halo.tint = RAINBOW[i]!;
+      if (ring) ring.tint = RAINBOW[(i + 2) % RAINBOW.length]!;
+    }
+  });
+}
 const CARD_W = (COMBAT.place.fighter * 2) / 3; // a card is 2 wide for 3 high
 const LOOK: Record<Slot, { fill: number; edge: number; icon: string; dy: number }> = {
   arme: { fill: 0x7c2d12, edge: 0xfb923c, icon: '🗡️', dy: -130 },
@@ -78,6 +127,7 @@ export class CombatEquipment {
           num(l.raw['tours']),
           typeof l.raw['img'] === 'string' ? l.raw['img'] : '',
           typeof l.raw['coul'] === 'string' ? l.raw['coul'] : '',
+          typeof l.raw['rar'] === 'string' ? l.raw['rar'] : '',
         );
       case 'equipement_absorbe': {
         const b = this.badges[side].protection;
@@ -132,6 +182,7 @@ export class CombatEquipment {
     uses: number,
     image: string,
     color = '', // its rarity's colour (the Arsenal): its edge
+    rarity = '', // its rarity's name (the Arsenal): its aura
   ): Promise<void> {
     const old = this.badges[side][slot];
     if (old) old.root.destroy({ children: true });
@@ -175,6 +226,7 @@ export class CombatEquipment {
         .stroke({ color: look.edge, width: 4 });
       root.addChild(face, art, mask, edge, label);
     } else root.addChild(face, icon, label);
+    aura(root, tierOf(rarity), look.edge);
     // hooked on the card's inner edge, half over it: it falls in from above, lands with a flash
     const at = this.spot(side, slot);
     root.position.set(at.x, at.y - 160);
