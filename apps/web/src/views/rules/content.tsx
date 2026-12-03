@@ -406,7 +406,7 @@ export const SECTIONS: Section[] = [
           <List
             items={[
               "Chaque jour où il fait un combat pour le titre, le champion touche une prime à minuit : 90 gold par ceinture, +10 % par jour actif d'affilée, +15 % par ceinture en plus",
-              "Il perd sa ceinture s'il perd un combat pour le titre, à son 3e refus, ou après 7 jours sans combat pour le titre",
+              "Il perd sa ceinture s'il perd un combat pour le titre, à son 3e refus (un défi laissé sans réponse 24 h compte comme un refus), ou après 7 jours sans combat pour le titre",
               'La page « Ceintures » montre les champions, les défis en attente et l’histoire des règnes',
             ]}
           />

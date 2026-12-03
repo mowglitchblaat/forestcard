@@ -214,7 +214,11 @@ export function beltStory(state: BeltsState, division: string): StoryBlock[] {
       const lost = combats.find((c) => near(c.fini_le, end) && c.gagnant && c.gagnant !== r.joueur);
       lines.push(
         r.raison === 'refus'
-          ? { icon: '🏳️', text: '3e refus de défi : la ceinture lui est retirée', at: end }
+          ? {
+              icon: '🏳️',
+              text: '3e refus de défi (ou défi ignoré) : la ceinture lui est retirée',
+              at: end,
+            }
           : r.raison === 'abandon'
             ? { icon: '🏳️', text: 'Rend sa ceinture, qui devient vacante', at: end }
             : r.raison === 'admin'
