@@ -108,6 +108,7 @@ export * from './categories.ts';
 export { DEFAULT_LEVELS } from '@forestcard/engine';
 export * from './editor.ts';
 export * from './plaque.ts';
+export * from './forms.ts';
 
 type Fx = EffectData & Record<string, unknown>;
 export type DescribedCard = {

@@ -115,6 +115,11 @@ export class CardStatuses {
     for (const l of this.live.values()) l.on = false;
   }
 
+  /** The card's face was rebuilt (a transformation): its statuses go on the new picture. */
+  refresh(): void {
+    this.chain();
+  }
+
   private chain(): void {
     const target = this.target;
     if (!target) return;

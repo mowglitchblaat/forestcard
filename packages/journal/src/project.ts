@@ -1775,6 +1775,7 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
           id: e.form,
           nom: e.name,
           img: e.image,
+          anim: e.anim,
           ...(e.dying ? { mort: 1 } : {}),
         },
       };

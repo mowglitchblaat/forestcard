@@ -64,6 +64,7 @@ export type Form = {
   passif?: EffectData | null;
   ultime?: EffectData | null;
   effets?: EffectData[] | null;
+  anim?: string | null; // its animation on the overlays (eclat, fondu, onde)
 };
 
 const COUNTED = [
@@ -196,6 +197,7 @@ function become(c: Combat, s: Side, i: number, dying = false): void {
   const base = st.transformBase;
   const forms = formsOf(s);
   const f = i >= 0 ? forms[i] : undefined;
+  const left = st.transformForm >= 0 ? forms[st.transformForm] : undefined;
   const back = i < 0;
   // its card: the form's name and image on its base card (its type, rarity, collection kept)
   s.fighter = f
@@ -250,6 +252,7 @@ function become(c: Combat, s: Side, i: number, dying = false): void {
     hp: s.hp,
     maxHp: s.maxHp,
     back,
+    anim: (f ?? left)?.anim ?? null, // back: the animation of the form it leaves
     ...(dying ? { dying: true as const } : {}),
   });
   // what it brings as it takes over

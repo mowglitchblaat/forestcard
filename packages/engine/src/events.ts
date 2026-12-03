@@ -794,6 +794,7 @@ export type DomainEvent =
       maxHp: number;
       back: boolean;
       dying?: true; // taken by the hit that would have brought it down
+      anim: string | null; // the form's animation on the overlays (`anim`)
     }
   | { type: 'summonLightning'; side: SideIndex; uid: number; result: 'charged' | 'killed' }
   | {
