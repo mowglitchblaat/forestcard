@@ -290,10 +290,10 @@ async function arsenal(...decks) {
   const txt = JSON.stringify(decks);
   if (!txt.includes('equipement') && !txt.includes('forge_creation')) return undefined;
   try {
-    const r = await rest('equipements?select=id,nom,image,emplacement,val,durabilite,actif,forgeurs,proprietes,raretes(couleur,poids)');
+    const r = await rest('equipements?select=id,nom,image,emplacement,val,durabilite,actif,forgeurs,proprietes,raretes(nom,couleur,poids)');
     if (!r.ok || !Array.isArray(r.data)) return undefined;
     // la rareté (107-arsenal-forgerons-rarete.sql) : sa couleur et son poids, à plat pour le moteur
-    return r.data.map(({ raretes, ...x }) => ({ ...x, couleur: raretes?.couleur ?? null, poids: raretes?.poids ?? null }));
+    return r.data.map(({ raretes, ...x }) => ({ ...x, rarete: raretes?.nom ?? null, couleur: raretes?.couleur ?? null, poids: raretes?.poids ?? null }));
   } catch { return undefined; }
 }
 // Événement Orage (Admin > Réglages) : pendant les combats, au début de chaque tour, une chance qu'un éclair frappe

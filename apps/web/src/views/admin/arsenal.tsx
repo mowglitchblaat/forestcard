@@ -6,6 +6,7 @@ import { EDITOR_PASSIVES } from '@forestcard/describe';
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { HoldButton } from '@/components/hold-button';
+import { ItemArt, ItemRarityBadge } from '@/components/item-art';
 import { PageSkeleton } from '@/components/skeletons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -298,16 +299,15 @@ function ItemTile({
     <Card>
       <CardContent className="flex flex-col gap-2">
         <div className="flex gap-3">
-          {image ? (
-            <img src={image} alt="" className="size-20 rounded-lg object-cover" />
-          ) : (
-            <div className="flex size-20 items-center justify-center rounded-lg bg-muted text-3xl">
-              {item.emplacement === 'arme' ? '🗡️' : '🛡️'}
-            </div>
-          )}
-          <div className="flex flex-col gap-1">
+          <ItemArt
+            image={image}
+            slot={item.emplacement}
+            rarity={item.raretes}
+            className="size-20"
+          />
+          <div className="flex flex-col items-start gap-1">
             <b>{item.nom}</b>
-            {item.raretes && <Badge variant="outline">{item.raretes.nom}</Badge>}
+            <ItemRarityBadge rarity={item.raretes} />
             <span className="text-sm">{itemText(item)}</span>
             <span className="text-xs text-muted-foreground">
               {item.forgeurs.length

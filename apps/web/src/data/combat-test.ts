@@ -66,7 +66,7 @@ export async function fetchTestRules(): Promise<TestRules> {
     supabase
       .from('equipements')
       .select(
-        'id,nom,image,emplacement,val,durabilite,actif,forgeurs,proprietes,raretes(couleur,poids)',
+        'id,nom,image,emplacement,val,durabilite,actif,forgeurs,proprietes,raretes(nom,couleur,poids)',
       ),
     supabase.rpc('forge_cartes', {}),
   ]);
@@ -78,8 +78,8 @@ export async function fetchTestRules(): Promise<TestRules> {
     niveaux = undefined;
   }
   const items = ((arsenal.data as Json[] | null) ?? []).map(({ raretes, ...x }) => {
-    const r = raretes as { couleur?: string; poids?: number } | null;
-    return { ...x, couleur: r?.couleur ?? null, poids: r?.poids ?? null };
+    const r = raretes as { nom?: string; couleur?: string; poids?: number } | null;
+    return { ...x, rarete: r?.nom ?? null, couleur: r?.couleur ?? null, poids: r?.poids ?? null };
   });
   const cards =
     Array.isArray(forge.data) && forge.data.length ? (forge.data as unknown[]) : undefined;
