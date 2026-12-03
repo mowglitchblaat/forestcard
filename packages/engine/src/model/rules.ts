@@ -41,7 +41,7 @@ export type ArsenalItem = {
   durabilite?: number | null;
   actif?: boolean | null;
   forgeurs?: (number | string)[] | null; // the cards that can forge it (107-…sql); empty: none
-  poids?: number | null; // its rarity's weight: how often the creation forge draws it
+  poids?: number | string | null; // its rarity's weight (text from the database): how often the creation forge draws it
   couleur?: string | null; // its rarity's colour
   rarete?: string | null; // its rarity's name: its aura on the overlays
   proprietes?: unknown; // the passives it gives its wearer (110-arsenal-proprietes.sql)
