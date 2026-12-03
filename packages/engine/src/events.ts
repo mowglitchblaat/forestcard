@@ -742,6 +742,35 @@ export type DomainEvent =
       amount: number;
     }
   | { type: 'summonSkipped'; side: SideIndex; uid: number; reason: 'frost' | 'stun' }
+  // Equipment (mechanics/equipment.ts): an item worn (replaced: one was there; forged: made by a
+  // creation forge), a protection taking a blow, an item broken, stolen (side: the thief), forged.
+  | {
+      type: 'itemWorn';
+      side: SideIndex;
+      slot: 'arme' | 'protection';
+      name: string;
+      val: number;
+      uses: number;
+      replaced: boolean;
+      forged?: true;
+    }
+  | { type: 'equipmentAbsorbed'; side: SideIndex; amount: number; left: number }
+  | {
+      type: 'equipmentBroken';
+      side: SideIndex;
+      slot: 'arme' | 'protection';
+      reason: 'used' | 'spent' | 'destroyed';
+    }
+  | { type: 'equipmentStolen'; side: SideIndex; from: SideIndex; slot: 'arme' | 'protection' }
+  | {
+      type: 'equipmentForged';
+      side: SideIndex;
+      slot: 'arme' | 'protection';
+      from: number;
+      to: number;
+      level: number;
+      max: number;
+    }
   | { type: 'summonLightning'; side: SideIndex; uid: number; result: 'charged' | 'killed' }
   | {
       type: 'summonStatus';

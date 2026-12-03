@@ -1748,6 +1748,44 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
           pv: e.hp,
         },
       };
+    case 'itemWorn':
+      return {
+        t: 'statut',
+        txt: `${name(e.side)} ${e.forged ? 'forge et ' : ''}s'équipe ${e.slot === 'arme' ? `d'une arme (+${e.val} ATQ${e.uses > 0 ? `, ${e.uses} attaques` : ''})` : `d'une protection (${e.val})`}${e.replaced ? ", qui remplace l'ancienne" : ''}`,
+        o: {
+          c: e.side,
+          k: 'equipement',
+          s: e.slot,
+          nom: e.name,
+          n: e.val,
+          tours: e.uses,
+          f: e.forged ? 1 : 0,
+        },
+      };
+    case 'equipmentAbsorbed':
+      return {
+        t: 'bloque',
+        txt: `La protection de ${name(e.side)} encaisse ${e.amount} dégâts (reste ${e.left})`,
+        o: { c: e.side, k: 'equipement_absorbe', n: e.amount, reste: e.left },
+      };
+    case 'equipmentBroken':
+      return {
+        t: 'finstatut',
+        txt: `${e.slot === 'arme' ? "L'arme" : 'La protection'} de ${name(e.side)} ${e.reason === 'destroyed' ? 'est brisée' : e.reason === 'used' ? 'est usée et se brise' : 'cède'}`,
+        o: { c: e.side, k: 'equipement_fin', s: e.slot, r: e.reason },
+      };
+    case 'equipmentStolen':
+      return {
+        t: 'statut',
+        txt: `${name(e.side)} vole ${e.slot === 'arme' ? "l'arme" : 'la protection'} de ${name(e.from)}`,
+        o: { c: e.side, k: 'equipement_vol', s: e.slot, de: e.from },
+      };
+    case 'equipmentForged':
+      return {
+        t: 'statut',
+        txt: `${name(e.side)} forge ${e.slot === 'arme' ? 'son arme' : 'sa protection'} : ${e.from} → ${e.to} (forge ${e.level}/${e.max})`,
+        o: { c: e.side, k: 'equipement_forge', s: e.slot, n: e.to, de: e.from },
+      };
     case 'summonLightning':
       return {
         t: 'statut',

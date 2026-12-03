@@ -60,6 +60,7 @@ import {
   transcendencePurifies,
 } from '../mechanics/transcendence.ts';
 import { ultimate } from '../mechanics/ultimates.ts';
+import { armourStrike, equipmentEnd, weaponStrike } from '../mechanics/equipment.ts';
 import {
   guardStatuses,
   summonBoostStrike,
@@ -143,6 +144,7 @@ const STRIKE: StrikeStep[] = [
   swallowAttempt, // third successful attack: swallowing replaces the damage
   strikePower,
   summonBoostStrike, // a sacrificed creature's power, on this strike
+  weaponStrike, // its weapon (mechanics/equipment.ts)
   terrainStrike, // the terrain favours this card: more damage
   dischargeStrike, // the charged attack of an accumulator
   headshotStrike, // a headshot (a critical hit) comes before the block and the reductions
@@ -152,6 +154,7 @@ const STRIKE: StrikeStep[] = [
   laserStrike, // a laser: more on a target with its HP
   charmedStrike, // a charmed card holds back: 0 to 65 % of its strike (mechanics/charm.ts)
   summonGuardStrike, // a protector creature takes the strike first (mechanics/summon.ts)
+  armourStrike, // then its protection (mechanics/equipment.ts)
   shieldStrike, // a sedimentation shield takes the strike first, before the block and the reductions
   blockOrReduce,
   gainedDefenses, // block chance and reduction gained (mutation, reaction passive)
@@ -222,6 +225,7 @@ const END_OF_TURN: TurnStep[] = [
   skinsEnd, // a skin given for a few turns
   magicDurationEnd, // a magic with a duration is spent
   summonsEnd, // its creatures' turns count down
+  equipmentEnd, // a worn-out weapon breaks
 ];
 
 // ── The skeletons ──

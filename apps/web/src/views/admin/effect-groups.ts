@@ -10,6 +10,7 @@ export const GROUPS = [
   'Échanges, vols et copies',
   'Contrôle',
   'Invocations',
+  'Équipement',
   'Terrain, forge et programmation',
   'Déclenché par l’adversaire',
   'Déclenché par le propriétaire',
@@ -24,6 +25,10 @@ const BY_KEY: Readonly<Record<string, Group>> = {
   sacrifice_invocation: 'Invocations',
   blesse_creatures: 'Invocations',
   tue_creature: 'Invocations',
+  // equipment
+  equipement: 'Équipement',
+  vol_equipement: 'Équipement',
+  brise_equipement: 'Équipement',
   // terrain, forge, programmation
   terrain: 'Terrain, forge et programmation',
   forge: 'Terrain, forge et programmation',

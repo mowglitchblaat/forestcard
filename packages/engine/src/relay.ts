@@ -39,6 +39,7 @@ import type { Side } from './combat/state.ts';
 import { settleMagicCancellations } from './mechanics/magic-cancel.ts';
 import { drawTerrain, terrainPassives } from './mechanics/terrain.ts';
 import { summonPassives } from './mechanics/summon.ts';
+import { equipmentPassives } from './mechanics/equipment.ts';
 import { revealMagic } from './mechanics/magic-timing.ts';
 import { endControl, payControl, puppetFell, takeControl } from './mechanics/threads.ts';
 import { triggersOf } from './mechanics/triggers.ts';
@@ -232,6 +233,7 @@ export function simulateRelay(
 function revealMagics(c: ReturnType<typeof createCombat>, order: Side[]): void {
   terrainPassives(c, order); // cards coming into play invoke their terrain (mechanics/terrain.ts)
   summonPassives(c, order); // and call their creature (mechanics/summon.ts)
+  equipmentPassives(c, order); // and wear their equipment (mechanics/equipment.ts)
   settleMagicCancellations(c, order);
   order.forEach((s) => {
     if (

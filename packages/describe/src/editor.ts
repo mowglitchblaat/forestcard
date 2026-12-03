@@ -36,6 +36,14 @@ export const EDITOR_FIELDS = {
     "Invocation : sorte de créature (offensive : dégâts par tour ; protectrice : prend tous les coups visant son maître ; soutien : soigne par tour ; larve : dégâts, cumulables ; provocatrice : attire l'attaque de base et les créatures adverses)",
     ['offensif', 'protecteur', 'soutien', 'larve', 'provocateur'],
   ],
+  emplacement: [
+    'Équipement : emplacement (arme : +ATQ à chaque coup ; protection : encaisse des dégâts à sa place ; au hasard : parmi ceux portés)',
+    ['arme', 'protection', 'hasard'],
+  ],
+  durabilite: [
+    "Équipement : nombre d'attaques de l'arme avant qu'elle s'use (vide : elle ne s'use jamais)",
+    'n',
+  ],
   catq: ['Invocation : ATQ de la créature (vide : la Valeur)', 'n'],
   cpv: [
     "Invocation : PV de la créature (vide : sans PV, elle meurt au premier coup ; avec PV, Nb de tours vide = jusqu'à sa mort ; provocatrice : 30)",
@@ -231,6 +239,12 @@ export type EditorEntry = readonly [label: string, ...fields: FieldKey[]];
 // The programming passive is chosen in this list, but set in its own form (its chance, and lists of
 // programmable passives and ultimes taken from this list and EDITOR_ULTIMATES).
 export const EDITOR_PASSIVES: Record<PassiveType, EditorEntry> = {
+  equipement: [
+    "🗡️ Équipement : en entrant en jeu, s'équipe d'une arme (Valeur = ATQ en plus à chaque coup, 4 si vide) ou d'une protection (Valeur = dégâts qu'elle encaisse au total, 20 si vide) ; un nouvel objet remplace l'ancien du même emplacement",
+    'emplacement',
+    'val',
+    'durabilite',
+  ],
   invocation: [
     '🐾 Invocation de créature : en entrant en jeu, invoque X créatures (Nombre, 1 par défaut) (sorte au choix) qui agit à partir du tour suivant ; Valeur = dégâts ou soin par tour, ou absorption de la protectrice (vide : 8 / 5 / 25 / 3) ; pendant X tours (3 par défaut)',
     'sorte',
@@ -546,6 +560,20 @@ export const EDITOR_PASSIVES: Record<PassiveType, EditorEntry> = {
 };
 
 export const EDITOR_ULTIMATES: { readonly [K in EffectType]?: EditorEntry } = {
+  equipement: [
+    "🗡️ Équipement : s'équipe d'une arme (Valeur = ATQ en plus à chaque coup, 4 si vide) ou d'une protection (Valeur = dégâts qu'elle encaisse au total, 20 si vide) ; un nouvel objet remplace l'ancien du même emplacement",
+    'emplacement',
+    'val',
+    'durabilite',
+  ],
+  vol_equipement: [
+    "🗡️ Désarmement : vole l'arme ou la protection de l'adversaire (elle change de camp et remplace la sienne)",
+    'emplacement',
+  ],
+  brise_equipement: [
+    "🗡️ Brise-armure : brise l'arme ou la protection de l'adversaire",
+    'emplacement',
+  ],
   invocation: [
     '🐾 Invocation de créature : invoque une créature (sorte au choix) qui agit à partir du tour suivant ; Valeur = dégâts ou soin par tour, ou absorption de la protectrice (vide : 8 / 5 / 25 / 3) ; pendant X tours (3 par défaut)',
     'sorte',
@@ -883,6 +911,20 @@ export const EDITOR_ULTIMATES: { readonly [K in EffectType]?: EditorEntry } = {
 };
 
 export const EDITOR_MAGICS: { readonly [K in EffectType]?: EditorEntry } = {
+  equipement: [
+    "🗡️ Équipement : s'équipe d'une arme (Valeur = ATQ en plus à chaque coup, 4 si vide) ou d'une protection (Valeur = dégâts qu'elle encaisse au total, 20 si vide) ; un nouvel objet remplace l'ancien du même emplacement",
+    'emplacement',
+    'val',
+    'durabilite',
+  ],
+  vol_equipement: [
+    "🗡️ Désarmement : vole l'arme ou la protection de l'adversaire (elle change de camp et remplace la sienne)",
+    'emplacement',
+  ],
+  brise_equipement: [
+    "🗡️ Brise-armure : brise l'arme ou la protection de l'adversaire",
+    'emplacement',
+  ],
   invocation: [
     '🐾 Invocation de créature : invoque une créature (sorte au choix) qui agit à partir du tour suivant ; Valeur = dégâts ou soin par tour, ou absorption de la protectrice (vide : 8 / 5 / 25 / 3) ; pendant X tours (3 par défaut)',
     'sorte',

@@ -1696,8 +1696,12 @@ test('forge de création : avec les cartes du jeu (regles.forgeCartes), elle for
     { id: 1, nom: 'Armure', type: 'magie', image: 'armure.webp', effet: { type: 'atq_mod', cible: 'soi', val: 5 } },
     { id: 2, nom: 'Drain', type: 'piege', image: 'drain.webp', effet: { condition: { type: 'adv_attaque' }, effet: { type: 'degats', val: 3 }, declenchements: 1 } },
   ];
-  const r = combat([C('A', 10, 1000, { passif: { type: 'forge_creation', tours: 1 } })], [C('B', 1, SOLIDE)], { regles: { maxTours: 4, maxProlong: 0, forgeCartes: cartes } });
-  const l = lignes(r, e => e.k === 'forge_creation');
+  // une chance sur trois de forger un équipement (décembre 2026) : le combat où elle forge une carte
+  let r, l = [];
+  for (let seed = 1; seed <= 20 && !l.length; seed++) {
+    r = combat([C('A', 10, 1000, { passif: { type: 'forge_creation', tours: 1 } })], [C('B', 1, SOLIDE)], { seed, regles: { maxTours: 4, maxProlong: 0, forgeCartes: cartes } });
+    l = lignes(r, e => e.k === 'forge_creation');
+  }
   assert.ok(l.length > 0);
   for (const e of l) {
     const carte = cartes.find(k => k.nom === e.carte);
@@ -2453,4 +2457,52 @@ test('foudre : ses rebonds peuvent frapper les créatures (chargée, puis tuée 
     if (tue >= 0) assert.equal(lignes(r, e => e.k === 'invocation_fin' && e.r === 'killed' && e.c === 0).length, 1);
   }
   assert.ok(vus > 0, 'au moins un combat où la foudre rebondit sur la créature');
+});
+
+// ================= Équipement (décembre 2026) =================
+test('équipement : une arme donne +X ATQ à chaque coup, puis s\'use après X attaques', () => {
+  const r = combat([C('A', 10, SOLIDE, { passif: { type: 'equipement', emplacement: 'arme', val: 5, durabilite: 2 } })], [C('B', 1, SOLIDE)], { regles: { maxTours: 10, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'equipement' && e.c === 0 && e.s === 'arme').length, 1);
+  const coups = lignes(r, e => e.t === 'degats' && e.c === 1).map(e => e.txt);
+  assert.deepEqual(coups.slice(0, 3), ['B subit 15 dégâts', 'B subit 15 dégâts', 'B subit 10 dégâts']);
+  assert.equal(lignes(r, e => e.k === 'equipement_fin' && e.c === 0 && e.r === 'used').length, 1, 'elle s\'use');
+});
+
+test('équipement : une protection encaisse X dégâts au total, puis cède', () => {
+  const r = combat([C('A', 1, SOLIDE, { passif: { type: 'equipement', emplacement: 'protection', val: 25 } })], [C('B', 10, SOLIDE)], { regles: { maxTours: 10, maxProlong: 0 } });
+  const abs = lignes(r, e => e.k === 'equipement_absorbe' && e.c === 0);
+  assert.equal(abs.reduce((n, e) => n + e.n, 0), 25);
+  assert.equal(lignes(r, e => e.k === 'equipement_fin' && e.c === 0 && e.r === 'spent').length, 1);
+});
+
+test('équipement : un nouvel objet remplace l\'ancien du même emplacement', () => {
+  const r = combat([C('A', 10, SOLIDE, { passif: { type: 'equipement', emplacement: 'arme', val: 2 } }), MAG('Épée', { type: 'equipement', emplacement: 'arme', val: 7 })], [C('B', 1, SOLIDE)], { regles: { maxTours: 6, maxProlong: 0 } });
+  const l = lignes(r, e => e.k === 'equipement' && e.c === 0);
+  assert.equal(l.length, 2);
+  assert.ok(/remplace/.test(l[1].txt));
+});
+
+test('équipement : le vol fait changer l\'objet de camp', () => {
+  const r = combat([C('A', 1, SOLIDE, { passif: { type: 'equipement', emplacement: 'protection', val: 50 } })], [C('B', 1, SOLIDE, { ultime: { type: 'vol_equipement', apres_tours: 1, utilisations: 1 } })], { regles: { maxTours: 6, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'equipement_vol' && e.c === 1).length, 1);
+  assert.ok(lignes(r, e => e.k === 'equipement' && e.c === 1 && e.s === 'protection').length > 0, 'B la porte');
+});
+
+test('équipement : la forge peut améliorer une arme portée', () => {
+  let vu = false;
+  for (let seed = 1; seed <= 20 && !vu; seed++) {
+    const r = combat([C('A', 10, SOLIDE, { passif: { type: 'forge', tours: 1 } }), MAG('Épée', { type: 'equipement', emplacement: 'arme', val: 10 })], [C('B', 1, SOLIDE)], { seed, regles: { maxTours: 8, maxProlong: 0 } });
+    const f = lignes(r, e => e.k === 'equipement_forge' && e.c === 0);
+    if (f.length) { vu = true; assert.ok(f[0].n > f[0].de); }
+  }
+  assert.ok(vu);
+});
+
+test('forge de création : elle peut se créer un équipement', () => {
+  let vu = false;
+  for (let seed = 1; seed <= 30 && !vu; seed++) {
+    const r = combat([C('A', 10, 1000, { passif: { type: 'forge_creation', tours: 1 } })], [C('B', 1, SOLIDE)], { seed, regles: { maxTours: 4, maxProlong: 0 } });
+    vu = lignes(r, e => e.k === 'equipement' && e.c === 0 && e.f === 1).length > 0;
+  }
+  assert.ok(vu);
 });

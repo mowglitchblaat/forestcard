@@ -26,6 +26,7 @@
 //     magic or trap is drawn. A replaced magic's effects are undone. A forged trap gets a condition
 //     drawn from a short list, and one trigger.
 
+import { forgeableItems, forgeItem, itemOf, wear } from './equipment.ts';
 import { emit, id, opponent, raw, roll, round, type Combat } from '../combat/combat.ts';
 import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
 import { applyEffect } from '../combat/effects.ts';
@@ -336,11 +337,16 @@ export function forge(c: Combat, o: Side): void {
   const targets = [fighterTarget(c, o), magicTarget(c, o), trapTarget(c, o)].filter(
     (t): t is Target => !!t,
   );
-  if (!targets.length) {
+  // its weapon and protection are targets too (mechanics/equipment.ts); without, as before
+  const items = forgeableItems(o);
+  if (!targets.length && !items.length) {
     emit(c, { type: 'forgeIdle', side: id(c, o) });
     return;
   }
-  forgeTarget(c, o, targets[Math.floor(c.random() * targets.length)] as Target);
+  const pick = Math.floor(c.random() * (targets.length + items.length));
+  const item = items[pick - targets.length];
+  if (item) forgeItem(c, o, item);
+  else forgeTarget(c, o, targets[pick] as Target);
 }
 
 // A forge of o's own fighter only (a living weapon set on fire). False: it cannot be forged now.
@@ -373,6 +379,11 @@ const trapSpent = (s: Side, c: Combat) => {
 
 export function forgeCreation(c: Combat, o: Side): void {
   if (o.hp <= 0) return;
+  // one chance in three: an equipment (decided by the author, December 3, 2026)
+  if (c.random() < 1 / 3) {
+    forgeEquipment(c, o);
+    return;
+  }
   const x = opponent(c, o);
   const m = magicSpent(o);
   const t = trapSpent(o, c);
@@ -432,6 +443,31 @@ export function forgeCreation(c: Combat, o: Side): void {
     });
   }
   c.sides.forEach((s) => (s.cardActivated = 1));
+}
+
+// The creation forge makes an equipment: one of the game's (an equipment effect of its existing
+// magic and trap cards, so that it shows with its drawing), else a plain weapon or protection.
+function forgeEquipment(c: Combat, o: Side): void {
+  const found: EffectData[] = [];
+  const walk = (e: unknown): void => {
+    if (!e || typeof e !== 'object') return;
+    if (Array.isArray(e)) return e.forEach(walk);
+    const q = e as EffectData;
+    if (q.type === 'equipement') found.push(q);
+    walk((q as { effet?: unknown }).effet);
+  };
+  (c.rules.forgeCartes ?? []).forEach((k) => walk(k?.effet));
+  const e: EffectData = found.length
+    ? (found[Math.floor(c.random() * found.length)] as EffectData)
+    : c.random() < 0.5
+      ? {
+          type: 'equipement',
+          emplacement: 'arme',
+          val: 3 + Math.floor(c.random() * 4),
+          durabilite: 4,
+        }
+      : { type: 'equipement', emplacement: 'protection', val: 15 + Math.floor(c.random() * 16) };
+  wear(c, o, itemOf(e), true);
 }
 
 // The creation forge forges one of the game's existing cards: a copy of it (its own identity in this

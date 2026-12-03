@@ -36,6 +36,9 @@ const OPTION_LABELS: Record<string, string> = {
   pictogramme: 'Aucun dessin (pictogramme)',
   'larve-mille-vies': 'Larve de Mille-Vies',
   zombie: 'Zombie',
+  arme: 'Arme',
+  protection: 'Protection',
+  hasard: 'Au hasard',
   pv_max: 'Ses PV max sont au moins égaux au seuil',
   degats_infliges: 'Il a déjà infligé au moins le seuil en dégâts (total)',
 };

@@ -32,6 +32,7 @@ import { dropTexture } from '../kit/draw.ts';
 import { bloodSpurt } from './blood.ts';
 import { beltKey, CombatBelts } from './belts.ts';
 import { CombatSummons, creatureKey } from './summons.ts';
+import { CombatEquipment } from './equipment.ts';
 import { liveNumbers, type LiveNumbers, type NumbersStyle } from './live-numbers.ts';
 import { LegacyCanvas } from '../original/fx.ts';
 import { legacyEffects } from '../original/effects.ts';
@@ -767,6 +768,8 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
       : null;
   // the summoned creatures: small cards on the terrain (scenes/summons.ts)
   const summons = new CombatSummons({ parent: scene, resolution, textures: ctx.deps.textures });
+  // the fighters' weapon and protection: badges on their card's inner edge (scenes/equipment.ts)
+  const equipment = new CombatEquipment({ parent: scene, resolution });
   let pseudos: string[] = [];
 
   async function play(l: CombatLine): Promise<void> {
@@ -816,6 +819,7 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
     }
     await mechanics(l);
     await summons.line(l);
+    await equipment.line(l);
     const s = l.c === null ? null : sides[l.c];
     const f = s?.fighter;
     switch (l.t) {
