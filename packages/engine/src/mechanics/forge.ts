@@ -380,12 +380,24 @@ const trapSpent = (s: Side, c: Combat) => {
 export function forgeCreation(c: Combat, o: Side): void {
   if (o.hp <= 0) return;
   // one chance in three: an equipment (decided by the author, December 3, 2026), if it can forge one
-  if (c.random() < 1 / 3 && forgeEquipment(c, o)) return;
-  const x = opponent(c, o);
+  // It forges what it can without crushing anything (decided by the author, December 3, 2026): a
+  // magic where its magic is spent, a trap where its trap is, an equipment when it may forge one.
+  // Its magic and trap both in place (active or waiting): an equipment; none it may forge either:
+  // nothing this turn (the forge stays cold).
   const m = magicSpent(o);
   const t = trapSpent(o, c);
+  const equip = canForgeEquipment(c, o);
+  if (equip && (!(m || t) || c.random() < 1 / 3)) {
+    forgeEquipment(c, o);
+    return;
+  }
+  if (!m && !t) {
+    emit(c, { type: 'forgeIdle', side: id(c, o) });
+    return;
+  }
+  const x = opponent(c, o);
   const kind: 'magie' | 'piege' =
-    m !== t ? (m ? 'magie' : 'piege') : c.random() < 0.5 ? 'magie' : 'piege';
+    m && t ? (c.random() < 0.5 ? 'magie' : 'piege') : m ? 'magie' : 'piege';
   const existing = (c.rules.forgeCartes ?? []).filter((k) => k && k.type === kind && k.effet);
   if (existing.length) {
     forgeExisting(c, o, kind, existing, kind === 'magie' ? !m : !t);
@@ -450,12 +462,20 @@ export function forgeCreation(c: Combat, o: Side): void {
 // With the Arsenal (107-arsenal-forgerons-rarete.sql): only its active items that one of o's cards
 // in play (fighter, magic, trap) is allowed to forge (`forgeurs`; none ticked: nobody), drawn by
 // their rarity's weight. None: false, the forge makes a magic or a trap instead.
+// The Arsenal's items o may forge: active, one of its cards in play ticked.
+function forgeableArsenal(c: Combat, o: Side) {
+  const mine = [o.fighter, o.magic, o.trap].map((k) => String(k?.id ?? '')).filter(Boolean);
+  return (c.rules.arsenal ?? []).filter(
+    (k) => k.actif !== false && (k.forgeurs ?? []).some((f) => mine.includes(String(f))),
+  );
+}
+// Can o forge an equipment? Without the Arsenal, always (an item of the game, or a plain one).
+const canForgeEquipment = (c: Combat, o: Side): boolean =>
+  !c.rules.arsenal || forgeableArsenal(c, o).length > 0;
+
 function forgeEquipment(c: Combat, o: Side): boolean {
   if (c.rules.arsenal) {
-    const mine = [o.fighter, o.magic, o.trap].map((k) => String(k?.id ?? '')).filter(Boolean);
-    const allowed = c.rules.arsenal.filter(
-      (k) => k.actif !== false && (k.forgeurs ?? []).some((f) => mine.includes(String(f))),
-    );
+    const allowed = forgeableArsenal(c, o);
     if (!allowed.length) return false;
     // its rarity's weight (the database gives it as text: "0.5"); none: 1
     const weight = (k: (typeof allowed)[number]) => {

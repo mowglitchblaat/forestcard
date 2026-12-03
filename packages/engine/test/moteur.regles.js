@@ -2814,3 +2814,18 @@ test('arsenal : le poids de rareté venu de la base en texte (« 0.5 ») pèse b
   }
   assert.ok(commun > 10 && leg <= 2, `commun ${commun}, légendaire ${leg}`);
 });
+
+test('forge de création : magie et piège en place, rien à forger → la forge reste froide (elle n\'écrase rien)', () => {
+  const deck = [C('A', 10, 1000, { id: 42, passif: { type: 'forge_creation', tours: 1 } }), MAG('Aura', { type: 'atq_mod', cible: 'soi', val: 1 }), PIE('Veille', { type: 'proprio_pv_sous', seuilpv: 1 }, { type: 'soin', val: 1 })];
+  const r = combat(deck, [C('B', 1, SOLIDE)], { regles: { maxTours: 4, maxProlong: 0, arsenal: [] } });
+  assert.equal(lignes(r, e => e.k === 'forge_creation').length, 0, 'rien n\'est remplacé');
+  assert.ok(lignes(r, e => /plus rien n'est à forger/.test(e.txt)).length > 0, 'la forge reste froide');
+});
+
+test('forge de création : magie et piège en place, un équipement possible → elle forge l\'équipement', () => {
+  const arsenal = [{ id: 1, nom: 'Marteau', emplacement: 'arme', val: 3, actif: true, forgeurs: [42] }];
+  const deck = [C('A', 10, 1000, { id: 42, passif: { type: 'forge_creation', tours: 1 } }), MAG('Aura', { type: 'atq_mod', cible: 'soi', val: 1 }), PIE('Veille', { type: 'proprio_pv_sous', seuilpv: 1 }, { type: 'soin', val: 1 })];
+  const r = combat(deck, [C('B', 1, SOLIDE)], { regles: { maxTours: 4, maxProlong: 0, arsenal } });
+  assert.equal(lignes(r, e => e.k === 'forge_creation').length, 0);
+  assert.ok(lignes(r, e => e.k === 'equipement' && e.f === 1).length > 0);
+});
