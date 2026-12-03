@@ -41,7 +41,7 @@ export const FOOTER_VIEWS: PlayerView[] = ['regles'];
 export const ADMIN_GROUPS: NavGroup<AdminView>[] = [
   {
     label: 'Admin · Contenu',
-    views: ['cartes', 'collections', 'raretes', 'effets', 'boosters', 'dos', 'arsenal'],
+    views: ['cartes', 'collections', 'raretes', 'effets', 'boosters', 'dos', 'arsenal', 'test'],
   },
   { label: 'Admin · Joueurs', views: ['joueurs', 'cadeaux'] },
   { label: 'Admin · Tournois', views: ['tournois', 'recompenses'] },

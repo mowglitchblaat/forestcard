@@ -53,6 +53,7 @@ export const ADMIN_VIEWS = {
   cadeaux: 'Cadeaux',
   dos: 'Dos de cartes',
   arsenal: '\u{1F5E1}\u{FE0F} Arsenal',
+  test: '\u{1F9EA} Combat de test',
   reglages: 'Réglages',
   joueurs: 'Joueurs',
   tournois: '\u{1F396}\u{FE0F} Tournois',

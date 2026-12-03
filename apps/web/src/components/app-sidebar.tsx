@@ -99,6 +99,7 @@ const ADMIN_ICONS: Record<AdminView, LucideIcon> = {
   cadeaux: ICONS.gifts,
   dos: ICONS.backs,
   arsenal: ICONS.arsenal,
+  test: ICONS.testCombat,
   reglages: ICONS.settings,
   joueurs: ICONS.players,
   tournois: ICONS.tournaments,
