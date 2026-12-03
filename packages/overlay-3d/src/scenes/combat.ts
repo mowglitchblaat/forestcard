@@ -869,7 +869,8 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
       sync(l);
       if (l.t === 'debut') {
         pseudos = l.players.map((p) => p.pseudo);
-        belts?.show(pseudos);
+        // a title fight waits for its opening (the banner, the belts clamping on)
+        await belts?.show(pseudos);
       }
       return;
     }
