@@ -1126,7 +1126,7 @@ export class CombatTerrain {
         knot.y = 70 + len * u;
         box.alpha = Math.min(1, u * 3);
       },
-      'in-cubic',
+      (u) => u * u * u,
       box,
     );
     detach(
