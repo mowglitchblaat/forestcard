@@ -1,0 +1,3640 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier des cartes · Forest Card</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#12121a;--pn:#1c1b26;--ln:#2e2b3d;--tx:#ecebf3;--mu:#a19fb3;--ac:#7c3aed}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#2a1f45 0,transparent 60%),var(--bg);color:var(--tx);font:15px/1.45 system-ui,"Segoe UI",sans-serif;min-height:100vh}
+header{padding:18px 22px 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+header h1{margin:0;font-size:24px;letter-spacing:.3px}header p{margin:0;color:var(--mu);font-size:13px;max-width:760px}
+.wrap{display:grid;grid-template-columns:minmax(260px,400px) 1fr;gap:22px;padding:14px 22px 40px;max-width:1240px}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}}
+.vue{position:sticky;top:14px;align-self:start;display:flex;flex-direction:column;gap:10px}
+.vue canvas{width:100%;height:auto;border-radius:16px;background:repeating-conic-gradient(#1d1c27 0 25%,#17161f 0 50%) 50%/22px 22px;box-shadow:0 14px 40px #000a;touch-action:none;cursor:grab}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.pn h2{margin:0 0 10px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mu);font-weight:700}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}
+label.ck{flex-direction:row;align-items:center;gap:8px;color:var(--tx)}
+input,select,textarea,button{font:inherit;color:var(--tx);background:#14131c;border:1px solid var(--ln);border-radius:9px;padding:8px 10px}
+input[type=range]{padding:0;accent-color:#a78bfa}input[type=checkbox]{accent-color:#a78bfa;width:16px;height:16px}
+textarea{resize:vertical;min-height:46px}
+button{cursor:pointer;background:#24222f}button:hover{border-color:#8b5cf6}
+button.pr{background:var(--ac);border-color:var(--ac);font-weight:600}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:560px){.g3,.g4{grid-template-columns:1fr 1fr}}
+.st{display:flex;flex-direction:column;gap:10px}
+.ln{border:1px solid var(--ln);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;background:#17161f}
+.ln .tp{display:grid;grid-template-columns:1fr 170px 34px;gap:6px;align-items:center}
+.ln .tg{font-size:11px;color:var(--mu);display:flex;justify-content:space-between}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.hint{font-size:12px;color:var(--mu)}
+</style>
+</head>
+<body>
+<header><h1>🎨 Atelier des cartes</h1><p>Le même composeur que l'admin, pour tester une carte : dessin seul, cadre, écriteau, explications et chiffres. Charge une carte du jeu pour partir de ses effets, ou écris tes lignes à la main. Rien n'est enregistré dans le jeu : tu télécharges les images.</p></header>
+<div class="wrap">
+ <div class="vue">
+  <canvas id="cpv" width="400" height="556"></canvas>
+  <div class="btns"><button class="pr" id="dlA">⬇️ Carte avec chiffres</button><button id="dlS">⬇️ Carte pour le combat (sans chiffres)</button></div>
+  <span class="hint" id="info">Ajoute un dessin seul pour voir la carte se composer. Glisse-le dans l'aperçu pour le placer ; molette pour zoomer.</span>
+ </div>
+ <div>
+  <div class="pn"><h2>Carte</h2><div class="st">
+   <label>Partir d'une carte du jeu (facultatif)<select id="charger"><option value="">— cartes en cours de chargement… —</option></select></label>
+   <div class="g4"><label>Type<select id="type"><option value="combattant">Combattant</option><option value="magie">Magie</option><option value="piege">Piège</option></select></label>
+    <label>Rareté<select id="rar"><option value="ggez">GGEZ</option><option value="legendaire" selected>Légendaire</option><option value="epique">Épique</option><option value="rare">Rare</option><option value="commun">Commune</option></select></label>
+    <label class="sta">ATQ<input id="atq" type="number"></label><label class="sta">PV<input id="pv" type="number"></label></div>
+  </div></div>
+
+  <div class="pn"><h2>Écriture</h2><div class="st">
+   <div id="lignes" class="st"></div>
+   <div class="btns"><button id="add">+ Ajouter une ligne</button></div>
+   <span class="hint">Combattant : la 1re ligne est l'ultime si tu coches la case. Magie et piège : le texte va dans la zone libre du cadre, sous le dessin.</span>
+  </div></div>
+
+  <div class="pn"><h2>Dessin</h2><div class="st">
+   <label>Dessin seul (sans cadre, ni écriteau, ni chiffres)<input id="dessin" type="file" accept="image/*"></label>
+   <label>Zoom<input id="cz" type="range" min="50" max="300" value="100"></label>
+   <div class="g2"><label>Largeur (étirer / resserrer)<input id="csx" type="range" min="50" max="200" value="100"></label><label>Hauteur (étirer / aplatir)<input id="csy" type="range" min="50" max="200" value="100"></label></div>
+   <div class="btns"><button id="crz">↺ Remettre le dessin d'origine</button></div>
+  </div></div>
+
+  <div class="pn"><h2>Style</h2><div class="st">
+   <div class="g2"><label>Police de l'écriteau<select id="cpol"></select></label>
+    <label>Passifs<select id="csty"><option value="pastille">Pastilles</option><option value="texte">Texte coloré</option></select></label></div>
+   <div class="g3"><label>Taille du texte<input id="ctai" type="range" min="60" max="140" value="100"></label><label>Position verticale<input id="cdec" type="range" min="-300" max="300" value="0"></label><label>Marge de l'écriteau<input id="cmar" type="range" min="10" max="160" value="55"></label></div>
+   <label class="ck"><input type="checkbox" id="cda" checked> Ultime en italique rouge sombre (la DA des cartes)</label>
+   <label class="ck"><input type="checkbox" id="clu"> Lueur rouge sur l'ultime</label>
+   <label class="ck"><input type="checkbox" id="cex" checked> Explications des compétences sous chaque titre</label>
+   <label>Taille des explications<input id="cdt" type="range" min="60" max="160" value="100"></label>
+  </div></div>
+ </div>
+</div>
+<script>
+/* FX: descriptions des effets, générées par apps/site (ne pas modifier ici) */
+var SiteDescribe = (function(exports) {
+
+Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
+//#region ../../packages/engine/src/model/levels.ts
+	const DEFAULT_LEVELS = {
+		poison: [
+			4,
+			8,
+			14
+		],
+		saignement: [
+			3,
+			5,
+			8
+		],
+		saignementSoin: [
+			25,
+			50,
+			75
+		],
+		brulure: [
+			2,
+			4,
+			7
+		],
+		calcination: 100,
+		fatigue: [
+			15,
+			30,
+			50
+		],
+		fractureChance: [
+			15,
+			30,
+			50
+		],
+		fractureAtq: [
+			10,
+			20,
+			30
+		],
+		glas: [
+			5,
+			8,
+			12
+		],
+		gel: [
+			20,
+			50,
+			50
+		],
+		gelEclat: 20,
+		malediction: 3,
+		faiblesse: 25,
+		faiblesseTours: 2,
+		critique: 50,
+		foudre: 40,
+		embrasementAtq: 30,
+		embrasementCalcination: 10,
+		fureurPct: 5,
+		fureurMax: 50,
+		sangsue: [
+			20,
+			35,
+			50
+		],
+		injection: 50,
+		surchargeAuto: 10,
+		surchargeAtq: 40,
+		surchargeEnchainement: 60,
+		accumulateurCharges: 3,
+		accumulateurBonus: 50,
+		brisure: 2,
+		etreinte: 1,
+		visee: 50,
+		forgeMax: 3,
+		forgeStatMin: 10,
+		forgeStatMax: 20,
+		forgeValeurMin: 10,
+		forgeValeurMax: 25,
+		forgeChanceMin: 3,
+		forgeChanceMax: 8,
+		forgePlafondChance: 90,
+		forgeDeclenchement: 15,
+		filsSeuil: 5,
+		filsPas: 15,
+		filsCout: 10
+	};
+	const MAX_LEVEL = 3;
+	function nearestLevel(row, v) {
+		if (!(v > 0)) return 1;
+		let best = 1;
+		let gap = Infinity;
+		row.forEach((x, i) => {
+			const g = Math.abs(x - v);
+			if (g < gap) {
+				gap = g;
+				best = i + 1;
+			}
+		});
+		return best;
+	}
+	const num = (v) => {
+		const n = parseFloat(String(v));
+		return Number.isFinite(n) ? n : 0;
+	};
+	function explicitLevel(v) {
+		const n = parseInt(String(v), 10);
+		return n >= 1 && n <= 3 ? n : 0;
+	}
+	function legacyLevel(kind, e) {
+		const d = DEFAULT_LEVELS;
+		switch (kind) {
+			case "poison": return nearestLevel(d.poison, num(e.degtour));
+			case "saignement": return nearestLevel(d.saignement, num(e.pctpv));
+			case "brulure": return nearestLevel(d.brulure, num(e.pctpv));
+			case "fatigue": return nearestLevel(d.fatigue, num(e.fatval));
+			case "fracture": return nearestLevel(d.fractureChance, num(e.fchance));
+			case "glas": return nearestLevel(d.glas, num(e.glasv));
+		}
+	}
+	const levelOf = (kind, e) => explicitLevel(e.niveau) || legacyLevel(kind, e);
+	function rageFatigueLevel(e) {
+		const set = explicitLevel(e.fatniv);
+		if (set) return set;
+		const bonus = num(e.ragev);
+		return bonus <= 5 ? 1 : bonus <= 12 ? 2 : 3;
+	}
+
+//#endregion
+//#region ../../packages/engine/src/mechanics/breath.ts
+	const ELEMENTS$1 = [
+		"brulure",
+		"gel",
+		"malediction",
+		"poison",
+		"saignement",
+		"fatigue"
+	];
+	const BREATH_ELEMENTS = [...ELEMENTS$1, "foudre"];
+
+//#endregion
+//#region ../../packages/engine/src/mechanics/power.ts
+	const AMOUNTS = [
+		"val",
+		"degtour",
+		"eclat",
+		"degfrac",
+		"ragev",
+		"sval",
+		"pctriposte",
+		"bonus",
+		"patq",
+		"ppv",
+		"pctatq",
+		"pctcrit",
+		"tntdeg",
+		"pctmax",
+		"matq",
+		"mpv"
+	];
+	/** Whether a factor changes the effect at all: it has an amount (in it or one of its bricks). */
+	function hasAmounts(e) {
+		if (!e) return false;
+		if (e.briques?.some((b) => hasAmounts(b))) return true;
+		return AMOUNTS.some((key) => {
+			const v = Number(e[key]);
+			return e[key] !== "" && e[key] != null && Number.isFinite(v) && v !== 0;
+		});
+	}
+
+//#endregion
+//#region ../../packages/engine/src/combat/state.ts
+	const customStunChance = (e) => (e.chance == null || e.chance === "") && e.val != null && e.val !== "" ? e.val : e.chance;
+	const isCustomStun = (e) => !!e && typeof e.type === "string" && e.type.indexOf("perso_") === 0 && /etourd/.test(e.type);
+	const canonEffect = (e) => isCustomStun(e) ? {
+		...e,
+		type: "etourdir_effet",
+		chance: customStunChance(e)
+	} : e;
+	const canonPassive = (p) => isCustomStun(p) ? {
+		...p,
+		type: "etourdir",
+		chance: customStunChance(p)
+	} : p;
+
+//#endregion
+//#region ../../packages/engine/src/mechanics/skin.ts
+	const SKIN_STATUSES = [
+		"brulure",
+		"saignement",
+		"gel",
+		"poison",
+		"malediction",
+		"fracture",
+		"foudre"
+	];
+
+//#endregion
+//#region ../../packages/engine/src/model/types.ts
+	const NEW_TRAP_CONDITIONS = [
+		"adv_magie",
+		"adv_critique",
+		"adv_bloque",
+		"proprio_annule",
+		"adv_survit",
+		"adv_purifie",
+		"proprio_statuts",
+		"adv_statuts",
+		"proprio_statut_max",
+		"adv_atq_hausse",
+		"proprio_fils",
+		"adv_forge",
+		"adv_entree",
+		"proprio_pv_sur",
+		"adv_rate",
+		"proprio_affaibli",
+		"terrain_change",
+		"adv_controle",
+		"proprio_detone",
+		"proprio_magie_perdue",
+		"premier_coup"
+	];
+	const TRAP_CONDITION_TYPES = [
+		"adv_attaque",
+		"adv_ultime",
+		"proprio_pv_sous",
+		"adv_pv_bas",
+		"adv_soigne",
+		"proprio_soigne",
+		"proprio_meurt",
+		"proprio_statut",
+		"adv_statut",
+		"proprio_esquive",
+		"adv_esquive",
+		"proprio_attaque",
+		"proprio_coup_fort",
+		"adv_piege",
+		"tour_n",
+		"proprio_bloque",
+		"proprio_ultime",
+		...NEW_TRAP_CONDITIONS
+	];
+
+//#endregion
+//#region ../../packages/engine/src/mechanics/triggers.ts
+	const fact = (kind) => (e) => ({
+		kind,
+		who: e.side
+	});
+	const TRIGGER_FACT = {
+		combatStarted: null,
+		turnStarted: (e) => ({
+			kind: "turn",
+			who: e.side,
+			turn: e.turn
+		}),
+		overtimeStarted: null,
+		fighterEntered: fact("enter"),
+		fighterExhausted: null,
+		combatEnded: null,
+		magicRevealed: null,
+		magicCancelled: fact("magicLost"),
+		magicBack: null,
+		magicDestroyed: fact("magicLost"),
+		trapFired: fact("trap"),
+		trapNullified: null,
+		trapDestroyed: fact("trapLost"),
+		trapRearmed: null,
+		ultimateTriggered: fact("ultimate"),
+		ultimateCopied: null,
+		ultimateAlreadyHeld: null,
+		noUltimateToCopy: null,
+		ultimateStolen: null,
+		noUltimateToSteal: null,
+		ultimateReset: null,
+		theftScheduled: null,
+		magicStolen: (e) => ({
+			kind: "magicLost",
+			who: e.from
+		}),
+		trapStolen: (e) => ({
+			kind: "trapLost",
+			who: e.from
+		}),
+		magicReturned: null,
+		trapReturned: null,
+		equipped: null,
+		unknownEffect: null,
+		randomEffectDrawn: null,
+		cannotAttack: (e) => e.reason === "stunned" || e.reason === "frozen" || e.reason === "glaciation" ? {
+			kind: "cancel",
+			who: e.side
+		} : null,
+		attackCancelled: (e) => [{
+			kind: "block",
+			who: e.defender
+		}, {
+			kind: "cancel",
+			who: e.side
+		}],
+		attacked: fact("attack"),
+		extraStrike: null,
+		strike: null,
+		dodged: fact("dodge"),
+		damageReduced: fact("block"),
+		nextAttackCancelled: null,
+		nextAttackBlocked: null,
+		attackBlocked: (e) => ({
+			kind: "block",
+			who: e.defender
+		}),
+		blockRiposte: null,
+		damageDoubled: null,
+		counterPrepared: null,
+		damaged: (e) => e.amount > 0 && e.cause !== "poison" && e.cause !== "burn" && e.cause !== "bleed" && e.cause !== "storm" ? {
+			kind: "hit",
+			who: e.side,
+			amount: e.amount
+		} : null,
+		healed: fact("heal"),
+		deathAvoided: fact("avoidDeath"),
+		avoidDeathBroken: null,
+		avoidDeathGranted: null,
+		reviveGranted: null,
+		shattered: null,
+		revived: fact("revive"),
+		reviveDenied: null,
+		statChanged: (e) => e.delta < 0 ? {
+			kind: e.stat === "atq" ? "atqDown" : "maxDown",
+			who: e.side
+		} : e.delta > 0 && e.stat === "atq" ? {
+			kind: "atqUp",
+			who: e.side
+		} : null,
+		dodgeChanged: null,
+		statsSwapped: null,
+		attackAndHpSwapped: null,
+		statusEnded: null,
+		statusDispelled: null,
+		purified: (e) => e.removedSomething ? {
+			kind: "purify",
+			who: e.side
+		} : null,
+		rageStarted: fact("rage"),
+		regenStarted: null,
+		regenEnded: null,
+		curseApplied: fact("status"),
+		bleedApplied: fact("status"),
+		dotApplied: fact("status"),
+		fatigueApplied: fact("status"),
+		frozen: fact("status"),
+		frostShattered: null,
+		thawed: null,
+		fireExtinguished: null,
+		knellLaid: fact("status"),
+		knellRose: null,
+		knellReceded: null,
+		knelled: null,
+		fractured: fact("status"),
+		rooted: fact("status"),
+		rootEnded: null,
+		ultimateHeld: null,
+		contaminated: fact("status"),
+		vaporized: null,
+		layerGained: null,
+		shieldRaised: null,
+		shieldAbsorbed: null,
+		chargeGained: null,
+		seismicStrike: null,
+		criticalHit: fact("crit"),
+		updraft: null,
+		updraftEnded: null,
+		bladesLaid: null,
+		bladesStruck: null,
+		lightningMarked: null,
+		lightningStruck: null,
+		lightningBounced: null,
+		lightningFaded: null,
+		blazeStarted: null,
+		blazeEnded: null,
+		furyGiven: null,
+		furyChanged: null,
+		leechGiven: null,
+		leechEnded: null,
+		poisonLeeched: null,
+		venomInjected: null,
+		overloaded: null,
+		forged: fact("forge"),
+		threadsLaid: (e) => ({
+			kind: "threads",
+			who: e.side,
+			n: e.threads
+		}),
+		controlTaken: fact("control"),
+		puppeteerPaid: null,
+		controlEnded: null,
+		forgeIdle: null,
+		livingWeaponImmune: null,
+		livingWeaponBurned: null,
+		reconstructionFailed: null,
+		scaled: null,
+		stormStruck: null,
+		terrainChanged: (e) => ({
+			kind: "terrain",
+			who: e.by ?? -1
+		}),
+		terrainActs: null,
+		forgeCreated: null,
+		overloadEnded: null,
+		voltCharged: null,
+		discharged: null,
+		willBroken: null,
+		embraceGiven: null,
+		targetLocked: null,
+		targetKept: null,
+		weakened: fact("status"),
+		solidified: null,
+		solidBroken: null,
+		stunned: fact("status"),
+		stunResisted: null,
+		stunBlockedBySolid: null,
+		breathed: null,
+		breathResisted: null,
+		breathDodged: fact("dodge"),
+		breathBlocked: fact("block"),
+		missileFired: null,
+		missileDodged: fact("dodge"),
+		missileBlocked: fact("block"),
+		detonated: fact("detonate"),
+		statusExploded: null,
+		detonationEmpty: null,
+		detonationDampened: null,
+		attackEffectGranted: null,
+		executionPrepared: null,
+		markReceived: null,
+		marksLost: null,
+		executed: null,
+		swallowPrepared: null,
+		swallowMarkReceived: null,
+		swallowFailed: null,
+		swallowed: null,
+		statusesTransferred: null,
+		statusesShared: null,
+		distorted: null,
+		gagged: fact("status"),
+		gagSprung: null,
+		summoned: null,
+		summonRefused: null,
+		summonActed: null,
+		summonSkipped: null,
+		summonAbsorbed: null,
+		summonHurt: null,
+		summonStatus: null,
+		summonLightning: null,
+		itemWorn: null,
+		transformed: null,
+		itemAbsorbed: null,
+		equipmentAbsorbed: null,
+		equipmentBroken: null,
+		equipmentStolen: null,
+		equipmentForged: null,
+		summonEnded: null,
+		summonSacrificed: null,
+		charmed: fact("status"),
+		charmResisted: null,
+		charmBroken: null,
+		charmHeld: null,
+		skinGained: null,
+		skinContact: null,
+		skinEnded: null,
+		statusLostToSwallower: null,
+		spatOut: null,
+		digestionStarted: null,
+		transcendenceArmed: null,
+		transcendenceLost: null,
+		transcended: null,
+		programmed: null,
+		stunnedCannot: null,
+		programmingActivated: null,
+		programmedPassivesAwake: null,
+		programmedUltimateInstalled: null,
+		programmedUltimate: fact("ultimate"),
+		headshot: fact("crit"),
+		targeted: null,
+		targetMissed: null,
+		targetEnded: null,
+		mistRaised: null,
+		mistMissed: null,
+		mistBlocked: null,
+		mistReturned: null,
+		mistFaded: null,
+		parasiteLinked: fact("status"),
+		parasiteFed: null,
+		parasiteEnded: null,
+		mutated: (e) => e.level >= 3 ? {
+			kind: "mutation",
+			who: e.side
+		} : null,
+		moltStarted: fact("molt"),
+		molted: null,
+		defenseChanged: null,
+		reductionGranted: null,
+		reductionEnded: null,
+		magicDelayed: null,
+		magicActivated: null,
+		magicExpired: fact("magicEnd"),
+		stolenMagicDelayed: null,
+		stolenMagicActivated: (e) => ({
+			kind: "magicAct",
+			who: e.side
+		}),
+		trapCounted: null,
+		trapPrimed: null,
+		trapChained: null,
+		gaugeFilled: null,
+		ultimatePhase: null,
+		ultimateDesperate: null,
+		ultimateCountered: fact("ultimate"),
+		magicWaiting: null,
+		magicDormant: (e) => ({
+			kind: "magicEnd",
+			who: e.side
+		}),
+		magicSacrifice: null,
+		magicTwist: null,
+		magicPulse: (e) => ({
+			kind: "magicAct",
+			who: e.side
+		}),
+		magicScaled: null,
+		magicPhase: (e) => ({
+			kind: "magicAct",
+			who: e.side
+		}),
+		magicUnstable: null,
+		magicLocked: null,
+		magicFollows: null,
+		magicMirrored: null
+	};
+	const FACT_CONDITIONS = /* @__PURE__ */ new Set([
+		"proprio_statut",
+		"adv_statut",
+		"proprio_esquive",
+		"adv_esquive",
+		"proprio_attaque",
+		"proprio_coup_fort",
+		"adv_piege",
+		"tour_n",
+		"proprio_bloque",
+		"proprio_ultime",
+		...NEW_TRAP_CONDITIONS
+	]);
+
+//#endregion
+//#region ../../packages/describe/src/editor.ts
+	const EDITOR_FIELDS = {
+		terrain: ["Terrain invoqué (jusqu'à la fin du combat)", [
+			"orage",
+			"essaim",
+			"foret",
+			"cathedrale",
+			"lune",
+			"sakura",
+			"grimoire",
+			"theatre"
+		]],
+		ratio: ["Avalage : PV nécessaires = X × l'ATQ de la cible (3 par défaut)", "n"],
+		pctmache: ["Avalage : dégâts de chaque mâche, en % des PV de la cible (10 par défaut)", "n"],
+		machebase: ["Avalage : % calculé sur", ["max", "actuels"]],
+		repos: ["Avalage : tours de digestion sans attaquer, après 3 mâches", "n"],
+		tourdecl: ["Se déclenche au début de son X-ième tour (vide ou 1 = tout de suite)", "n"],
+		duree: ["Volée pendant X tours du voleur, puis rendue (vide ou 0 = jusqu'à la fin du combat)", "n"],
+		essais: ["Nb de tentatives (la chance est tirée jusqu'à X fois de suite, la 1re réussite suffit ; 1 par défaut)", "n"],
+		val: ["Valeur", "n"],
+		sorte: ["Invocation : sorte de créature (offensive : dégâts par tour ; protectrice : prend tous les coups visant son maître ; soutien : soigne par tour ; larve : dégâts, cumulables ; provocatrice : attire l'attaque de base et les créatures adverses)", [
+			"offensif",
+			"protecteur",
+			"soutien",
+			"larve",
+			"provocateur"
+		]],
+		emplacement: ["Équipement : emplacement (arme : +ATQ à chaque coup ; protection : encaisse des dégâts à sa place ; au hasard : parmi ceux portés)", [
+			"arme",
+			"protection",
+			"hasard"
+		]],
+		objet: ["Équipement : objet de l'Arsenal (ses valeurs et son image viennent de l'Arsenal ; vide : les valeurs ci-dessous)", "n"],
+		durabilite: ["Équipement : nombre d'attaques de l'arme avant qu'elle s'use (vide : elle ne s'use jamais)", "n"],
+		forme: ["Transformation : numéro de la forme (1 = la première de la carte ; vide : la première qu'elle peut prendre)", "n"],
+		catq: ["Invocation : ATQ de la créature (vide : la Valeur)", "n"],
+		cpv: ["Invocation : PV de la créature (vide : sans PV, elle meurt au premier coup ; avec PV, Nb de tours vide = jusqu'à sa mort ; provocatrice : 30)", "n"],
+		nbmax: ["Invocation : créatures de cette sorte au maximum dans le camp (1 par défaut, larves 3, 5 au plus)", "n"],
+		nom: ["Invocation : dessin de la créature", [
+			"pictogramme",
+			"larve-mille-vies",
+			"zombie"
+		]],
+		chaque: ["Invocation (passif) : une nouvelle créature tous les X tours (vide : non)", "n"],
+		relance: ["Invocation (passif) : une créature disparue revient après X tours (vide : non)", "n"],
+		sacrif: ["Sacrifice : ce que rapporte la créature sacrifiée", ["soin", "puissance"]],
+		conso: ["Détonation : % des dégâts restants des statuts infligés d'un coup (100 par défaut ; les statuts sont purgés dans tous les cas)", "n"],
+		bonus: ["Détonation : bonus en % sur les dégâts des statuts qui explosent (50 par défaut)", "n"],
+		recul: ["Détonation : dégâts de zone, % du souffle que le poseur prend aussi (0 = aucun)", "n"],
+		patq: ["% d'ATQ en plus (15 par défaut)", "n"],
+		mstatut: ["Missiles : statut posé par chaque explosion (le missile suivant le fait exploser)", [
+			"aucun",
+			"brulure",
+			"gel",
+			"malediction",
+			"poison",
+			"saignement",
+			"fatigue",
+			"aleatoire"
+		]],
+		statut: ["Statut infligé", [
+			"brulure",
+			"gel",
+			"malediction",
+			"poison",
+			"saignement",
+			"fatigue",
+			"foudre",
+			"aleatoire"
+		]],
+		rechance: ["Souffles en chaîne : X % de chances de souffler une fois de plus (retente, s'arrête au 1er échec)", "n"],
+		remax: ["Souffles en chaîne : souffles en plus au maximum (3 par défaut)", "n"],
+		sval: ["Ancienne valeur du statut, avant les niveaux (sinon le niveau ci-dessus ; le gel suit le tableau des niveaux)", "n"],
+		nbbloque: ["Blocage : nombre de coups bloqués, les premiers de l'attaque (vide ou 0 = toute l'attaque)", "n"],
+		riposte: ["Blocage : riposte, une fois, au 1er coup bloqué (renvoi des dégâts ou statut)", [
+			"aucune",
+			"renvoi",
+			"statut"
+		]],
+		pctriposte: ["Riposte renvoi : % des dégâts bloqués renvoyés à l'attaquant", "n"],
+		rstatut: ["Riposte statut : statut infligé à l'attaquant (valeur, tours et soins réduits : champs du statut)", [
+			"brulure",
+			"gel",
+			"malediction",
+			"poison",
+			"saignement",
+			"fatigue",
+			"etourdi",
+			"aleatoire"
+		]],
+		seuilexec: ["Seuil d'exécution : % des PV max (10 par défaut)", "n"],
+		nbmarques: ["Nombre de marques posées (3 = exécutable tout de suite)", "n"],
+		statmarque: ["Statut marquant : les dégâts de ce statut sur la carte marquée peuvent poser une marque (aucun = désactivé)", [
+			"aucun",
+			"saignement",
+			"brulure",
+			"poison",
+			"tous"
+		]],
+		chancemarque: ["Statut marquant : chance (%) de poser une marque à chaque dégât du statut", "n"],
+		ppv: ["% de PV max en plus (15 par défaut)", "n"],
+		u: ["Unité", ["pct", "pts"]],
+		tours: ["Nb de tours", "n"],
+		chance: ["Chance (%)", "n"],
+		pctmax: ["Fauche / tir laser : bonus de dégâts max, en % (100 par défaut)", "n"],
+		nbpassif: ["Programmation : nombre de programmations passives d'abord (2 par défaut)", "n"],
+		pumax: ["Programmation : utilisations max d'un ultime programmé (3 par défaut)", "n"],
+		pdmax: ["Programmation : délai max entre deux utilisations, en tours (2 par défaut)", "n"],
+		frappes: ["Nb de frappes", "n"],
+		coups: ["Nb de coups", "n"],
+		seuildeg: ["Dégâts min en un coup", "n"],
+		ntour: ["Tour du combat (1, 2, 3…)", "n"],
+		nb: ["Nombre (1 par défaut)", "n"],
+		cible: ["Cible", ["soi", "adversaire"]],
+		carte: ["Carte", ["magie", "piege"]],
+		seuil: ["Seuil (ignoré si aucune condition)", "n"],
+		seuilpv: ["Seuil (% PV)", "n"],
+		cond: ["Condition pour éviter la mort", [
+			"aucune",
+			"pv_max",
+			"degats_infliges"
+		]],
+		pct: ["% PV rendus en plus", "n"],
+		pctrev: ["% des PV max au retour", "n"],
+		val2: ["2e valeur", "n"],
+		pctatq: ["% de l'ATQ (vol de vie : de l'ATQ infligée, volé en PV · réplique sismique : de sa propre ATQ)", "n"],
+		vv1: ["Transcendance : vol de vie niveau I, en % des dégâts (10 par défaut)", "n"],
+		vv2: ["Transcendance : vol de vie niveau II (20 par défaut)", "n"],
+		vv3: ["Transcendance : vol de vie niveau III (30 par défaut)", "n"],
+		pctpv: ["% des PV max de la cible perdus par tour", "n"],
+		calcine: ["% des dégâts de brûlure retirés aux PV max (100 si vide, 0 = aucun)", "n"],
+		degtour: ["Points de dégâts par tour", "n"],
+		ciblem: ["Cible (adversaire par défaut)", ["adversaire", "soi"]],
+		max: ["Plafond de frappes en plus", "n"],
+		reducsoin: ["% de soins en moins", "n"],
+		ragev: ["Rage : dégâts en plus par coup", "n"],
+		ragetours: ["Rage : nombre de tours", "n"],
+		fatval: ["Fatigue : ATQ en moins", "n"],
+		fattours: ["Fatigue : nombre de tours", "n"],
+		nbalea: ["Nombre d'effets aléatoires tirés (1 par défaut)", "n"],
+		every: ["Agit tous les X tours", "n"],
+		fois: ["Nombre de fois (1 = une seule)", "n"],
+		annul: ["Gel : ancien réglage, remplacé par le tableau des niveaux", "n"],
+		eclat: ["Gel : ancien réglage, remplacé par le tableau des niveaux", "n"],
+		glasv: ["Glas : vitesse de l'ombre (% des PV max par tour) — ancien réglage, remplacé par le niveau", "n"],
+		niveau: ["Niveau du statut : I, II ou III (ce que fait chaque niveau se règle dans le tableau des niveaux ; posés l’un sur l’autre, les niveaux s’additionnent, III au plus)", [
+			"1",
+			"2",
+			"3"
+		]],
+		fatniv: ["Rage : niveau de la fatigue qui suit (vide = selon la rage : +5 ou moins I, jusqu’à +12 II, au-delà III)", "n"],
+		variante: ["Enracinement : épineux (chaque frappe le blesse), empoisonné (chaque frappe l’empoisonne) ou inhibiteur (pas d’ultime)", [
+			"epineux",
+			"empoisonne",
+			"inhibiteur"
+		]],
+		pstatut: ["Peau : le statut posé à qui la touche (lave = brûlure, épines = saignement, givre = gel, toxique = poison, maudite = malédiction, pierre = fracture, électrique = foudre)", [
+			"brulure",
+			"saignement",
+			"gel",
+			"poison",
+			"malediction",
+			"fracture",
+			"foudre"
+		]],
+		stours: ["Peau : tours du statut posé à l’attaquant (2 par défaut)", "n"],
+		ptours: ["Enracinement empoisonné : tours du poison posé à chaque frappe (2 par défaut)", "n"],
+		msaignniv: ["Mutation niveau II : niveau du saignement (vide ou 0 = pas de saignement)", "n"],
+		fchance: ["Chance de se blesser en attaquant (%)", "n"],
+		degfrac: ["Dégâts subis en attaquant", "n"],
+		pctcrit: ["Courant ascendant : points de puissance critique gagnés à chaque critique (10 par défaut) — le headshot, lui, prend la puissance critique commune", "n"],
+		lames: ["Cisaillement : nombre de lames d'air posées (1 par défaut ; dégâts de chaque lame = Valeur)", "n"],
+		consomme: ["Ciblage : la marque saute au premier headshot", ["oui", "non"]],
+		nbliens: ["Lien parasitaire : nombre de liens posés (1 par défaut ; chaque lien est indépendant)", "n"],
+		pctlien: ["Lien parasitaire : % des soins du porteur qui partent chez l'adversaire (50 par défaut)", "n"],
+		nbfils: ["Fils : nombre de fils posés (1 par défaut)", "n"],
+		marteau: ["Gag : chance du marteau quand il attaque (%, 30 par défaut)", "n"],
+		marteaupct: ["Gag : dégâts du marteau, en % de son ATQ (30 par défaut)", "n"],
+		tnt: ["Gag : chance de la TNT quand il lance son ultime (%, 30 par défaut)", "n"],
+		tntdeg: ["Gag : dégâts bruts de la TNT (15 par défaut)", "n"],
+		banane: ["Gag : chance de la peau de banane ou de l’enclume quand il esquive ou bloque (%, 25 par défaut)", "n"],
+		bananepct: ["Gag : dégâts de la banane ou de l’enclume, en % des dégâts évités (75 par défaut)", "n"],
+		pctctrl: ["Fils : % de chances de prendre le contrôle au seuil (20 par défaut ; + le pas par fil en plus, Réglages > Niveaux)", "n"],
+		matq: ["Mutation niveau I : ATQ en plus (unité ci-dessous)", "n"],
+		mpv: ["Mutation niveau I : PV en plus (unité ci-dessous)", "n"],
+		mreduc: ["Mutation niveau II : réduction des dégâts subis (%)", "n"],
+		msaignch: ["Mutation niveau II : chance de faire saigner à chaque coup (%, 100 si vide)", "n"],
+		msaignpct: ["Mutation niveau II : saignement, % des PV max par tour (0 = pas de saignement)", "n"],
+		msaigntours: ["Mutation niveau II : saignement, nombre de tours (2 par défaut)", "n"],
+		mesq: ["Mutation niveau III : esquive en plus (%)", "n"],
+		lientours: ["Mutation niveau III : tours du lien parasitaire sur l'adversaire (3 par défaut)", "n"],
+		mueatq: ["Mue : ATQ perdue (10 % si vide)", "n"],
+		uatq: ["Mue : unité de l'ATQ perdue", ["pct", "pts"]],
+		muepv: ["Mue : PV max perdus (10 % si vide)", "n"],
+		upv: ["Mue : unité des PV perdus", ["pct", "pts"]],
+		quand: ["Réaction : se déclenche quand la carte", ["degats", "statut"]],
+		stat: ["Réaction : stat qui augmente (ATQ, PV, esquive %, chance de bloquer un coup %, réduction des dégâts %)", [
+			"atq",
+			"pv",
+			"esquive",
+			"blocage",
+			"reduc"
+		]],
+		plafond: ["Réaction : plafond du gain total (vide ou 0 = aucun)", "n"]
+	};
+	const EDITOR_PASSIVES = {
+		equipement: [
+			"🗡️ Équipement : en entrant en jeu, s'équipe d'une arme (Valeur = ATQ en plus à chaque coup, 4 si vide) ou d'une protection (Valeur = dégâts qu'elle encaisse au total, 20 si vide) ; un nouvel objet remplace l'ancien du même emplacement",
+			"objet",
+			"emplacement",
+			"val",
+			"durabilite"
+		],
+		invocation: [
+			"🐾 Invocation de créature : en entrant en jeu, invoque X créatures (Nombre, 1 par défaut) (sorte au choix) qui agit à partir du tour suivant ; Valeur = dégâts ou soin par tour, ou absorption de la protectrice (vide : 8 / 5 / 25 / 3) ; pendant X tours (3 par défaut)",
+			"sorte",
+			"val",
+			"tours",
+			"catq",
+			"cpv",
+			"nbmax",
+			"nom",
+			"nb",
+			"chaque",
+			"relance"
+		],
+		programmation: ["⚙️ Programmation (collection mécanique) : se règle dans le cadre bleu qui apparaît juste en dessous"],
+		detonation: [
+			"Détonation : à chaque coup, X % de chances de faire exploser la brûlure, le poison et le saignement de la cible (X % de leurs dégâts restants d'un coup, + bonus %, + X dégâts bruts de l'explosion ; tue sans réanimation possible)",
+			"chance",
+			"conso",
+			"bonus",
+			"val",
+			"recul"
+		],
+		voler: [
+			"Vol de magie / de piège : au début de son X-ième tour (1er tour si vide), vole la carte choisie à l'adversaire, une fois",
+			"carte",
+			"tourdecl",
+			"duree"
+		],
+		evite_mort: ["Évite la mort une fois (reste à 1 PV et retire les statuts négatifs)"],
+		reanimation: ["Réanimation : la carte est détruite puis revient avec X % de ses PV max (une fois)", "pctrev"],
+		esquive: ["Esquive : X % de chances d'esquiver chaque attaque (plafond 75 %)", "chance"],
+		fatigue: [
+			"À X % de chances, fatigue la cible à chaque coup (niveau I, II ou III : un % de son ATQ en moins pendant X tours ; les niveaux s'additionnent)",
+			"chance",
+			"niveau",
+			"fattours"
+		],
+		aleatoire: [
+			"Effet aléatoire parmi tous les effets du jeu : X % de chances, tous les X tours (vide = chaque tour)",
+			"chance",
+			"every"
+		],
+		purification: [
+			"Purification : retire les statuts négatifs de la carte, tous les X tours (vide = chaque tour), X fois au maximum (vide = illimité)",
+			"every",
+			"fois"
+		],
+		soin_tour: [
+			"Se soigne de X chaque tour",
+			"val",
+			"u"
+		],
+		renvoi: [
+			"Renvoie X dégâts reçus",
+			"val",
+			"u"
+		],
+		atq_tours: [
+			"Augmente l'ATQ tous les X tours (nombre de fois : X au plus dans le combat, vide = sans limite)",
+			"tours",
+			"val",
+			"u",
+			"fois"
+		],
+		pv_tours: [
+			"Augmente les PV tous les X tours (nombre de fois : X au plus dans le combat, vide = sans limite)",
+			"tours",
+			"val",
+			"u",
+			"fois"
+		],
+		multi_frappe: [
+			"À X % de chances, frappe X fois par tour",
+			"chance",
+			"frappes"
+		],
+		reduc_degats: [
+			"À X % de chances, réduit les dégâts reçus de X",
+			"chance",
+			"val",
+			"u"
+		],
+		bonus_frappe: [
+			"Si frappé X fois par tour, bonus à la prochaine attaque",
+			"coups",
+			"val",
+			"u"
+		],
+		etourdir: [
+			"À X % de chances, étourdit la cible : elle saute sa prochaine attaque, ou les X prochaines si tu indiques une durée",
+			"chance",
+			"essais",
+			"tours"
+		],
+		vol_pct_atq: [
+			"À X % de chances, vole X % de l'ATQ infligée (soin)",
+			"chance",
+			"pctatq"
+		],
+		brulure: [
+			"À X % de chances, applique une brûlure de niveau I, II ou III (% des PV max par tour, qui calcine les PV max)",
+			"chance",
+			"niveau",
+			"tours"
+		],
+		poison: [
+			"À X % de chances, applique un poison de niveau I, II ou III",
+			"chance",
+			"niveau",
+			"tours"
+		],
+		malediction: [
+			"À X % de chances, maudit la cible (ATQ −3 pendant X tours ; chaque malédiction ajoute la sienne)",
+			"chance",
+			"tours"
+		],
+		enchainement: [
+			"À X % de chances, frappe une fois de plus, puis retente (s'arrête au 1er échec)",
+			"chance",
+			"max"
+		],
+		saignement: [
+			"À X % de chances, fait saigner, niveau I, II ou III (% des PV max par tour + soins réduits)",
+			"chance",
+			"niveau",
+			"tours"
+		],
+		gel: [
+			"À X % de chances, gèle la cible : +1 niveau de gel (3 niveaux : givre, gelée, glaciation)",
+			"chance",
+			"tours"
+		],
+		fracture: [
+			"À X % de chances, fracture la cible, niveau I, II ou III (chance de se blesser en attaquant, % de son ATQ)",
+			"chance",
+			"niveau",
+			"tours"
+		],
+		solidification: [
+			"À chacun de ses tours, X % de chances de se solidifier pendant X tours de l'adversaire (insensible à l'étourdissement, ne se purge pas, brisée par une fracture ; détonations et missiles ne lui font que la moitié des dégâts de statuts)",
+			"chance",
+			"tours"
+		],
+		transcendance: [
+			"Transcendance : au début de ses X-ième, 2X-ième et 3X-ième tours (X = 4 par défaut), avant son attaque, monte d'un niveau (3 niveaux) jusqu'à la fin du combat. À chaque niveau : purifiée (étourdissement compris), ATQ +X % et PV max +X % (15 % par défaut). Dès le niveau I, chaque attaque qui touche purifie l'adversaire et vole de la vie (10 / 20 / 30 % des dégâts par défaut)",
+			"tours",
+			"patq",
+			"ppv",
+			"vv1",
+			"vv2",
+			"vv3"
+		],
+		execution: [
+			"Exécution : à chaque coup, X % de chances de marquer la cible. À 3 marques, une attaque qui la laisse sous X % de ses PV max l'exécute (même si elle devait éviter la mort ; la réanimation reste possible)",
+			"chance",
+			"seuilexec",
+			"statmarque",
+			"chancemarque"
+		],
+		avalage: [
+			"Avalage : à chaque attaque réussie, X % de chances de poser 🍴 puis 🔪 ; à la 3e attaque réussie, avale la cible si ses PV actuels ≥ X × l'ATQ de la cible (sinon les marques tombent). Avalée : mâchée à chaque tour (X % de ses PV), X fois, puis recrachée ; la carte digère ensuite X tours. Pendant l'avalage personne n'attaque et tout ce qui visait la carte avalée la touche. Statuts négatifs de la cible : transmis ×1,5, une seule mâche",
+			"chance",
+			"ratio",
+			"pctmache",
+			"machebase",
+			"tours",
+			"repos"
+		],
+		glas: [
+			"À X % de chances, fait sonner le Glas de niveau I, II ou III (ombre de la mort qui avance sur sa vie)",
+			"chance",
+			"niveau"
+		],
+		headshot: ["Headshot : à X % de chances, chaque coup est un coup critique (puissance critique commune), sans tirer la chance de critique", "chance"],
+		critique: ["Coup critique : X % de chances, à chaque coup, de faire un critique (+ la puissance critique commune, un % de son ATQ)", "chance"],
+		courant_ascendant: [
+			"Courant ascendant (Vent) : à chaque critique, ce coup fait +X % de dégâts (20 par défaut) et sa puissance critique monte de X points (10 par défaut) pendant X tours (2 par défaut), cumulable X fois (3 par défaut)",
+			"val",
+			"pctcrit",
+			"tours",
+			"max"
+		],
+		foudre: ["Foudre : à X % de chances, chaque coup pose un niveau de marque de foudre (I : le prochain coup reçu est amplifié · II : l'éclair rebondit une ou deux fois au hasard sur la magie ou le piège adverses, les charge, détruit une carte déjà chargée, puis la marque revient à zéro)", "chance"],
+		cisaillement: [
+			"Cisaillement (Vent) : à X % de chances, chaque coup pose X lames d'air sur la cible (X dégâts chacune, 10 par défaut) qui frappent ensemble après X tours (2 par défaut ; esquivable)",
+			"chance",
+			"lames",
+			"val",
+			"tours"
+		],
+		lien_parasite: [
+			"Lien parasitaire : à X % de chances, chaque coup pose X liens pendant X tours (X % des soins de la cible par lien lui reviennent, et elle partage les siens ; les liens se cumulent)",
+			"chance",
+			"tours",
+			"pctlien",
+			"nbliens"
+		],
+		mutation: [
+			"Mutation insecte : +1 niveau (3 max) à chaque statut négatif reçu et après 4 tours sans statut. I : ATQ et PV en plus · II : réduction des dégâts et saignement à l'attaque · III : mue instantanée, esquive en plus et lien parasitaire sur l'adversaire (valeurs de mue vides = celles du passif Mue de la carte, sinon 10 %)",
+			"matq",
+			"mpv",
+			"u",
+			"mreduc",
+			"msaignch",
+			"msaignniv",
+			"msaigntours",
+			"mesq",
+			"lientours",
+			"pctlien",
+			"mueatq",
+			"uatq",
+			"muepv",
+			"upv"
+		],
+		mue: [
+			"Mue : déclenchée par 2 tours de suite avec un statut négatif ; 2 tours plus tard, la carte mue (statuts, marques, ciblage et lien retirés) mais perd de l'ATQ et des PV",
+			"mueatq",
+			"uatq",
+			"muepv",
+			"upv"
+		],
+		enracinement: [
+			"Enracinement : à X % de chances, chaque coup enracine la cible (épineux : chaque frappe qu’elle porte la blesse de X dégâts · empoisonné : chaque frappe l’empoisonne · inhibiteur : son ultime attend la fin)",
+			"chance",
+			"variante",
+			"tours",
+			"val",
+			"niveau",
+			"ptours"
+		],
+		sedimentation: [
+			"Sédimentation (Terre) : chaque coup reçu donne une couche de roche ; à 3 couches, un bouclier se lève (X points, ou X % de ses PV max ; 20 % si vide), qui encaisse les coups avant le blocage et les réductions",
+			"val",
+			"u"
+		],
+		replique: ["Réplique sismique (Terre) : chaque coup reçu donne une charge ; à 3 charges, la terre frappe l'attaquant (X % de son ATQ, 50 si vide ; esquivable, ce n'est pas une attaque)", "pctatq"],
+		contamination: [
+			"Contamination : à X % de chances, chaque coup contamine la cible pendant X tours (ses statuts négatifs durent un tour de plus ; avec une brûlure : vaporisation, la brûlure part et la cible est affaiblie)",
+			"chance",
+			"tours"
+		],
+		reaction: [
+			"Réaction : quand la carte subit des dégâts (ou reçoit un statut négatif), une stat au choix augmente, avec un plafond",
+			"quand",
+			"stat",
+			"val",
+			"u",
+			"plafond"
+		],
+		fureur_incandescente: ["🔥 Fureur incandescente (Feu) : chaque perte de PV donne +X % d'ATQ à ses coups (cumulable jusqu'à un plafond) ; chaque soin en retire un (valeurs dans Réglages > Niveaux)"],
+		sangsue_toxique: ["☠️ Sangsue toxique (Poison) : à chaque tic de poison de l'adversaire, récupère un % de ses dégâts selon le niveau du poison (valeurs dans Réglages > Niveaux)"],
+		forge: ["🔨 Forge : tous les X tours (2 si vide), améliore au hasard une de ses cartes (une valeur déjà inscrite ; 3 forges max par carte)", "tours"],
+		forge_creation: ["🔨 Forge de création : tous les X tours (2 si vide), forge une nouvelle magie ou un nouveau piège au hasard", "tours"],
+		terrain: ["🌍 Invocation de terrain : en entrant en jeu, la carte invoque un terrain (Orage, Essaim, Forêt, Cathédrale, Lune de sang, Sakura, Grimoire, Grand Théâtre) pour le reste du combat", "terrain"],
+		accumulateur: ["⚡ Accumulateur (Foudre) : chaque marque de foudre posée donne une charge ; à X charges, la prochaine attaque fait +X % (valeurs dans Réglages > Niveaux)"],
+		etreinte_maudite: ["💀 Étreinte maudite (Malédiction) : à chaque attaque de l'adversaire, chacune de ses malédictions lui retire X ATQ de plus, rendue avec la malédiction (valeur dans Réglages > Niveaux)"],
+		visee_maintenue: ["🎯 Visée maintenue (Ciblage) : quand un ciblage de la carte est utilisé, X % de chances de le garder pour le coup suivant, encore et encore (valeur dans Réglages > Niveaux)"],
+		charme: [
+			"💗 Charme : à X % de chances, chaque coup charme la cible pendant X tours (2 par défaut) : ses coups d’attaque de base ne font plus que 0 à 65 % de leurs dégâts",
+			"chance",
+			"tours"
+		],
+		peau: [
+			"🪨 Peau (contact) : à X % de chances (100 par défaut), chaque coup d’attaque de base reçu pose un statut à l’attaquant (ni ultime, ni souffle, ni effet : seulement le contact physique)",
+			"pstatut",
+			"chance",
+			"niveau",
+			"stours"
+		],
+		fils: [
+			"🎭 Fils (Contrôle) : à X % de chances, chaque coup pose X fils ; au seuil (5 fils), X % de chances de prendre le contrôle de la carte, + par fil en plus (seuil, pas et coût dans Réglages > Niveaux)",
+			"chance",
+			"nbfils",
+			"pctctrl"
+		],
+		gag: [
+			"🤡 Gag (Toon) : à X % de chances, chaque coup pose un gag pour X tours : son attaque peut se retourner contre lui (marteau), son ultime exploser (TNT), son esquive ou son blocage le faire glisser (banane, enclume)",
+			"chance",
+			"tours",
+			"marteau",
+			"marteaupct",
+			"tnt",
+			"tntdeg",
+			"banane",
+			"bananepct"
+		],
+		fauche: [
+			"🪓 Fauche : à X % de chances, chaque coup déchire la cible : jusqu'à +X % de dégâts selon ses PV manquants (plus elle est blessée, plus ça fait mal)",
+			"chance",
+			"pctmax"
+		],
+		laser: [
+			"🔫 Tir laser : à X % de chances, chaque coup gagne jusqu'à +X % de dégâts selon les PV restants de la cible (au max sur une cible pleine de vie)",
+			"chance",
+			"pctmax"
+		],
+		arme_vivante: ["⚔️ Arme vivante (réservé aux armes vivantes) : chaque forge de son combattant a 50 % de chances d'être double, jusqu'à 6 forges au lieu de 3 ; la brûlure la forge au lieu de la brûler (rien à 6 forges) ; insensible au saignement, au poison, au gel et à la foudre"],
+		reconstruction: ["🔧 Reconstruction : à chaque mort, 65 % de chances de se réanimer avec 70 % de ses PV max ; à chaque reconstruction, −15 points de chance (5 % min) et −10 points de PV (20 % min)"]
+	};
+	const EDITOR_ULTIMATES = {
+		equipement: [
+			"🗡️ Équipement : s'équipe d'une arme (Valeur = ATQ en plus à chaque coup, 4 si vide) ou d'une protection (Valeur = dégâts qu'elle encaisse au total, 20 si vide) ; un nouvel objet remplace l'ancien du même emplacement",
+			"objet",
+			"emplacement",
+			"val",
+			"durabilite"
+		],
+		vol_equipement: ["🗡️ Désarmement : vole l'arme ou la protection de l'adversaire (elle change de camp et remplace la sienne)", "emplacement"],
+		brise_equipement: ["🗡️ Brise-armure : brise l'arme ou la protection de l'adversaire", "emplacement"],
+		invocation: [
+			"🐾 Invocation de créature : invoque une créature (sorte au choix) qui agit à partir du tour suivant ; Valeur = dégâts ou soin par tour, ou absorption de la protectrice (vide : 8 / 5 / 25 / 3) ; pendant X tours (3 par défaut)",
+			"sorte",
+			"val",
+			"tours",
+			"catq",
+			"cpv",
+			"nbmax",
+			"nom"
+		],
+		sacrifice_invocation: [
+			"🐾 Sacrifice : sacrifie sa dernière créature invoquée ; soin : soigne X PV ; puissance : +X % sur son prochain coup",
+			"sacrif",
+			"val"
+		],
+		blesse_creatures: ["🐾 Chasse aux créatures : inflige X dégâts à chaque créature adverse", "val"],
+		tue_creature: ["🐾 Exorcisme : tue la créature adverse la plus résistante"],
+		transformation: ["🦋 Transformation : le combattant prend une de ses formes (sans attendre ses conditions)", "forme"],
+		fauche: [
+			"🪓 Fauche : un coup à part de X % de l'ATQ (100 par défaut), jusqu'à +X % selon les PV manquants de la cible",
+			"pctatq",
+			"pctmax"
+		],
+		laser: [
+			"🔫 Tir laser : un tir à part de X % de l'ATQ (100 par défaut), jusqu'à +X % selon les PV restants de la cible",
+			"pctatq",
+			"pctmax"
+		],
+		degats: ["Dégâts directs à l'adversaire", "val"],
+		voler: [
+			"Vole une magie/un piège (gardé X tours, ou tout le combat)",
+			"carte",
+			"duree"
+		],
+		detruire: ["Détruit une magie/un piège", "carte"],
+		equiper: ["Équipe une autre magie/piège du deck", "carte"],
+		soin: [
+			"Se soigne",
+			"val",
+			"u"
+		],
+		vol_vie: ["Vole de la vie", "val"],
+		echange_atq: ["Échange l'attaque avec l'adversaire"],
+		echange_pv: ["Échange les PV (et PV max) avec l'adversaire"],
+		echange_tout: ["Échange l'ATQ et les PV (et PV max) avec l'adversaire"],
+		echange_statuts: ["Échange ses statuts négatifs avec ceux de l'adversaire"],
+		partage_statuts: ["Partage ses statuts négatifs : l'adversaire en reçoit une copie"],
+		copie_statuts: ["Copie les statuts positifs de l'adversaire (renvoi, réduction, double dégâts, rage, esquive, brume, insensible aux pièges)"],
+		distorsion: ["Distorsion : retourne les bonus de l'adversaire (rage → fatigue, double dégâts → malédiction ; renvoi, réduction et esquive perdent X % (50 par défaut) ; brume et insensibilité aux pièges disparaissent)", "val"],
+		annule_attaque: ["Annule la prochaine attaque (rien ne passe)"],
+		detonation: [
+			"Détonation : fait exploser la brûlure, le poison et le saignement de l'adversaire (X % de leurs dégâts restants d'un coup, + bonus %, + X dégâts bruts de l'explosion ; tue sans réanimation possible)",
+			"conso",
+			"bonus",
+			"val",
+			"recul"
+		],
+		bloque_attaque: [
+			"Bloque la prochaine attaque (0 dégât, mais statuts et marques passent), avec riposte au choix",
+			"nbbloque",
+			"riposte",
+			"pctriposte",
+			"rstatut",
+			"niveau",
+			"sval",
+			"tours",
+			"chance"
+		],
+		double_degats: ["Double ses dégâts pendant X tours", "tours"],
+		echange_atq_def: ["Échange l'ATQ et la défense (PV) de la cible (adversaire par défaut, ou soi)", "ciblem"],
+		malediction: [
+			"Malédiction : ATQ −3 pendant X tours, puis l'ATQ revient (chaque malédiction ajoute la sienne)",
+			"ciblem",
+			"tours"
+		],
+		saignement: [
+			"Saignement niveau I, II ou III : % des PV max par tour + soins réduits, pendant X tours",
+			"ciblem",
+			"niveau",
+			"tours"
+		],
+		gel: [
+			"Gel : +1 niveau de gel (1 givre, 2 gelée, 3 glaciation), pendant X tours",
+			"ciblem",
+			"tours"
+		],
+		fracture: [
+			"Fracture niveau I, II ou III : chance de se blesser en attaquant, pendant X tours",
+			"ciblem",
+			"niveau",
+			"tours"
+		],
+		vol_ultime: ["Vole l'ultime de l'adversaire"],
+		copie_ultime: ["Copie l'ultime de l'adversaire (il le garde aussi)"],
+		soin_tours: [
+			"Régénération : soigne de X PV par tour pendant X tours",
+			"val",
+			"u",
+			"tours"
+		],
+		purification: [
+			"Purification : retire les statuts négatifs (poison, brûlure, gel, saignement, fracture, malédiction, étourdissement…) et rend l'ATQ perdu. 1re purification tout de suite, puis une tous les X tours, X fois au total",
+			"cible",
+			"every",
+			"fois"
+		],
+		reanimation: ["Réanimation : la carte est détruite puis revient avec X % de ses PV max (une fois)", "pctrev"],
+		reconstruction: ["🔧 Reconstruction (jusqu'à la fin du combat) : à chaque mort, 65 % de chances de se réanimer avec 70 % de ses PV max ; à chaque reconstruction, −15 points de chance (5 % min) et −10 points de PV (20 % min)"],
+		rage: [
+			"Rage : dégâts en plus par coup pendant X tours, puis obligatoirement une Fatigue (son niveau suit l'intensité de la rage, ou le niveau choisi)",
+			"ragev",
+			"u",
+			"ragetours",
+			"fatniv",
+			"fattours"
+		],
+		fatigue: [
+			"Fatigue niveau I, II ou III : un % de l'ATQ de la cible en moins pendant X tours (rendu à la fin) ; les niveaux s'additionnent (adversaire par défaut)",
+			"ciblem",
+			"niveau",
+			"fattours"
+		],
+		aleatoire: ["Effet aléatoire : tire au hasard un effet parmi tous ceux du jeu (valeurs adaptées aux stats)", "nbalea"],
+		atk_enchainement: [
+			"Enchaînement : X % de chances de frapper une fois de plus, puis retente (s'arrête au 1er échec)",
+			"chance",
+			"max"
+		],
+		etourdir_effet: [
+			"À X % de chances, étourdit pendant X tours (soi ou adversaire ; 100 % si la chance est vide)",
+			"ciblem",
+			"chance",
+			"essais",
+			"tours"
+		],
+		poison_effet: [
+			"Poison niveau I, II ou III, pendant X tours (soi ou adversaire)",
+			"ciblem",
+			"niveau",
+			"tours"
+		],
+		brulure_effet: [
+			"Brûlure niveau I, II ou III, pendant X tours, qui calcine les PV max (soi ou adversaire)",
+			"ciblem",
+			"niveau",
+			"tours"
+		],
+		solidification: [
+			"Solidification : X % de chances de se solidifier pendant X tours de l'adversaire (insensible à l'étourdissement, ne se purge pas, brisée par une fracture ; détonations et missiles ne lui font que la moitié des dégâts de statuts)",
+			"chance",
+			"tours"
+		],
+		transcendance: [
+			"Transcendance : au début de ses X-ième, 2X-ième et 3X-ième tours (X = 4 par défaut), avant son attaque, monte d'un niveau (3 niveaux) jusqu'à la fin du combat. À chaque niveau : purifiée (étourdissement compris), ATQ +X % et PV max +X % (15 % par défaut). Dès le niveau I, chaque attaque qui touche purifie l'adversaire et vole de la vie (10 / 20 / 30 % des dégâts par défaut)",
+			"tours",
+			"patq",
+			"ppv",
+			"vv1",
+			"vv2",
+			"vv3"
+		],
+		execution: [
+			"Exécution : à chaque coup, X % de chances de marquer la cible. À 3 marques, une attaque qui la laisse sous X % de ses PV max l'exécute (même si elle devait éviter la mort ; la réanimation reste possible)",
+			"chance",
+			"seuilexec",
+			"statmarque",
+			"chancemarque"
+		],
+		missiles: [
+			"Missiles : tire X missiles ; chacun EXPLOSE : X dégâts bruts + fait détoner la brûlure, le poison et le saignement de la cible (X % de leurs dégâts restants, + bonus %), puis peut poser un statut que le missile suivant fera exploser. Une carte tuée par l'explosion ne se réanime pas",
+			"frappes",
+			"val",
+			"conso",
+			"bonus",
+			"recul",
+			"mstatut",
+			"chance",
+			"niveau",
+			"sval",
+			"tours"
+		],
+		souffle: [
+			"Souffle élémentaire : inflige X dégâts, puis X % de chances d'infliger le statut choisi, ou un statut au hasard à chaque souffle (valeur et durée réglables ; pour le saignement, soins réduits de X % ; foudre : un niveau de marque de foudre). Option : souffles en chaîne",
+			"val",
+			"statut",
+			"chance",
+			"niveau",
+			"sval",
+			"tours",
+			"rechance",
+			"remax"
+		],
+		atk_avalage: [
+			"Avalage (attaque de base) : donne la capacité d'avaler — 🍴 puis 🔪 à chaque attaque réussie (X % de chances), avalage à la 3e (mêmes règles que le passif)",
+			"chance",
+			"ratio",
+			"pctmache",
+			"machebase",
+			"tours",
+			"repos"
+		],
+		marque_avalage: ["Avalage : pose directement X marques d'avalage (🍴 puis 🔪, 2 maximum) sur l'adversaire", "nbmarques"],
+		execution_direct: [
+			"Exécution : pose directement X marques sur l'adversaire. À 3 marques, une attaque qui le laisse sous X % de ses PV max l'exécute (même s'il devait éviter la mort ; la réanimation reste possible)",
+			"nbmarques",
+			"seuilexec",
+			"statmarque",
+			"chancemarque"
+		],
+		enracinement: [
+			"Enracinement : épineux (chaque frappe que porte la cible la blesse de X dégâts), empoisonné (chaque frappe l’empoisonne) ou inhibiteur (son ultime attend la fin), pendant X tours",
+			"ciblem",
+			"variante",
+			"tours",
+			"val",
+			"niveau",
+			"ptours"
+		],
+		atk_enracinement: [
+			"Attaque de base : X % de chances d’enraciner (variante, X tours)",
+			"chance",
+			"variante",
+			"tours",
+			"val",
+			"niveau",
+			"ptours"
+		],
+		contamination: [
+			"Contamination : pendant X tours, les statuts négatifs de la cible durent un tour de plus (ceux déjà là et ceux qui arrivent) ; avec une brûlure : vaporisation (la brûlure part, la cible est affaiblie)",
+			"ciblem",
+			"tours"
+		],
+		atk_contamination: [
+			"Attaque de base : X % de chances de contaminer (X tours)",
+			"chance",
+			"tours"
+		],
+		glas_effet: [
+			"Glas niveau I, II ou III : une ombre de la mort avance sur sa vie (pas d'évite la mort ni de réanimation)",
+			"ciblem",
+			"niveau"
+		],
+		ciblage: [
+			"Ciblage : X % de chances de prendre l'adversaire pour cible pendant X tours (chaque coup sur lui est un headshot)",
+			"chance",
+			"tours",
+			"consomme"
+		],
+		brume: [
+			"Brume : X % de chances de s'entourer de brume X tours (statuts négatifs dissipés ; relancée : vent tourné, renvoie le prochain statut)",
+			"chance",
+			"tours"
+		],
+		lien_parasite: [
+			"Lien parasitaire : pose X liens sur l'adversaire pendant X tours (X % de ses soins par lien reviennent à ta carte, qui partage les siens ; les liens se cumulent)",
+			"tours",
+			"pctlien",
+			"nbliens"
+		],
+		mue_forcee: [
+			"Mue forcée : la cible (soi par défaut) mue tout de suite : statuts, marques d'exécution, ciblage et liens retirés, mais perte d'ATQ et de PV (vides = valeurs de son passif Mue, sinon 10 %)",
+			"cible",
+			"chance",
+			"mueatq",
+			"uatq",
+			"muepv",
+			"upv"
+		],
+		reduc_degats: [
+			"Réduction des dégâts : X % de chances de réduire chaque coup reçu de X (en % ou en points), pendant X tours (vide ou 0 = tout le combat)",
+			"chance",
+			"val",
+			"u",
+			"tours"
+		],
+		embrasement: ["🔥 Embrasement (Feu) : la carte s'enflamme 2 tours : ATQ en plus, chaque coup pose une brûlure I, et elle se calcine à chacun de ses tours (valeurs dans Réglages > Niveaux des statuts)"],
+		injection_virulente: ["☠️ Injection virulente (Poison) : pas de poison : pose un poison I (3 tours) ; empoisonné : son poison monte d'un niveau ; au poison III : dégâts bruts, X % des dégâts de poison restants (le poison reste)"],
+		forge: ["🔨 Forge : améliore au hasard une de ses cartes (combattant, magie ou piège encore armé) en augmentant une valeur déjà inscrite (ATQ, PV, %, chance, durée, niveau ; un piège peut gagner un déclenchement). 3 forges max par carte (valeurs dans Réglages > Niveaux)"],
+		forge_creation: ["🔨 Forge de création : forge une nouvelle magie ou un nouveau piège, avec un effet tiré au hasard ; remplace en priorité la carte épuisée"],
+		terrain: ["🌍 Invocation de terrain : invoque un terrain (Orage, Essaim, Forêt, Cathédrale, Lune de sang, Sakura, Grimoire, Grand Théâtre) pour le reste du combat", "terrain"],
+		surcharge: ["⚡ Surcharge (Foudre) : s'électrocute (X % de ses PV max), puis 2 tours : ATQ −X %, X % de chances d'enchaîner (jusqu'à 3 coups), chaque coup pose la foudre (valeurs dans Réglages > Niveaux)"],
+		brisure_volonte: ["💀 Brisure de volonté (Malédiction) : dégâts bruts = X × l'ATQ que l'adversaire a perdue aux malédictions depuis le début du combat (valeur dans Réglages > Niveaux)"],
+		verrouillage_total: ["🎯 Verrouillage total (Ciblage) : verrouille l'adversaire : les 3 prochains coups du combattant sur lui sont des headshots (sans limite de tours)"],
+		charme: [
+			"💗 Charme : X % de chances (100 par défaut) de charmer la cible pendant X tours (2 par défaut) : ses coups d’attaque de base ne font plus que 0 à 65 % de leurs dégâts",
+			"ciblem",
+			"chance",
+			"tours"
+		],
+		peau: [
+			"🪨 Peau (contact) : son combattant se couvre d’une peau pendant X tours (vide ou 0 = tout le combat) ; à X % de chances (100 par défaut), chaque coup d’attaque de base reçu pose un statut à l’attaquant",
+			"pstatut",
+			"chance",
+			"niveau",
+			"stours",
+			"tours"
+		],
+		fils: [
+			"🎭 Fils (Contrôle) : pose X fils sur l'adversaire ; au seuil (5 fils), X % de chances de prendre le contrôle de sa carte, + par fil en plus (seuil, pas et coût dans Réglages > Niveaux)",
+			"nbfils",
+			"pctctrl"
+		],
+		gag: [
+			"🤡 Gag (Toon) : pose un gag sur l’adversaire pour X tours : son attaque peut se retourner contre lui (marteau), son ultime exploser (TNT), son esquive ou son blocage le faire glisser (banane, enclume)",
+			"tours",
+			"marteau",
+			"marteaupct",
+			"tnt",
+			"tntdeg",
+			"banane",
+			"bananepct"
+		]
+	};
+	const EDITOR_MAGICS = {
+		equipement: [
+			"🗡️ Équipement : s'équipe d'une arme (Valeur = ATQ en plus à chaque coup, 4 si vide) ou d'une protection (Valeur = dégâts qu'elle encaisse au total, 20 si vide) ; un nouvel objet remplace l'ancien du même emplacement",
+			"objet",
+			"emplacement",
+			"val",
+			"durabilite"
+		],
+		vol_equipement: ["🗡️ Désarmement : vole l'arme ou la protection de l'adversaire (elle change de camp et remplace la sienne)", "emplacement"],
+		brise_equipement: ["🗡️ Brise-armure : brise l'arme ou la protection de l'adversaire", "emplacement"],
+		invocation: [
+			"🐾 Invocation de créature : invoque une créature (sorte au choix) qui agit à partir du tour suivant ; Valeur = dégâts ou soin par tour, ou absorption de la protectrice (vide : 8 / 5 / 25 / 3) ; pendant X tours (3 par défaut)",
+			"sorte",
+			"val",
+			"tours",
+			"catq",
+			"cpv",
+			"nbmax",
+			"nom"
+		],
+		sacrifice_invocation: [
+			"🐾 Sacrifice : sacrifie sa dernière créature invoquée ; soin : soigne X PV ; puissance : +X % sur son prochain coup",
+			"sacrif",
+			"val"
+		],
+		blesse_creatures: ["🐾 Chasse aux créatures : inflige X dégâts à chaque créature adverse", "val"],
+		tue_creature: ["🐾 Exorcisme : tue la créature adverse la plus résistante"],
+		transformation: ["🦋 Transformation : le combattant prend une de ses formes (sans attendre ses conditions)", "forme"],
+		fauche: [
+			"🪓 Fauche : un coup à part de X % de l'ATQ (100 par défaut), jusqu'à +X % selon les PV manquants de la cible",
+			"pctatq",
+			"pctmax"
+		],
+		laser: [
+			"🔫 Tir laser : un tir à part de X % de l'ATQ (100 par défaut), jusqu'à +X % selon les PV restants de la cible",
+			"pctatq",
+			"pctmax"
+		],
+		reconstruction: ["🔧 Reconstruction (magie : tant qu'elle est en jeu ; piège : jusqu'à la fin du combat) : à chaque mort, 65 % de chances de se réanimer avec 70 % de ses PV max ; à chaque reconstruction, −15 points de chance (5 % min) et −10 points de PV (20 % min)"],
+		atk_fauche: [
+			"🪓 Attaque de base, coup de faux : X % de chances, à chaque coup, de déchirer la cible (jusqu'à +X % selon ses PV manquants)",
+			"chance",
+			"pctmax"
+		],
+		atk_laser: [
+			"🔫 Attaque de base, tir laser : X % de chances, à chaque coup, d'un bonus laser (jusqu'à +X % selon les PV restants de la cible)",
+			"chance",
+			"pctmax"
+		],
+		voler: [
+			"Vole la magie / le piège de l'adversaire (tout de suite, ou au début de son X-ième tour)",
+			"carte",
+			"tourdecl",
+			"duree"
+		],
+		atq_mod: [
+			"Modifie l'ATQ (négatif = baisse)",
+			"cible",
+			"val",
+			"u"
+		],
+		pv_mod: [
+			"Modifie les PV max (négatif = baisse)",
+			"cible",
+			"val",
+			"u"
+		],
+		soin: [
+			"Soigne son combattant",
+			"val",
+			"u"
+		],
+		degats: ["Dégâts directs à l'adversaire", "val"],
+		echange_atq: ["Échange l'ATQ de son combattant avec celle de l'adversaire"],
+		echange_pv: ["Échange les PV (et PV max) de son combattant avec ceux de l'adversaire"],
+		echange_tout: ["Échange l'ATQ et les PV (et PV max) de son combattant avec ceux de l'adversaire"],
+		echange_statuts: ["Échange les statuts négatifs de son combattant avec ceux de l'adversaire"],
+		partage_statuts: ["Partage les statuts négatifs de son combattant : l'adversaire en reçoit une copie"],
+		copie_statuts: ["Copie les statuts positifs de l'adversaire sur son combattant (renvoi, réduction, double dégâts, rage, esquive, brume, insensible aux pièges)"],
+		distorsion: ["Distorsion : retourne les bonus de l'adversaire (rage → fatigue, double dégâts → malédiction ; renvoi, réduction et esquive perdent X % (50 par défaut) ; brume et insensibilité aux pièges disparaissent)", "val"],
+		annule_attaque: ["Annule la prochaine attaque de l'adversaire (rien ne passe)"],
+		detonation: [
+			"Détonation : fait exploser la brûlure, le poison et le saignement de l'adversaire (X % de leurs dégâts restants d'un coup, + bonus %, + X dégâts bruts de l'explosion ; tue sans réanimation possible)",
+			"conso",
+			"bonus",
+			"val",
+			"recul"
+		],
+		bloque_attaque: [
+			"Bloque la prochaine attaque de l'adversaire (0 dégât, mais statuts et marques passent), avec riposte au choix",
+			"nbbloque",
+			"riposte",
+			"pctriposte",
+			"rstatut",
+			"niveau",
+			"sval",
+			"tours",
+			"chance"
+		],
+		renvoi: [
+			"Renvoie une part des dégâts pendant X tours",
+			"val",
+			"tours"
+		],
+		insensible_piege: ["Insensible aux pièges pendant X tours", "tours"],
+		annule_magies: ["Annule la magie adverse pendant X tours (0 = jusqu'à la fin du combat)", "tours"],
+		mort_evitee: [
+			"Évite la mort si condition (reste à 1 PV, retire les statuts négatifs, une fois)",
+			"cond",
+			"seuil"
+		],
+		reanimation: ["Réanimation : la carte est détruite puis revient avec X % de ses PV max (une fois)", "pctrev"],
+		degats_tours: [
+			"Inflige X dégâts après X tours",
+			"val",
+			"tours"
+		],
+		malediction: [
+			"Malédiction : ATQ −3 pendant X tours, puis l'ATQ revient (chaque malédiction ajoute la sienne)",
+			"ciblem",
+			"tours"
+		],
+		poison_effet: [
+			"Poison niveau I, II ou III, pendant X tours (soi ou adversaire)",
+			"ciblem",
+			"niveau",
+			"tours"
+		],
+		brulure_effet: [
+			"Brûlure niveau I, II ou III, pendant X tours, qui calcine les PV max (soi ou adversaire)",
+			"ciblem",
+			"niveau",
+			"tours"
+		],
+		etourdir_effet: [
+			"À X % de chances, étourdit pendant X tours (soi ou adversaire ; 100 % si la chance est vide)",
+			"ciblem",
+			"chance",
+			"essais",
+			"tours"
+		],
+		atk_detonation: [
+			"Attaque de base : X % de chances de faire DÉTONER les statuts de la cible (brûlure, poison, saignement : X % de leurs dégâts restants d'un coup, + bonus %, + X dégâts bruts de l'explosion ; tue sans réanimation possible)",
+			"chance",
+			"conso",
+			"bonus",
+			"val",
+			"recul"
+		],
+		atk_brulure: [
+			"Attaque de base : X % de chances de brûler (niveau I, II ou III, X tours, calcine les PV max)",
+			"chance",
+			"niveau",
+			"tours"
+		],
+		atk_poison: [
+			"Attaque de base : X % de chances d'empoisonner (niveau I, II ou III, X tours)",
+			"chance",
+			"niveau",
+			"tours"
+		],
+		atk_etourdir: [
+			"Attaque de base : +X % de chances d'étourdir, pendant X attaques (1 par défaut ; s'ajoute au passif)",
+			"chance",
+			"essais",
+			"tours"
+		],
+		esquive_mod: [
+			"Modifie le % d'esquive (négatif = baisse)",
+			"cible",
+			"val"
+		],
+		soin_tours: [
+			"Régénération : soigne de X PV par tour pendant X tours",
+			"val",
+			"u",
+			"tours"
+		],
+		purification: [
+			"Purification : retire les statuts négatifs (poison, brûlure, gel, saignement, fracture, malédiction, étourdissement…) et rend l'ATQ perdu. 1re purification tout de suite, puis une tous les X tours, X fois au total",
+			"cible",
+			"every",
+			"fois"
+		],
+		rage: [
+			"Rage : dégâts en plus par coup pendant X tours, puis obligatoirement une Fatigue (son niveau suit l'intensité de la rage, ou le niveau choisi)",
+			"ragev",
+			"u",
+			"ragetours",
+			"fatniv",
+			"fattours"
+		],
+		fatigue: [
+			"Fatigue niveau I, II ou III : un % de l'ATQ de la cible en moins pendant X tours (rendu à la fin) ; les niveaux s'additionnent (adversaire par défaut)",
+			"ciblem",
+			"niveau",
+			"fattours"
+		],
+		aleatoire: ["Effet aléatoire : tire au hasard un effet parmi tous ceux du jeu (valeurs adaptées aux stats)", "nbalea"],
+		atk_fatigue: [
+			"Attaque de base : X % de chances de fatiguer (niveau I, II ou III, X tours)",
+			"chance",
+			"niveau",
+			"fattours"
+		],
+		atk_enchainement: [
+			"Attaque de base : X % de chances de frapper une fois de plus, puis retente (s'arrête au 1er échec)",
+			"chance",
+			"max"
+		],
+		atk_saignement: [
+			"Attaque de base : X % de chances de faire saigner (niveau I, II ou III, X tours)",
+			"chance",
+			"niveau",
+			"tours"
+		],
+		atk_malediction: [
+			"Attaque de base : X % de chances de maudire (ATQ −3 pendant X tours)",
+			"chance",
+			"tours"
+		],
+		atk_fracture: [
+			"Attaque de base : X % de chances de fracturer (niveau I, II ou III, X tours)",
+			"chance",
+			"niveau",
+			"tours"
+		],
+		atk_gel: [
+			"Attaque de base : X % de chances de geler (+1 niveau de gel, X tours)",
+			"chance",
+			"tours"
+		],
+		reset_ultime: ["Réinitialise l'ultime (utilisable à nouveau)", "cible"],
+		saignement: [
+			"Saignement niveau I, II ou III : % des PV max par tour + soins réduits, pendant X tours",
+			"ciblem",
+			"niveau",
+			"tours"
+		],
+		gel: [
+			"Gel : +1 niveau de gel (1 givre, 2 gelée, 3 glaciation), pendant X tours",
+			"ciblem",
+			"tours"
+		],
+		fracture: [
+			"Fracture niveau I, II ou III : chance de se blesser en attaquant, pendant X tours",
+			"ciblem",
+			"niveau",
+			"tours"
+		],
+		vol_ultime: ["Vole l'ultime de l'adversaire"],
+		copie_ultime: ["Copie l'ultime de l'adversaire (il le garde aussi)"],
+		solidification: [
+			"Solidification : X % de chances de se solidifier pendant X tours de l'adversaire (insensible à l'étourdissement, ne se purge pas, brisée par une fracture ; détonations et missiles ne lui font que la moitié des dégâts de statuts)",
+			"chance",
+			"tours"
+		],
+		programmation: [
+			"⚙️ Programmation (collection mécanique) : donne le passif Programmation à son combattant jusqu'à la fin du combat (à chaque tour, X % de chances de se programmer, 50 par défaut ; les N premières fois en passif). Tirage parmi tous les passifs et ultimes du jeu ; un ultime programmé s'installe à l'activation avec des utilisations, un délai et un déclencheur tirés au hasard",
+			"chance",
+			"nbpassif",
+			"pumax",
+			"pdmax"
+		],
+		transcendance: [
+			"Transcendance : au début de ses X-ième, 2X-ième et 3X-ième tours (X = 4 par défaut), avant son attaque, monte d'un niveau (3 niveaux) jusqu'à la fin du combat. À chaque niveau : purifiée (étourdissement compris), ATQ +X % et PV max +X % (15 % par défaut). Dès le niveau I, chaque attaque qui touche purifie l'adversaire et vole de la vie (10 / 20 / 30 % des dégâts par défaut)",
+			"tours",
+			"patq",
+			"ppv",
+			"vv1",
+			"vv2",
+			"vv3"
+		],
+		execution: [
+			"Exécution : à chaque coup, X % de chances de marquer la cible. À 3 marques, une attaque qui la laisse sous X % de ses PV max l'exécute (même si elle devait éviter la mort ; la réanimation reste possible)",
+			"chance",
+			"seuilexec",
+			"statmarque",
+			"chancemarque"
+		],
+		missiles: [
+			"Missiles : tire X missiles ; chacun EXPLOSE : X dégâts bruts + fait détoner la brûlure, le poison et le saignement de la cible (X % de leurs dégâts restants, + bonus %), puis peut poser un statut que le missile suivant fera exploser. Une carte tuée par l'explosion ne se réanime pas",
+			"frappes",
+			"val",
+			"conso",
+			"bonus",
+			"recul",
+			"mstatut",
+			"chance",
+			"niveau",
+			"sval",
+			"tours"
+		],
+		souffle: [
+			"Souffle élémentaire : inflige X dégâts, puis X % de chances d'infliger le statut choisi, ou un statut au hasard à chaque souffle (valeur et durée réglables ; pour le saignement, soins réduits de X % ; foudre : un niveau de marque de foudre). Option : souffles en chaîne",
+			"val",
+			"statut",
+			"chance",
+			"niveau",
+			"sval",
+			"tours",
+			"rechance",
+			"remax"
+		],
+		atk_avalage: [
+			"Avalage (attaque de base) : donne la capacité d'avaler — 🍴 puis 🔪 à chaque attaque réussie (X % de chances), avalage à la 3e (mêmes règles que le passif)",
+			"chance",
+			"ratio",
+			"pctmache",
+			"machebase",
+			"tours",
+			"repos"
+		],
+		marque_avalage: ["Avalage : pose directement X marques d'avalage (🍴 puis 🔪, 2 maximum) sur l'adversaire", "nbmarques"],
+		enracinement: [
+			"Enracinement : épineux (chaque frappe que porte la cible la blesse de X dégâts), empoisonné (chaque frappe l’empoisonne) ou inhibiteur (son ultime attend la fin), pendant X tours",
+			"ciblem",
+			"variante",
+			"tours",
+			"val",
+			"niveau",
+			"ptours"
+		],
+		atk_enracinement: [
+			"Attaque de base : X % de chances d’enraciner (variante, X tours)",
+			"chance",
+			"variante",
+			"tours",
+			"val",
+			"niveau",
+			"ptours"
+		],
+		contamination: [
+			"Contamination : pendant X tours, les statuts négatifs de la cible durent un tour de plus (ceux déjà là et ceux qui arrivent) ; avec une brûlure : vaporisation (la brûlure part, la cible est affaiblie)",
+			"ciblem",
+			"tours"
+		],
+		atk_contamination: [
+			"Attaque de base : X % de chances de contaminer (X tours)",
+			"chance",
+			"tours"
+		],
+		glas_effet: [
+			"Glas niveau I, II ou III : une ombre de la mort avance sur sa vie (pas d'évite la mort ni de réanimation)",
+			"ciblem",
+			"niveau"
+		],
+		atk_glas: [
+			"Attaque de base : X % de chances de faire sonner le Glas (niveau I, II ou III)",
+			"chance",
+			"niveau"
+		],
+		atk_headshot: ["Attaque de base : X % de chances de faire un headshot (coup critique, puissance critique commune)", "chance"],
+		atk_critique: ["Attaque de base : X % de chances de faire un coup critique (puissance critique commune)", "chance"],
+		cisaillement: [
+			"Cisaillement : pose X lames d'air sur l'adversaire (X dégâts chacune, 10 par défaut), qui frappent ensemble après X tours (2 par défaut ; esquivable)",
+			"lames",
+			"val",
+			"tours"
+		],
+		marque_foudre: ["Marque de foudre : pose un niveau de marque sur l'adversaire (I : son prochain coup reçu est amplifié · II : un ou deux rebonds au hasard sur sa magie ou son piège)"],
+		atk_foudre: ["Attaque de base : X % de chances, à chaque coup, de poser un niveau de marque de foudre", "chance"],
+		atk_cisaillement: [
+			"Attaque de base : X % de chances de poser X lames d'air (X dégâts chacune) qui frappent après X tours",
+			"chance",
+			"lames",
+			"val",
+			"tours"
+		],
+		brume: [
+			"Brume : X % de chances de s'entourer de brume X tours (statuts négatifs dissipés ; relancée : vent tourné, renvoie le prochain statut)",
+			"chance",
+			"tours"
+		],
+		lien_parasite: [
+			"Lien parasitaire : pose X liens sur l'adversaire pendant X tours (X % de ses soins par lien reviennent à ta carte, qui partage les siens ; les liens se cumulent)",
+			"tours",
+			"pctlien",
+			"nbliens"
+		],
+		mue_forcee: [
+			"Mue forcée : la cible (soi par défaut) mue tout de suite : statuts, marques d'exécution, ciblage et liens retirés, mais perte d'ATQ et de PV (vides = valeurs de son passif Mue, sinon 10 %)",
+			"cible",
+			"chance",
+			"mueatq",
+			"uatq",
+			"muepv",
+			"upv"
+		],
+		reduc_degats: [
+			"Réduction des dégâts : X % de chances de réduire chaque coup reçu de X (en % ou en points), pendant X tours (vide ou 0 = tout le combat)",
+			"chance",
+			"val",
+			"u",
+			"tours"
+		],
+		embrasement: ["🔥 Embrasement (Feu) : la carte s'enflamme 2 tours : ATQ en plus, chaque coup pose une brûlure I, et elle se calcine à chacun de ses tours (valeurs dans Réglages > Niveaux des statuts)"],
+		fureur_incandescente: ["🔥 Fureur incandescente (Feu) : donne la Fureur incandescente à son combattant (chaque perte de PV : +X % d'ATQ ; chaque soin en retire un). Magie : tant qu'elle agit ; piège : jusqu'à la fin du combat"],
+		sangsue_toxique: ["☠️ Sangsue toxique (Poison) : pendant X tours (2 par défaut), à chaque tic de poison de l'adversaire, son combattant récupère un % des dégâts selon le niveau du poison", "tours"],
+		injection_virulente: ["☠️ Injection virulente (Poison) : pas de poison : pose un poison I (3 tours) ; empoisonné : son poison monte d'un niveau ; au poison III : dégâts bruts, X % des dégâts de poison restants (le poison reste)"],
+		forge: ["🔨 Forge : améliore au hasard une de ses cartes (combattant, magie ou piège encore armé) en augmentant une valeur déjà inscrite (ATQ, PV, %, chance, durée, niveau ; un piège peut gagner un déclenchement). 3 forges max par carte (valeurs dans Réglages > Niveaux)"],
+		forge_creation: ["🔨 Forge de création : forge une nouvelle magie ou un nouveau piège, avec un effet tiré au hasard ; remplace en priorité la carte épuisée"],
+		miroir_magie: ["🪞 Magie miroir : copie la magie de l'adversaire et la joue comme la sienne (pas une autre magie miroir)"],
+		terrain: ["🌍 Invocation de terrain : invoque un terrain (Orage, Essaim, Forêt, Cathédrale, Lune de sang, Sakura, Grimoire, Grand Théâtre) pour le reste du combat", "terrain"],
+		surcharge: ["⚡ Surcharge (Foudre) : s'électrocute (X % de ses PV max), puis 2 tours : ATQ −X %, X % de chances d'enchaîner (jusqu'à 3 coups), chaque coup pose la foudre (valeurs dans Réglages > Niveaux)"],
+		brisure_volonte: ["💀 Brisure de volonté (Malédiction) : dégâts bruts = X × l'ATQ que l'adversaire a perdue aux malédictions depuis le début du combat (valeur dans Réglages > Niveaux)"],
+		verrouillage_total: ["🎯 Verrouillage total (Ciblage) : verrouille l'adversaire : les 3 prochains coups du combattant sur lui sont des headshots (sans limite de tours)"],
+		etreinte_maudite: ["💀 Étreinte maudite (Malédiction) : donne l'étreinte maudite à son combattant (à chaque attaque de l'adversaire, chacune de ses malédictions lui retire X ATQ de plus). Magie : tant qu'elle agit ; piège : jusqu'à la fin du combat"],
+		charme: [
+			"💗 Charme : X % de chances (100 par défaut) de charmer la cible pendant X tours (2 par défaut) : ses coups d’attaque de base ne font plus que 0 à 65 % de leurs dégâts",
+			"ciblem",
+			"chance",
+			"tours"
+		],
+		peau: [
+			"🪨 Peau (contact) : son combattant se couvre d’une peau pendant X tours (vide ou 0 = tout le combat) ; à X % de chances (100 par défaut), chaque coup d’attaque de base reçu pose un statut à l’attaquant",
+			"pstatut",
+			"chance",
+			"niveau",
+			"stours",
+			"tours"
+		],
+		atk_charme: [
+			"Attaque de base : X % de chances, à chaque coup, de charmer la cible (X tours, 2 par défaut)",
+			"chance",
+			"tours"
+		],
+		fils: [
+			"🎭 Fils (Contrôle) : pose X fils sur l'adversaire ; au seuil (5 fils), X % de chances de prendre le contrôle de sa carte, + par fil en plus (seuil, pas et coût dans Réglages > Niveaux)",
+			"nbfils",
+			"pctctrl"
+		],
+		atk_fils: [
+			"Attaque de base : X % de chances, à chaque coup, de poser X fils (contrôle au seuil : X % de chances, + par fil en plus)",
+			"chance",
+			"nbfils",
+			"pctctrl"
+		],
+		gag: [
+			"🤡 Gag (Toon) : pose un gag sur l’adversaire pour X tours : son attaque peut se retourner contre lui (marteau), son ultime exploser (TNT), son esquive ou son blocage le faire glisser (banane, enclume)",
+			"tours",
+			"marteau",
+			"marteaupct",
+			"tnt",
+			"tntdeg",
+			"banane",
+			"bananepct"
+		],
+		atk_gag: [
+			"Attaque de base : X % de chances, à chaque coup, de poser un gag (X tours ; marteau, TNT, banane)",
+			"chance",
+			"tours",
+			"marteau",
+			"marteaupct",
+			"tnt",
+			"tntdeg",
+			"banane",
+			"bananepct"
+		]
+	};
+	const EDITOR_CONDITIONS = {
+		adv_attaque: ["L'adversaire a attaqué X fois", "coups"],
+		adv_ultime: ["L'adversaire utilise son ultime"],
+		proprio_pv_sous: ["Le propriétaire passe sous X % de PV", "seuilpv"],
+		adv_pv_bas: ["L'adversaire passe sous X % de PV", "seuilpv"],
+		adv_soigne: ["L'adversaire se soigne"],
+		proprio_soigne: ["Le propriétaire se soigne"],
+		proprio_meurt: ["Le propriétaire meurt"],
+		proprio_statut: ["Le propriétaire reçoit un statut (brûlure, poison, gel…)"],
+		adv_statut: ["L'adversaire reçoit un statut"],
+		proprio_esquive: ["Le propriétaire esquive"],
+		adv_esquive: ["L'adversaire esquive"],
+		proprio_attaque: ["Le propriétaire a attaqué X fois (puis toutes les X attaques)", "coups"],
+		proprio_coup_fort: ["Le propriétaire subit au moins X dégâts en un coup", "seuildeg"],
+		proprio_bloque: ["Le propriétaire bloque une attaque"],
+		adv_piege: ["Le piège adverse se déclenche"],
+		proprio_ultime: ["Le propriétaire lance son ultime"],
+		tour_n: ["Au tour X du combat", "ntour"],
+		adv_magie: ["La magie de l'adversaire agit"],
+		adv_critique: ["L'adversaire porte un coup critique"],
+		adv_bloque: ["L'adversaire bloque une attaque"],
+		proprio_annule: ["L'attaque du propriétaire est annulée (gel, étourdissement…)"],
+		adv_survit: ["L'adversaire se réanime ou évite la mort"],
+		adv_purifie: ["L'adversaire se purifie"],
+		proprio_statuts: ["Le propriétaire porte X statuts en même temps", "nb"],
+		adv_statuts: ["L'adversaire porte X statuts en même temps", "nb"],
+		proprio_statut_max: ["Un statut du propriétaire atteint le niveau III"],
+		adv_atq_hausse: ["L'adversaire gagne de l'ATQ"],
+		proprio_fils: ["Le propriétaire porte X fils", "nb"],
+		adv_forge: ["L'adversaire se forge"],
+		adv_entree: ["Un nouveau combattant adverse entre en jeu (relais, contrôle)"],
+		proprio_pv_sur: ["Le propriétaire remonte au-dessus de X % de PV (après un soin)", "seuilpv"],
+		adv_rate: ["L'adversaire rate son attaque (esquive, annulation)"],
+		proprio_affaibli: ["Le propriétaire perd de l'ATQ ou des PV max"],
+		terrain_change: ["Le terrain change"],
+		adv_controle: ["L'adversaire prend le contrôle d'un combattant (fils)"],
+		proprio_detone: ["Une détonation explose sur le propriétaire"],
+		proprio_magie_perdue: ["La magie du propriétaire est volée, détruite ou annulée"],
+		premier_coup: ["Premier coup du combat (donné ou reçu)"]
+	};
+
+//#endregion
+//#region ../../packages/describe/src/categories.ts
+	const CATEGORY_LABELS = {
+		sang: "Saignement",
+		gel: "Gel",
+		poison: "Poison",
+		feu: "Brûlure",
+		mal: "Malédiction",
+		os: "Fracture",
+		purif: "Purification",
+		soin: "Soin / régénération",
+		etourdi: "Étourdissement",
+		esquive: "Esquive",
+		vie: "Évite la mort / réanimation",
+		frappe: "Frappes en plus",
+		defense: "Défense / renvoi",
+		echange: "Échanges de stats et de statuts",
+		ultime: "Ultime (vol, relance)",
+		degats: "Dégâts directs",
+		stat: "Modif. ATQ / PV",
+		rage: "Rage",
+		fatigue: "Fatigue",
+		glas: "Glas",
+		alea: "Effet aléatoire",
+		exec: "Exécution",
+		avale: "Avalage",
+		transc: "Transcendance",
+		solide: "Solidification",
+		prog: "Programmation",
+		deto: "Détonation / missiles",
+		cartes: "Magies et pièges (vol, destruction…)",
+		headshot: "Headshot / ciblage",
+		brume: "Brume",
+		parasite: "Lien parasitaire",
+		insecte: "Mutation / mue",
+		reaction: "Réaction",
+		racine: "Enracinement",
+		eau: "Contamination / vaporisation",
+		terre: "Sédimentation / réplique sismique",
+		vent: "Cisaillement / coups critiques",
+		foudre: "Marque de foudre",
+		forge: "Forge",
+		fils: "Fils / contrôle",
+		fauche: "Fauche",
+		laser: "Tir laser",
+		terrain: "Terrain",
+		charme: "Charme",
+		peau: "Peau / contact",
+		autre: "Autres"
+	};
+	const CATEGORY_OF = {
+		charme: "charme",
+		peau: "peau",
+		glas: "glas",
+		glas_effet: "glas",
+		saignement: "sang",
+		gel: "gel",
+		poison: "poison",
+		poison_effet: "poison",
+		brulure: "feu",
+		brulure_effet: "feu",
+		malediction: "mal",
+		fracture: "os",
+		purification: "purif",
+		soin: "soin",
+		soin_tour: "soin",
+		soin_tours: "soin",
+		vol_pct_atq: "soin",
+		vol_vie: "soin",
+		etourdir: "etourdi",
+		etourdir_effet: "etourdi",
+		esquive: "esquive",
+		esquive_mod: "esquive",
+		evite_mort: "vie",
+		mort_evitee: "vie",
+		reanimation: "vie",
+		reconstruction: "vie",
+		enchainement: "frappe",
+		multi_frappe: "frappe",
+		double_degats: "frappe",
+		bonus_frappe: "frappe",
+		renvoi: "defense",
+		reduc_degats: "defense",
+		echange_atq: "echange",
+		echange_atq_def: "echange",
+		echange_pv: "echange",
+		echange_tout: "echange",
+		echange_statuts: "echange",
+		partage_statuts: "echange",
+		copie_statuts: "echange",
+		distorsion: "echange",
+		vol_ultime: "ultime",
+		copie_ultime: "ultime",
+		reset_ultime: "ultime",
+		degats: "degats",
+		degats_tours: "degats",
+		atq_mod: "stat",
+		pv_mod: "stat",
+		atq_tours: "stat",
+		pv_tours: "stat",
+		rage: "rage",
+		fatigue: "fatigue",
+		aleatoire: "alea",
+		execution: "exec",
+		execution_direct: "exec",
+		avalage: "avale",
+		marque_avalage: "avale",
+		transcendance: "transc",
+		solidification: "solide",
+		programmation: "prog",
+		detonation: "deto",
+		missiles: "deto",
+		souffle: "degats",
+		annule_attaque: "defense",
+		bloque_attaque: "defense",
+		detruire: "cartes",
+		voler: "cartes",
+		equiper: "cartes",
+		annule_magies: "cartes",
+		insensible_piege: "cartes",
+		headshot: "headshot",
+		ciblage: "headshot",
+		brume: "brume",
+		lien_parasite: "parasite",
+		mutation: "insecte",
+		mue: "insecte",
+		mue_forcee: "insecte",
+		reaction: "reaction",
+		enracinement: "racine",
+		contamination: "eau",
+		sedimentation: "terre",
+		replique: "terre",
+		cisaillement: "vent",
+		critique: "vent",
+		courant_ascendant: "vent",
+		foudre: "foudre",
+		marque_foudre: "foudre",
+		embrasement: "feu",
+		fureur_incandescente: "feu",
+		sangsue_toxique: "poison",
+		injection_virulente: "poison",
+		surcharge: "foudre",
+		accumulateur: "foudre",
+		terrain: "terrain",
+		brisure_volonte: "mal",
+		etreinte_maudite: "mal",
+		verrouillage_total: "headshot",
+		visee_maintenue: "headshot",
+		forge: "forge",
+		forge_creation: "forge",
+		miroir_magie: "cartes",
+		arme_vivante: "forge",
+		fauche: "fauche",
+		laser: "laser",
+		fils: "fils"
+	};
+	const categoryOf = (t) => CATEGORY_OF[String(t).replace(/^atk_/, "")] || "autre";
+	const CATEGORY_STYLES = {
+		sang: {
+			background: "#b91c1c",
+			color: "#fff"
+		},
+		gel: {
+			background: "#38bdf8",
+			color: "#06283d"
+		},
+		poison: {
+			background: "#16a34a",
+			color: "#fff"
+		},
+		feu: {
+			background: "#f97316",
+			color: "#fff"
+		},
+		mal: {
+			background: "#9333ea",
+			color: "#fff"
+		},
+		os: {
+			background: "#e7dcc0",
+			color: "#4a3f22",
+			border: "1px solid #cdbf98"
+		},
+		purif: {
+			background: "#facc15",
+			color: "#3b2f00"
+		},
+		soin: {
+			background: "#4ade80",
+			color: "#052e16"
+		},
+		etourdi: {
+			background: "#eab308",
+			color: "#2f2500"
+		},
+		esquive: {
+			background: "#cbd5e1",
+			color: "#1e293b"
+		},
+		vie: {
+			background: "#14b8a6",
+			color: "#fff"
+		},
+		frappe: {
+			background: "#e11d48",
+			color: "#fff"
+		},
+		defense: {
+			background: "#92400e",
+			color: "#fff"
+		},
+		echange: {
+			background: "#3b82f6",
+			color: "#fff"
+		},
+		ultime: {
+			background: "#111827",
+			color: "#fecaca",
+			border: "1px solid #dc2626"
+		},
+		rage: {
+			background: "#7f1d1d",
+			color: "#fde047",
+			border: "1px solid #ef4444"
+		},
+		fatigue: {
+			background: "#334155",
+			color: "#cbd5e1"
+		},
+		glas: {
+			background: "#1e1b2e",
+			color: "#c4b5fd",
+			border: "1px solid #7c3aed"
+		},
+		alea: {
+			background: "linear-gradient(90deg,#f43f5e,#f59e0b,#22c55e,#3b82f6,#a855f7)",
+			color: "#fff"
+		},
+		degats: {
+			background: "#be185d",
+			color: "#fff"
+		},
+		stat: {
+			background: "#64748b",
+			color: "#fff"
+		},
+		exec: {
+			background: "#3f0d12",
+			color: "#fda4af",
+			border: "1px solid #ef4444"
+		},
+		avale: {
+			background: "#f9a8d4",
+			color: "#500724"
+		},
+		transc: {
+			background: "#fde68a",
+			color: "#78350f",
+			border: "1px solid #f59e0b"
+		},
+		solide: {
+			background: "#a8a29e",
+			color: "#1c1917"
+		},
+		prog: {
+			background: "#0e7490",
+			color: "#ecfeff"
+		},
+		deto: {
+			background: "#c2410c",
+			color: "#fff7ed"
+		},
+		cartes: {
+			background: "#4338ca",
+			color: "#e0e7ff"
+		},
+		headshot: {
+			background: "#7f1d1d",
+			color: "#fff",
+			border: "1px solid #ff3b30"
+		},
+		brume: {
+			background: "#e2e8f0",
+			color: "#334155",
+			border: "1px solid #94a3b8"
+		},
+		parasite: {
+			background: "#4a0d1c",
+			color: "#fda4af",
+			border: "1px solid #a3203f"
+		},
+		insecte: {
+			background: "#3f6212",
+			color: "#ecfccb",
+			border: "1px solid #9be15d"
+		},
+		reaction: {
+			background: "#0f766e",
+			color: "#ccfbf1"
+		},
+		racine: {
+			background: "#3f2a14",
+			color: "#d9f99d",
+			border: "1px solid #65a30d"
+		},
+		eau: {
+			background: "#0c4a6e",
+			color: "#bae6fd",
+			border: "1px solid #0ea5e9"
+		},
+		terre: {
+			background: "#57534e",
+			color: "#fde68a",
+			border: "1px solid #a16207"
+		},
+		vent: {
+			background: "#e0f2fe",
+			color: "#075985",
+			border: "1px solid #38bdf8"
+		},
+		foudre: {
+			background: "#1e1b4b",
+			color: "#fde047",
+			border: "1px solid #facc15"
+		},
+		forge: {
+			background: "#44260f",
+			color: "#fdba74",
+			border: "1px solid #ea580c"
+		},
+		fils: {
+			background: "#2e1065",
+			color: "#f5d0fe",
+			border: "1px solid #c026d3"
+		},
+		fauche: {
+			background: "#3b0a0a",
+			color: "#fecaca",
+			border: "1px solid #b91c1c"
+		},
+		laser: {
+			background: "#082f49",
+			color: "#a5f3fc",
+			border: "1px solid #22d3ee"
+		},
+		charme: {
+			background: "#500724",
+			color: "#fbcfe8",
+			border: "1px solid #ec4899"
+		},
+		peau: {
+			background: "#292524",
+			color: "#fed7aa",
+			border: "1px solid #a8a29e"
+		},
+		terrain: {
+			background: "#14532d",
+			color: "#fef3c7",
+			border: "1px solid #ca8a04"
+		},
+		autre: {
+			background: "#6b7280",
+			color: "#fff"
+		}
+	};
+
+//#endregion
+//#region ../../packages/describe/src/plaque.ts
+	const foe = (e) => e.cible === "adversaire" || e.ciblem === "adversaire";
+	const down = (e) => +e.val < 0;
+	const ROMAN$1 = [
+		"I",
+		"II",
+		"III"
+	];
+	const lv = (name, kind) => (e) => `${name} ${ROMAN$1[levelOf(kind, e) - 1]}`;
+	const ROOTS = {
+		epineux: "Enracinement épineux",
+		empoisonne: "Enracinement empoisonné",
+		inhibiteur: "Enracinement inhibiteur"
+	};
+	const TERRAINS = {
+		orage: "Terrain : Orage",
+		essaim: "Terrain : Essaim",
+		foret: "Terrain : Forêt Enchantée",
+		cathedrale: "Terrain : Cathédrale",
+		lune: "Terrain : Lune de sang",
+		sakura: "Terrain : Jardin de sakura",
+		grimoire: "Terrain : Grimoire ouvert",
+		theatre: "Terrain : Grand Théâtre"
+	};
+	const terrainLabel = (e) => TERRAINS[String(e.terrain)] ?? "Terrain";
+	const rootLabel = (e) => ROOTS[String(e.variante)] ?? "Enracinement";
+	const BREATHS = {
+		brulure: "Souffle de feu",
+		gel: "Souffle de glace",
+		malediction: "Souffle maudit",
+		poison: "Souffle empoisonné",
+		saignement: "Souffle de sang",
+		fatigue: "Souffle d'épuisement",
+		aleatoire: "Souffle élémentaire"
+	};
+	const SKIN_LABELS = {
+		brulure: "Peau de lave",
+		saignement: "Écorce d'épines",
+		gel: "Peau de givre",
+		poison: "Peau toxique",
+		malediction: "Peau maudite",
+		fracture: "Peau de pierre",
+		foudre: "Peau électrique"
+	};
+	const EFFECT_LABELS = {
+		atq_mod: (e) => foe(e) ? "Affaiblit l’ATQ" : down(e) ? "Perd de l’ATQ" : "Gagne de l’ATQ",
+		pv_mod: (e) => foe(e) ? "Affaiblit les PV" : down(e) ? "Perd des PV" : "Gagne des PV",
+		soin: () => "Soin",
+		reanimation: () => "Réanimation",
+		rage: () => "Rage",
+		fatigue: lv("Fatigue", "fatigue"),
+		aleatoire: () => "Effet aléatoire",
+		soin_tours: () => "Régénération",
+		purification: () => "Purification",
+		degats: () => "Dégâts directs",
+		vol_vie: () => "Vol de vie",
+		annule_attaque: () => "Annule l’attaque",
+		renvoi: () => "Renvoi des dégâts",
+		insensible_piege: () => "Insensible aux pièges",
+		annule_magies: () => "Annule la magie",
+		degats_tours: () => "Dégâts différés",
+		double_degats: () => "Double son ATQ",
+		echange_atq: () => "Échange d’ATQ",
+		echange_atq_def: () => "Inverse ATQ et PV",
+		echange_pv: () => "Échange de PV",
+		echange_tout: () => "Échange total",
+		echange_statuts: () => "Échange de statuts",
+		partage_statuts: () => "Partage des statuts",
+		copie_statuts: () => "Copie des statuts",
+		distorsion: () => "Distorsion",
+		malediction: () => "Malédiction",
+		saignement: lv("Saignement", "saignement"),
+		souffle: (e) => BREATHS[String(e.statut)] || "Souffle",
+		execution: () => "Exécution",
+		atk_avalage: () => "Avalage",
+		marque_avalage: () => "Avalage",
+		execution_direct: () => "Marque d’exécution",
+		transcendance: () => "Transcendance",
+		solidification: () => "Solidification",
+		gel: () => "Gel",
+		fracture: lv("Fracture", "fracture"),
+		copie_ultime: () => "Copie l’ultime",
+		vol_ultime: () => "Vole l’ultime",
+		poison_effet: lv("Poison", "poison"),
+		brulure_effet: lv("Brûlure", "brulure"),
+		etourdir_effet: () => "Étourdissement",
+		atk_fatigue: () => "Coup épuisant",
+		atk_enchainement: () => "Enchaînement",
+		atk_brulure: () => "Coup brûlant",
+		atk_poison: () => "Coup empoisonné",
+		atk_etourdir: () => "Coup étourdissant",
+		atk_saignement: () => "Coup sanglant",
+		atk_malediction: () => "Coup maudit",
+		atk_fracture: () => "Coup brise-os",
+		atk_gel: () => "Coup glacial",
+		glas_effet: lv("Glas", "glas"),
+		atk_glas: () => "Coup funèbre",
+		esquive_mod: (e) => down(e) ? "Baisse l’esquive" : "Esquive accrue",
+		reset_ultime: () => "Relance l’ultime",
+		mort_evitee: () => "Évite la mort",
+		detruire: (e) => e.carte === "piege" ? "Détruit un piège" : "Détruit une magie",
+		voler: (e) => e.carte === "piege" ? "Vole un piège" : "Vole une magie",
+		equiper: (e) => e.carte === "piege" ? "Équipe un piège" : "Équipe une magie",
+		detonation: () => "Détonation",
+		bloque_attaque: () => "Blocage",
+		missiles: () => "Missiles",
+		atk_detonation: () => "Coup détonant",
+		programmation: () => "Programmation",
+		atk_headshot: () => "Headshot",
+		ciblage: () => "Ciblage",
+		brume: () => "Brume",
+		lien_parasite: () => "Lien parasitaire",
+		mue_forcee: () => "Mue forcée",
+		reduc_degats: () => "Protection",
+		enracinement: rootLabel,
+		atk_enracinement: () => "Coup enracinant",
+		contamination: () => "Contamination",
+		atk_contamination: () => "Coup contaminant",
+		cisaillement: () => "Cisaillement",
+		atk_cisaillement: () => "Cisaillement",
+		atk_critique: () => "Coups critiques",
+		marque_foudre: () => "Marque de foudre",
+		atk_foudre: () => "Coup foudroyant",
+		embrasement: () => "Embrasement",
+		fureur_incandescente: () => "Fureur incandescente",
+		sangsue_toxique: () => "Sangsue toxique",
+		injection_virulente: () => "Injection virulente",
+		surcharge: () => "Surcharge",
+		terrain: terrainLabel,
+		forge: () => "Forge",
+		forge_creation: () => "Forge de création",
+		miroir_magie: () => "Magie miroir",
+		fils: () => "Fils",
+		atk_fils: () => "Coup marionnettiste",
+		gag: () => "Gag",
+		atk_gag: () => "Coup farceur",
+		fauche: () => "Fauche",
+		atk_fauche: () => "Coup de faux",
+		laser: () => "Tir laser",
+		atk_laser: () => "Coup laser",
+		charme: () => "Charme",
+		atk_charme: () => "Coup charmeur",
+		peau: (e) => SKIN_LABELS[String(e.pstatut)] ?? "Peau de lave",
+		invocation: () => "Invocation",
+		sacrifice_invocation: () => "Sacrifice",
+		equipement: (e) => e.emplacement === "protection" ? "Protection" : "Arme",
+		vol_equipement: () => "Désarmement",
+		brise_equipement: () => "Brise-armure",
+		blesse_creatures: () => "Chasse aux créatures",
+		tue_creature: () => "Exorcisme",
+		transformation: () => "Transformation",
+		reconstruction: () => "Reconstruction",
+		brisure_volonte: () => "Brisure de volonté",
+		verrouillage_total: () => "Verrouillage total",
+		etreinte_maudite: () => "Étreinte maudite"
+	};
+	const PASSIVE_LABELS = {
+		evite_mort: () => "Évite la mort",
+		reanimation: () => "Réanimation",
+		multi_frappe: () => "Frappes multiples",
+		enchainement: () => "Enchaînement",
+		esquive: () => "Esquive",
+		reduc_degats: () => "Réduction des dégâts",
+		renvoi: () => "Renvoi des dégâts",
+		vol_pct_atq: () => "Vol de vie",
+		etourdir: () => "Étourdissement",
+		brulure: lv("Brûlure", "brulure"),
+		poison: lv("Poison", "poison"),
+		saignement: lv("Saignement", "saignement"),
+		malediction: () => "Malédiction",
+		fracture: lv("Fracture", "fracture"),
+		gel: () => "Gel",
+		fatigue: lv("Fatigue", "fatigue"),
+		execution: () => "Marque d’exécution",
+		avalage: () => "Avalage",
+		solidification: () => "Solidification",
+		bonus_frappe: () => "Contre-attaque",
+		voler: (p) => p.carte === "piege" ? "Vole un piège" : "Vole une magie",
+		transcendance: () => "Transcendance",
+		aleatoire: () => "Passif aléatoire",
+		soin_tour: () => "Régénération",
+		atq_tours: () => "ATQ croissante",
+		pv_tours: () => "PV croissants",
+		purification: () => "Purification",
+		programmation: () => "Programmation",
+		detonation: () => "Détonation",
+		glas: lv("Glas", "glas"),
+		headshot: () => "Headshot",
+		lien_parasite: () => "Lien parasitaire",
+		mutation: () => "Mutation insecte",
+		mue: () => "Mue",
+		reaction: (p) => REACTION_LABELS[String(p.stat)] ?? "Réaction",
+		enracinement: rootLabel,
+		contamination: () => "Contamination",
+		sedimentation: () => "Sédimentation",
+		replique: () => "Réplique sismique",
+		critique: () => "Coup critique",
+		courant_ascendant: () => "Courant ascendant",
+		cisaillement: () => "Cisaillement",
+		foudre: () => "Marque de foudre",
+		fureur_incandescente: () => "Fureur incandescente",
+		sangsue_toxique: () => "Sangsue toxique",
+		accumulateur: () => "Accumulateur",
+		terrain: terrainLabel,
+		forge: () => "Forge",
+		forge_creation: () => "Forge de création",
+		fils: () => "Fils",
+		gag: () => "Gag",
+		etreinte_maudite: () => "Étreinte maudite",
+		fauche: () => "Fauche",
+		laser: () => "Tir laser",
+		charme: () => "Charme",
+		peau: (p) => SKIN_LABELS[String(p.pstatut)] ?? "Peau de lave",
+		invocation: () => "Invocation",
+		equipement: (p) => p.emplacement === "protection" ? "Protection" : "Arme",
+		arme_vivante: () => "Arme vivante",
+		reconstruction: () => "Reconstruction",
+		visee_maintenue: () => "Visée maintenue"
+	};
+	const REACTION_LABELS = {
+		atq: "Colère",
+		pv: "Carapace",
+		esquive: "Instinct",
+		blocage: "Garde",
+		reduc: "Endurcissement"
+	};
+	const adminStun = (b) => typeof b.type === "string" && b.type.indexOf("perso_") === 0 && /etourd/.test(b.type);
+	const colourOf = (b) => categoryOf(b.type === "souffle" ? b.statut : adminStun(b) ? "etourdir_effet" : b.type);
+	const bricks = (x) => !x ? [] : (x.briques ? x.briques : [x]).filter(Boolean);
+	const own = (b) => String(b.lib || b.libelle || b.type || "").split(/ ?[:(]/)[0] || "?";
+	function effectLabel(b) {
+		if (adminStun(b)) return EFFECT_LABELS.etourdir_effet(b);
+		const f = EFFECT_LABELS[String(b.type)];
+		return f ? f(b) : own(b);
+	}
+	function passiveLabel(b) {
+		const f = PASSIVE_LABELS[String(b.type)];
+		return f ? f(b) : own(b);
+	}
+	function plaqueLines(card, describe) {
+		const effectLine = (b) => ({
+			t: effectLabel(b),
+			c: colourOf(b),
+			ult: false,
+			d: describe ? describe.effect(b) : "",
+			types: [String(b.type)]
+		});
+		if (card.type === "magie") return bricks(card.effet).map(effectLine);
+		if (card.type === "piege") {
+			const trap = card.effet || {};
+			const lines = bricks(trap.effet).map(effectLine);
+			const first = lines[0];
+			if (first && describe && trap.condition) {
+				const cond = describe.condition(trap.condition);
+				first.d = [cond && `Se déclenche : ${cond}.`, first.d].filter(Boolean).join(" ");
+			}
+			return lines;
+		}
+		const lines = [];
+		const u = bricks(card.ultime);
+		if (u.length) lines.push({
+			t: u.map(effectLabel).join(" + "),
+			c: colourOf(u[0]),
+			ult: true,
+			d: describe ? u.map(describe.effect).join(" + ") : "",
+			types: u.map((b) => String(b.type))
+		});
+		const p = bricks(card.passif).map((b) => ({
+			t: passiveLabel(b),
+			c: colourOf(b),
+			ult: false,
+			d: describe ? describe.passive(b) : "",
+			types: [String(b.type)]
+		}));
+		if (p.length <= 3) lines.push(...p);
+		else for (let i = 0; i < p.length; i += 2) {
+			const [a, b] = [p[i], p[i + 1]];
+			lines.push(b ? {
+				t: `${a.t} · ${b.t}`,
+				c: a.c,
+				ult: false,
+				d: [a.d, b.d].filter(Boolean).join(" · "),
+				types: [...a.types, ...b.types]
+			} : a);
+		}
+		return lines;
+	}
+
+//#endregion
+//#region ../../packages/describe/src/index.ts
+	const SUMMON_KIND = {
+		offensif: "une créature offensive",
+		protecteur: "une créature protectrice",
+		soutien: "une créature de soutien",
+		larve: "une larve",
+		provocateur: "une créature provocatrice"
+	};
+	const SUMMON_DEFAULT = {
+		offensif: 8,
+		protecteur: 25,
+		soutien: 5,
+		larve: 3,
+		provocateur: 0
+	};
+	function summonTxt(e) {
+		const kind = SUMMON_KIND[String(e.sorte || "")] ? String(e.sorte) : "offensif";
+		const v = nz(e.val) || SUMMON_DEFAULT[kind];
+		const t = nz(e.tours) || 3;
+		const pv = nz(e.cpv) || (kind === "provocateur" ? 30 : 0);
+		if (pv > 0) {
+			const atq = nz(e.catq) || (kind === "provocateur" ? 0 : v);
+			const stats = kind === "soutien" ? `${pv} PV, soigne ${v} PV par tour` : kind === "protecteur" ? `${pv} PV, prend à la place de son maître tous les coups qui le visent` : kind === "provocateur" ? `${pv} PV, attire l'attaque de base et les créatures adverses${atq ? `, ${atq} ATQ` : ""}` : `${atq} ATQ, ${pv} PV`;
+			const lasts = nz(e.tours) ? `pendant ${trs(nz(e.tours))}` : "jusqu'à sa mort";
+			return `Invoque ${SUMMON_KIND[kind]} (${stats}) ${lasts}, à partir de son tour suivant`;
+		}
+		const what = kind === "protecteur" ? `qui encaisse ${v} dégâts à sa place (attaque de base, ultimes, magies…)` : kind === "soutien" ? `qui le soigne de ${v} PV par tour pendant ${trs(t)}` : `qui inflige ${v} dégâts par tour à l'adversaire pendant ${trs(t)}`;
+		return `Invoque ${SUMMON_KIND[kind]} ${what}, à partir de son tour suivant`;
+	}
+	function summonPassiveTxt(p) {
+		const one = summonTxt(p);
+		const n = Math.max(1, nz(p.nb));
+		const first = n > 1 ? `En entrant en jeu, ${n} fois : ${one.charAt(0).toLowerCase()}${one.slice(1)}` : `En entrant en jeu : ${one.charAt(0).toLowerCase()}${one.slice(1)}`;
+		const every = nz(p.chaque) ? ` ; une nouvelle tous les ${trs(nz(p.chaque))}` : "";
+		const back = nz(p.relance) ? ` ; une créature disparue revient après ${trs(nz(p.relance))}` : "";
+		return first + every + back;
+	}
+	function equipTxt(e) {
+		const named = typeof e.nom === "string" && e.nom && e.nom !== "pictogramme" ? ` « ${e.nom} »` : "";
+		if (e.emplacement === "protection") return `S'équipe d'une protection${named} qui encaisse ${nz(e.val) || 20} dégâts à sa place`;
+		const uses = nz(e.durabilite);
+		return `S'équipe d'une arme${named} : +${nz(e.val) || 4} ATQ à chaque coup${uses ? ` pendant ${uses} attaques` : ""}`;
+	}
+	const aimTxt = (e) => e.emplacement === "arme" ? "l'arme" : e.emplacement === "protection" ? "la protection" : "un équipement";
+	function sacrificeTxt(e) {
+		const v = nz(e.val);
+		return `Sacrifie sa dernière créature invoquée : ${e.sacrif === "puissance" ? `+${v} % de dégâts sur son prochain coup` : e.sacrif === "purge" ? "retire un statut négatif" : `soigne ${v} PV`}`;
+	}
+	const FORK = "🍴";
+	const KNIFE = "🔪";
+	const nz = (v) => +v || 0;
+	const trs = (t) => `${t} tour${t > 1 ? "s" : ""}`;
+	const sgn = (v) => (v > 0 ? "+" : "") + v;
+	const upc = (u) => u === "pct" ? " %" : "";
+	const tousT = (t) => t > 1 ? `tous les ${t} tours` : "à chaque tour";
+	const growthLimit = (p) => nz(p.fois) > 0 ? `, ${nz(p.fois)} fois au plus` : "";
+	const ciblT = (e) => (e.ciblem || e.cible) === "soi" ? "sa propre carte" : "l'adversaire";
+	const isEmpty = (v) => v == null || v === "";
+	const ROMAN = [
+		"I",
+		"II",
+		"III"
+	];
+	const roman = (n) => ROMAN[Math.min(3, Math.max(1, n)) - 1];
+	const L = DEFAULT_LEVELS;
+	const of = (row, n) => row[Math.min(3, Math.max(1, n)) - 1];
+	const poisonTxt = (e) => {
+		const n = levelOf("poison", e);
+		return `poison ${roman(n)} : ${of(L.poison, n)} dégâts par tour`;
+	};
+	const bleedTxt = (e) => {
+		const n = levelOf("saignement", e);
+		return `saignement ${roman(n)} : ${of(L.saignement, n)} % des PV max par tour, soins −${of(L.saignementSoin, n)} %`;
+	};
+	const burnTxt = (e) => {
+		const n = levelOf("brulure", e);
+		return `brûlure ${roman(n)} : ${of(L.brulure, n)} % des PV max par tour, qui calcine les PV max`;
+	};
+	const fatigueLevelTxt = (n) => `fatigue ${roman(n)} : ATQ −${of(L.fatigue, n)} %`;
+	const fatigueTxt = (e) => fatigueLevelTxt(levelOf("fatigue", e));
+	const fractureTxt = (e) => {
+		const n = levelOf("fracture", e);
+		return `fracture ${roman(n)} : ${of(L.fractureChance, n)} % de se blesser en attaquant, ${of(L.fractureAtq, n)} % de son ATQ`;
+	};
+	const frostTxt = () => `gel : ${L.gel[0]} % d'attaque annulée au premier niveau`;
+	const knellTxt = (e) => {
+		const n = levelOf("glas", e);
+		return `Glas ${roman(n)} : une ombre avance sur sa vie de ${of(L.glas, n)} % de ses PV max par tour`;
+	};
+	const curseTxt = `ATQ −${L.malediction}`;
+	const rootTxt = (e) => {
+		if (e.variante === "inhibiteur") return "enracinement inhibiteur : pas d'ultime tant qu'il dure (l'ultime attend, puis se lance)";
+		if (e.variante === "empoisonne") return `enracinement empoisonné : chaque frappe qu'elle porte l'empoisonne (poison ${roman(nz(e.niveau) || 1)}, ${trs(nz(e.ptours) || 2)})`;
+		return `enracinement épineux : chaque frappe qu'elle porte lui inflige ${isEmpty(e.val) ? 5 : nz(e.val)} dégâts`;
+	};
+	const shearTxt = (e) => {
+		const n = Math.max(1, Math.floor(nz(e.lames) || 1));
+		const d = isEmpty(e.val) ? 10 : nz(e.val);
+		return `poser ${n} lame${n > 1 ? "s" : ""} d'air sur l'adversaire, qui frappe${n > 1 ? "nt" : ""} ensemble dans ${trs(isEmpty(e.tours) ? 2 : nz(e.tours))} : ${n} × ${d} = ${n * d} dégâts (esquivable ; ni purifiée, ni prolongée)`;
+	};
+	const lightningTxt = `poser un niveau de marque de foudre sur l'adversaire (niveau I : son prochain coup reçu fait +${L.foudre} % · niveau II : l'éclair rebondit une ou deux fois au hasard sur sa magie ou son piège, les charge, et détruit une carte déjà chargée ; puis la marque revient à zéro)`;
+	const blazeTxt = `Embrasement : la carte s'enflamme pendant 2 de ses tours : ATQ +${L.embrasementAtq} %, chaque coup pose une brûlure I (2 tours), et elle se calcine (−${L.embrasementCalcination} % de ses PV max) à chacun de ses tours`;
+	const furyTxt = `Fureur incandescente : chaque perte de PV donne +${L.fureurPct} % d'ATQ à ses coups (jusqu'à +${L.fureurMax} %) ; chaque soin en retire un`;
+	const leechTxt = `Sangsue toxique : à chaque tic de poison de l'adversaire, récupère ${L.sangsue[0]} / ${L.sangsue[1]} / ${L.sangsue[2]} % de ses dégâts (poison I / II / III)`;
+	const injectionTxt = `Injection virulente : sans poison, pose un poison I (3 tours) ; empoisonné, son poison monte d'un niveau ; au poison III, dégâts bruts : ${L.injection} % des dégâts de poison restants (le poison reste)`;
+	const TERRAIN_INFO = [
+		{
+			key: "orage",
+			emoji: "⛈️",
+			nom: "l'Orage",
+			titre: "Orage",
+			camp: "les cartes au passif foudre",
+			regle: "à chaque tour, un éclair peut frapper l'un des combattants",
+			bonus: "les cartes de foudre sont insensibles aux éclairs et frappent plus fort"
+		},
+		{
+			key: "essaim",
+			emoji: "🐝",
+			nom: "l'Essaim",
+			titre: "Essaim",
+			camp: "Xénoptera",
+			regle: "à chaque tour, le combattant qui joue peut être piqué : saignement",
+			bonus: "les Xénoptera sont épargnés et frappent plus fort"
+		},
+		{
+			key: "foret",
+			emoji: "🌿",
+			nom: "la Forêt Enchantée",
+			titre: "Forêt Enchantée",
+			camp: "Basique",
+			regle: "à chaque tour, le combattant qui joue se soigne",
+			bonus: "les cartes Basique se soignent davantage"
+		},
+		{
+			key: "cathedrale",
+			emoji: "⛪",
+			nom: "la Cathédrale de programmation",
+			titre: "Cathédrale de programmation",
+			camp: "Mécanique et Technologie",
+			regle: "à chaque tour, le combattant qui joue peut lancer une programmation (la première est passive)",
+			bonus: "les cartes Mécanique et Technologie plus souvent"
+		},
+		{
+			key: "lune",
+			emoji: "🌕",
+			nom: "la Lune de sang",
+			titre: "Lune de sang",
+			camp: "Horreurs & Chasseurs",
+			regle: "à chaque tour, le combattant qui joue peut être maudit",
+			bonus: "les Horreurs & Chasseurs sont épargnés et frappent plus fort"
+		},
+		{
+			key: "sakura",
+			emoji: "🌸",
+			nom: "le Jardin de sakura",
+			titre: "Jardin de sakura",
+			camp: "Nihon Densetsu",
+			regle: "tous les combattants esquivent plus souvent",
+			bonus: "les cartes Nihon Densetsu encore plus"
+		},
+		{
+			key: "grimoire",
+			emoji: "📖",
+			nom: "le Grimoire ouvert",
+			titre: "Grimoire ouvert",
+			camp: "la Bibliothèque de l'Auteur",
+			regle: "à chaque tour, le combattant qui joue peut recevoir un effet au hasard",
+			bonus: "les cartes de la Bibliothèque de l'Auteur plus souvent"
+		},
+		{
+			key: "theatre",
+			emoji: "🎭",
+			nom: "le Grand Théâtre",
+			titre: "Grand Théâtre",
+			camp: "Marionnettia",
+			regle: "à chaque tour, un fil peut tomber des cintres sur le combattant qui joue",
+			bonus: "les cartes de Marionnettia y échappent et leurs fils prennent le contrôle plus facilement"
+		}
+	];
+	const TERRAIN_TXT = Object.fromEntries(TERRAIN_INFO.map((t) => [t.key, `${t.nom} (${t.regle} ; ${t.bonus})`]));
+	const terrainTxt = (e) => TERRAIN_TXT[String(e.terrain)] ?? "un terrain";
+	const overloadTxt = `Surcharge : s'électrocute (${L.surchargeAuto} % de ses PV max), puis pendant 2 tours : ATQ −${L.surchargeAtq} %, ${L.surchargeEnchainement} % de chances d'enchaîner (jusqu'à 3 coups), chaque coup pose la foudre`;
+	const forgeTxt = `Forge : améliore au hasard une de ses cartes (son combattant, sa magie ou son piège encore armé, ${L.forgeMax} forges max par carte) : ATQ ou PV max (+${L.forgeStatMin} à ${L.forgeStatMax} %), ou une valeur déjà inscrite (+${L.forgeValeurMin} à ${L.forgeValeurMax} %, chance +${L.forgeChanceMin} à ${L.forgeChanceMax} points, durée +1 tour, niveau +1) ; un piège peut gagner un déclenchement (${L.forgeDeclenchement} % de chances, une fois)`;
+	const forgeCreationTxt = "Forge de création : forge une nouvelle magie ou un nouveau piège (effet tiré au hasard parmi les effets du jeu), qui prend la place de la carte épuisée en priorité";
+	const willBreakTxt = `Brisure de volonté : dégâts bruts égaux à ${L.brisure} × l'ATQ que l'adversaire a perdue aux malédictions depuis le début du combat`;
+	const contaminationTxt = `contamination : ses statuts négatifs (ceux déjà là et ceux qui arrivent) durent un tour de plus ; avec une brûlure, VAPORISATION : la brûlure part en vapeur et la carte est affaiblie (dégâts reçus +${L.faiblesse} % pendant ${L.faiblesseTours} tours)`;
+	const label = (table, t) => table[t];
+	const cat = (t) => {
+		const L = label(EDITOR_MAGICS, t) || label(EDITOR_ULTIMATES, t) || label(EDITOR_PASSIVES, t);
+		return L ? L[0] : String(t || "Effet");
+	};
+	const has = (table, key) => typeof key === "string" && Object.prototype.hasOwnProperty.call(table, key);
+	const volTx = (e, pas) => {
+		const n = parseInt(String(e.tourdecl), 10) || 0;
+		const d = parseInt(String(e.duree), 10) || 0;
+		return `Vole ${e.carte === "magie" ? "la magie" : "le piège"} de l'adversaire${n > 1 ? ` au début de son ${n}e tour` : pas ? " dès son 1er tour" : ""}${d > 0 ? ` pendant ${d} tour${d > 1 ? "s" : ""} (puis la carte retourne à son propriétaire)` : pas ? " (une fois, jusqu'à la fin du combat)" : ""}`;
+	};
+	const avTxt = (q) => {
+		const n = (x) => +x || 0;
+		const c = isEmpty(q.chance) ? 100 : n(q.chance);
+		const r = isEmpty(q.ratio) ? 3 : n(q.ratio);
+		const m = isEmpty(q.pctmache) ? 10 : n(q.pctmache);
+		const t = n(q.tours) || 3;
+		const rp = n(q.repos);
+		return `${c < 100 ? `À chaque attaque réussie, ${c} % de chances de poser` : "Chaque attaque réussie pose"} ${FORK} puis ${KNIFE} ; la 3e attaque réussie ne fait pas de dégâts : elle avale la cible si ses PV actuels valent au moins ${r} × l'ATQ de la cible (sinon les marques tombent et le coup porte normalement). La carte avalée est mâchée ${t} fois (${m} % de ses PV ${q.machebase === "actuels" ? "actuels" : "max"} à chaque tour) puis recrachée${rp ? `, et la carte digère ${rp} tour${rp > 1 ? "s" : ""} sans attaquer` : ""}. Pendant l'avalage, personne n'attaque et tout ce qui visait la carte avalée la touche. Si la cible a des statuts négatifs, ils lui passent plus forts (un niveau de plus, ×1,5 pour le gel) et ×1,5 plus longs : une seule mâche, puis recrachée`;
+	};
+	const MARKING_NAMES = {
+		saignement: "de saignement",
+		brulure: "de brûlure",
+		poison: "de poison",
+		tous: "de brûlure, de poison ou de saignement"
+	};
+	const markingText = (e) => nz(e.chancemarque) > 0 && typeof e.statmarque === "string" && MARKING_NAMES[e.statmarque] ? `. Une fois marquée, chaque dégât ${MARKING_NAMES[e.statmarque]} qu'elle subit a ${nz(e.chancemarque)} % de chances de poser une marque, jusqu'à la fin du combat` : "";
+	const executionText = (e) => `${e.chance == null || e.chance === "" || +e.chance >= 100 ? "Marque la cible à chaque coup" : `À chaque coup, ${nz(e.chance)} % de chances de marquer la cible`}. À 3 marques, une attaque qui la laisse sous ${nz(e.seuilexec) || 10} % de ses PV max l'exécute (ignore « évite la mort »)${markingText(e)}`;
+	const transcendenceText = (e) => `Au début de ses tours ${nz(e.tours) || 4}, ${(nz(e.tours) || 4) * 2} et ${(nz(e.tours) || 4) * 3}, avant d'attaquer, monte d'un niveau (I, II, III) jusqu'à la fin du combat : à chaque niveau purifiée (étourdissement compris), ATQ +${isEmpty(e.patq) ? 15 : nz(e.patq)} %, PV max +${isEmpty(e.ppv) ? 15 : nz(e.ppv)} % ; ses attaques purifient l'adversaire et volent ${[
+		"vv1",
+		"vv2",
+		"vv3"
+	].map((k, i) => isEmpty(e[k]) ? [
+		10,
+		20,
+		30
+	][i] : nz(e[k])).join(" / ")} % des dégâts selon le niveau`;
+	const ROCKET = "🚀";
+	const ELEMENTS = [
+		"brulure",
+		"gel",
+		"malediction",
+		"poison",
+		"saignement",
+		"fatigue"
+	];
+	const elementText = (el, v, e) => ({
+		brulure: burnTxt({
+			niveau: e.niveau,
+			pctpv: v
+		}),
+		gel: frostTxt(),
+		malediction: `malédiction ${curseTxt}`,
+		poison: poisonTxt({
+			niveau: e.niveau,
+			degtour: v
+		}),
+		saignement: bleedTxt({
+			niveau: e.niveau,
+			pctpv: v
+		}),
+		fatigue: fatigueTxt({
+			niveau: e.niveau,
+			fatval: v
+		}),
+		foudre: "poser un niveau de marque de foudre"
+	})[el];
+	function riposteText(e) {
+		const ch = isEmpty(e.chance) ? 100 : nz(e.chance);
+		const p = ch < 100 ? `${ch} % de chances de ` : "";
+		if (e.riposte === "renvoi") return ` · riposte : ${p}renvoyer ${nz(e.pctriposte)} % des dégâts bloqués à l'attaquant`;
+		if (e.riposte !== "statut") return "";
+		const T = nz(e.tours) || 2;
+		const el = e.rstatut || "brulure";
+		const st = el === "aleatoire" ? `un statut au hasard (valeur ${nz(e.sval)})` : el === "etourdi" ? "l'étourdir" : elementText(el, nz(e.sval), e) || el;
+		return ` · riposte : ${p}${el === "etourdi" ? st : "infliger " + st} à l'attaquant pendant ${trs(T)}`;
+	}
+	function programmingText(p) {
+		const ls = (x) => !x ? [] : x.briques ? x.briques : [x];
+		const it = [...ls(p.passifs).map((q) => q.lib || q.type), ...ls(p.ultimes).map((q) => "ultime " + String(q.lib || q.type))];
+		const ch = isEmpty(p.chance) ? 50 : nz(p.chance);
+		const N = isEmpty(p.nbpassif) ? 2 : nz(p.nbpassif);
+		const um = isEmpty(p.pumax) ? 3 : Math.max(1, nz(p.pumax));
+		const dm = isEmpty(p.pdmax) ? 2 : Math.max(1, nz(p.pdmax));
+		return `Programmation : à chaque tour, ${ch} % de chances de se programmer (les ${N} premières fois en passif, puis 50 % passif / 50 % actif). Passif : acquiert au hasard ${it.length ? it.join(", ") : "un passif ou un ultime parmi tous ceux du jeu"}, qui reste en attente. Actif (jamais à vide) : les passifs programmés s'activent pour toujours, chaque ultime programmé s'installe avec ${um} utilisation${um > 1 ? "s" : ""} max, ${dm} tour${dm > 1 ? "s" : ""} de délai max et un déclencheur tirés au hasard`;
+	}
+	const pctMaxOf = (e) => nz(e.pctmax) > 0 ? nz(e.pctmax) : 100;
+	const scytheBonus = (e) => `jusqu'à +${pctMaxOf(e)} % de dégâts selon les PV manquants de la cible (plus elle est blessée, plus ça fait mal)`;
+	const laserBonus = (e) => `jusqu'à +${pctMaxOf(e)} % de dégâts selon les PV restants de la cible (au max sur une cible pleine de vie, faible sur une cible presque morte)`;
+	const scalingChance = (p) => isEmpty(p.chance) ? 100 : nz(p.chance);
+	const scalingStrikeTxt = (e) => `${nz(e.pctatq) > 0 ? nz(e.pctatq) : 100} % de son ATQ`;
+	const charmTurns = (e) => trs(Math.max(1, parseInt(String(e.tours), 10) || 2));
+	const charmTxt = (e) => `${charmTurns(e)}, ses coups d'attaque de base ne font plus que 0 à ${65} % de leurs dégâts, tirés à chaque coup`;
+	const SKIN_NAMES = {
+		brulure: "Peau de lave",
+		saignement: "Écorce d'épines",
+		gel: "Peau de givre",
+		poison: "Peau toxique",
+		malediction: "Peau maudite",
+		fracture: "Peau de pierre",
+		foudre: "Peau électrique"
+	};
+	const skinOf = (e) => SKIN_STATUSES.includes(String(e.pstatut)) ? String(e.pstatut) : "brulure";
+	const skinLaid = (e) => {
+		const k = skinOf(e);
+		const q = {
+			...e,
+			niveau: isEmpty(e.niveau) ? 1 : e.niveau
+		};
+		const T = trs(Math.max(1, parseInt(String(e.stours), 10) || 2));
+		switch (k) {
+			case "saignement": return `${bleedTxt(q)} (${T})`;
+			case "gel": return `+1 niveau de gel (${T})`;
+			case "poison": return `${poisonTxt(q)} (${T})`;
+			case "malediction": return `malédiction ${curseTxt} (${T})`;
+			case "fracture": return `${fractureTxt(q)} (${T})`;
+			case "foudre": return "un niveau de marque de foudre";
+			default: return `${burnTxt(q)} (${T})`;
+		}
+	};
+	const skinTxt = (e) => `${SKIN_NAMES[skinOf(e)]} : ${isEmpty(e.chance) ? 100 : nz(e.chance)} % de chances, à chaque coup d'attaque de base reçu (ni ultime, ni souffle, ni effet), de poser à l'attaquant ${skinLaid(e)}`;
+	const PASSIVE_TEXT = {
+		detonation: (p) => {
+			const ch = isEmpty(p.chance) ? 100 : nz(p.chance);
+			const b = isEmpty(p.bonus) ? 50 : nz(p.bonus);
+			const cs = isEmpty(p.conso) ? 100 : nz(p.conso);
+			return `${ch < 100 ? ch + " % de chances, à chaque coup, de faire" : "À chaque coup, fait"} DÉTONER la brûlure, le poison et le saignement de la cible : ${cs >= 100 ? "tous leurs dégâts restants" : cs + " % de leurs dégâts restants"} d'un coup, +${b} %${nz(p.val) ? ` et +${nz(p.val)} dégâts bruts` : ""}${nz(p.recul) ? ` (dégâts de zone : subit ${nz(p.recul)} % du souffle)` : ""} · statuts purgés · dégâts des statuts divisés par 2 contre une carte solidifiée · une carte tuée par l'explosion ne peut pas être réanimée`;
+		},
+		programmation: (p) => programmingText(p),
+		evite_mort: () => "Évite la mort une fois (reste à 1 PV, statuts négatifs retirés)",
+		voler: (p) => volTx(p, true),
+		reanimation: (p) => `Réanimation : revient avec ${nz(p.pctrev)} % de ses PV max (une fois)`,
+		esquive: (_, { c }) => `${c} % de chances d'esquiver chaque attaque`,
+		fatigue: (p, { c }) => `${c} % de chances de fatiguer la cible à chaque coup (${fatigueTxt(p)}, ${trs(nz(p.fattours) || 1)})`,
+		aleatoire: (p, { c }) => `Effet aléatoire ${tousT(nz(p.every))}${c < 100 ? ` (${c} % de chances)` : ""}`,
+		purification: (p) => `Purification : retire les statuts négatifs ${tousT(nz(p.every))}${nz(p.fois) > 0 ? ` (${p.fois} fois max)` : ""}`,
+		soin_tour: (p, { v }) => `Se soigne de ${v}${p.u === "pct" ? " % des PV max" : " PV"} à chaque tour`,
+		renvoi: (p, { v }) => p.u === "pct" ? `Renvoie ${v} % des dégâts reçus` : `Renvoie ${v} dégâts à chaque coup reçu`,
+		atq_tours: (p, { v, t }) => `ATQ +${v}${upc(p.u)} ${tousT(t)}${growthLimit(p)}`,
+		pv_tours: (p, { v, t }) => `PV max +${v}${upc(p.u)} ${tousT(t)}${growthLimit(p)}`,
+		multi_frappe: (p, { c }) => `${c} % de chances de frapper ${nz(p.frappes)} fois par tour`,
+		reduc_degats: (p, { c, v }) => `${c} % de chances de réduire les dégâts reçus de ${v}${upc(p.u)}`,
+		bonus_frappe: (p, { v }) => `S'il est frappé ${nz(p.coups) || 1} fois, sa prochaine attaque fait +${v}${upc(p.u)} de dégâts`,
+		etourdir: (p, { c, t }) => `${c} % de chances${nz(p.essais) > 1 ? ` (${p.essais} tentatives)` : ""} d'étourdir la cible ${t > 1 ? `pendant ${t} attaques` : "(elle saute sa prochaine attaque)"}`,
+		vol_pct_atq: (p, { c }) => `${c} % de chances de se soigner de ${nz(p.pctatq)} % des dégâts infligés`,
+		brulure: (p, { c, T }) => `${c} % de chances de brûler la cible (${burnTxt(p)}, ${trs(T)} ; fait fondre la glace d'un niveau)`,
+		poison: (p, { c, T }) => `${c} % de chances d'empoisonner la cible (${poisonTxt(p)}, ${trs(T)})`,
+		malediction: (_, { c, T }) => `${c} % de chances de maudire la cible (${curseTxt} pendant ${trs(T)}, puis l'ATQ revient ; chaque malédiction ajoute la sienne)`,
+		enchainement: (p, { c }) => `${c} % de chances de frapper une fois de plus, puis retente${nz(p.max) > 0 ? ` (${p.max} frappes en plus au maximum)` : ""}`,
+		saignement: (p, { c, T }) => `${c} % de chances de faire saigner la cible (${bleedTxt(p)}, ${trs(T)})`,
+		gel: (_p, { c, T }) => `${c} % de chances de geler la cible : ${frostLevels(T)}`,
+		execution: (p) => executionText(p),
+		avalage: (p) => avTxt(p),
+		transcendance: (p) => transcendenceText(p),
+		solidification: (_, { c, T }) => `À chacun de ses tours, ${c < 100 ? c + " % de chances de se solidifier" : "se solidifie"} pendant ${trs(T)} de l'adversaire (insensible à l'étourdissement, ne se purge pas, brisée par une fracture ; détonations et missiles ne lui font que la moitié des dégâts de statuts)`,
+		fracture: (p, { c, T }) => `${c} % de chances de fracturer la cible (${fractureTxt(p)}, ${trs(T)})`,
+		headshot: (p, { c }) => headshotText(p, c),
+		lien_parasite: (p, { c }) => `${c} % de chances, à chaque coup, de poser ${linksTxt(p)} sur la cible pendant ${trs(nz(p.tours) || 3)} : ${linkPct(p)} % de ses soins ${linkEach(p)}lui reviennent, et elle partage les siens de la même façon (les liens se cumulent, 100 % au plus)`,
+		mutation: (p) => mutationText(p),
+		mue: (p) => `Mue : après 2 tours de suite avec un statut négatif, la carte entre en mue ; 2 tours plus tard, au début de son tour, elle mue : statuts négatifs (étourdissement compris), marques d'exécution, ciblage et lien parasitaire retirés, mais ${moltLoss(p)}`,
+		reaction: (p) => reactionText(p),
+		glas: (p, { c }) => `${c} % de chances de faire sonner le Glas (${knellTxt(p)}) ; quand ses PV passent dessous, la mort l'emporte (pas d'évite la mort ni de réanimation ; 3 purifications pour l'effacer)`,
+		enracinement: (p, { c }) => `${c} % de chances, à chaque coup, d'enraciner la cible (${rootTxt(p)}, ${trs(nz(p.tours) || 2)})`,
+		contamination: (p, { c }) => `${c} % de chances, à chaque coup, de contaminer la cible (${contaminationTxt}, ${trs(nz(p.tours) || 2)})`,
+		sedimentation: (p) => `Sédimentation : chaque coup reçu (hors esquive) lui donne une couche de roche ; à 3 couches, un bouclier de ${isEmpty(p.val) ? "20 % de ses PV max" : `${nz(p.val)}${p.u === "pct" ? " % de ses PV max" : ""}`} se lève (il encaisse les coups avant le blocage et les réductions ; les boucliers s'additionnent)`,
+		critique: (_, { c }) => `${c} % de chances, à chaque coup, de faire un COUP CRITIQUE (${critTxt}, avant blocage et réductions)`,
+		courant_ascendant: (p) => `Courant ascendant : à chaque coup critique, ce coup fait +${isEmpty(p.val) ? 20 : nz(p.val)} % de dégâts et sa puissance critique monte de ${isEmpty(p.pctcrit) ? 10 : nz(p.pctcrit)} points pendant ${trs(isEmpty(p.tours) ? 2 : nz(p.tours))} (cumulable ${isEmpty(p.max) ? 3 : nz(p.max)} fois)`,
+		cisaillement: (p, { c }) => `${c} % de chances, à chaque coup, de ${shearTxt(p)}`,
+		foudre: (_, { c }) => `${c} % de chances, à chaque coup, de ${lightningTxt}`,
+		fureur_incandescente: () => furyTxt,
+		sangsue_toxique: () => leechTxt,
+		terrain: (p) => `En entrant en jeu, invoque ${terrainTxt(p)}, jusqu'à la fin du combat`,
+		accumulateur: () => `Accumulateur : chaque marque de foudre posée lui donne une charge ; à ${L.accumulateurCharges} charges, sa prochaine attaque fait +${L.accumulateurBonus} %`,
+		forge: (p) => forgeTxt.replace(/^Forge : a/, `Forge ${tousT(nz(p.tours) || 2)} : a`),
+		forge_creation: (p) => forgeCreationTxt.replace(/^Forge de création : f/, `Forge de création ${tousT(nz(p.tours) || 2)} : f`),
+		etreinte_maudite: () => `Étreinte maudite : à chaque attaque de l'adversaire, chacune de ses malédictions lui retire ${L.etreinte} ATQ de plus (rendue avec la malédiction)`,
+		charme: (p, { c }) => `Charme : ${c} % de chances, à chaque coup, de charmer la cible (${charmTxt(p)})`,
+		peau: (p) => skinTxt(p),
+		invocation: (p) => summonPassiveTxt(p),
+		equipement: (p) => `En entrant en jeu : ${equipTxt(p).charAt(0).toLowerCase()}${equipTxt(p).slice(1)}`,
+		fauche: (p) => `Fauche : ${scalingChance(p)} % de chances, à chaque coup, de déchirer la cible : ${scytheBonus(p)}`,
+		laser: (p) => `Tir laser : ${scalingChance(p)} % de chances, à chaque coup : ${laserBonus(p)}`,
+		arme_vivante: () => "Arme vivante : chaque forge de son combattant a 50 % de chances d'être double, 6 forges max au lieu de 3 ; la brûlure la forge au lieu de la brûler (sans effet à 6 forges) ; insensible au saignement, au poison, au gel et à la foudre",
+		reconstruction: () => "Reconstruction : à chaque mort, 65 % de chances de se réanimer avec 70 % de ses PV max ; chaque reconstruction retire 15 points de chance (5 % min) et 10 points de PV (20 % min)",
+		visee_maintenue: () => `Visée maintenue : quand un de ses ciblages est utilisé, ${L.visee} % de chances de le garder pour le coup suivant`,
+		fils: (p, { c }) => `${c} % de chances, à chaque coup, de poser ${threadsTxt(p)} sur la cible ; ${controlTxt(p)}`,
+		gag: (p, { c }) => `${c} % de chances, à chaque coup, de poser un gag sur la cible (${gagTxt(p)})`,
+		replique: (p) => `Réplique sismique : chaque coup reçu (hors esquive) lui donne une charge ; à 3 charges, la terre frappe l'attaquant (${isEmpty(p.pctatq) ? 50 : nz(p.pctatq)} % de son ATQ, esquivable ; ce n'est pas une attaque)`
+	};
+	const critTxt = `+${L.critique} % de son ATQ en dégâts`;
+	const linkPct = (e) => isEmpty(e.pctlien) ? 50 : Math.min(100, nz(e.pctlien));
+	const linkN = (e) => Math.max(1, Math.floor(nz(e.nbliens)) || 1);
+	const linksTxt = (e) => linkN(e) > 1 ? `${linkN(e)} liens parasitaires` : "un lien parasitaire";
+	const linkEach = (e) => linkN(e) > 1 ? "par lien " : "";
+	const gagN = (v, fallback) => isEmpty(v) ? fallback : nz(v);
+	const gagTxt = (e) => `${trs(gagN(e.tours, 3))} : ${gagN(e.marteau, 30)} % qu'un marteau le frappe à la place de son attaque (${gagN(e.marteaupct, 30)} % de son ATQ), ${gagN(e.tnt, 30)} % qu'une TNT remplace son ultime (${gagN(e.tntdeg, 15)} dégâts bruts), ${gagN(e.banane, 25)} % de glisser quand il esquive ou bloque (${gagN(e.bananepct, 75)} % des dégâts évités)`;
+	const threadN = (e) => Math.max(1, Math.floor(nz(e.nbfils)) || 1);
+	const threadsTxt = (e) => threadN(e) > 1 ? `${threadN(e)} fils` : "un fil";
+	const controlPct = (e) => isEmpty(e.pctctrl) ? 20 : Math.min(100, nz(e.pctctrl));
+	const controlTxt = (e) => `dès ${L.filsSeuil} fils, ${controlPct(e)} % de chances (+${L.filsPas} % par fil en plus) d'en prendre le contrôle : la carte passe dans son camp et se bat pour lui, l'adversaire envoie un autre combattant ; le marionnettiste quitte le terrain et paie ${L.filsCout} % de ses PV max à chaque tour, jusqu'à ce que la marionnette soit battue ou qu'il ne puisse plus payer`;
+	const headshotText = (_e, c) => `${c < 100 ? c + " % de chances, à chaque coup, de faire" : "Chaque coup fait"} un HEADSHOT, un coup critique sans tirer la chance de critique : ${critTxt}, avant blocage et réductions`;
+	const lossAmt = (v, u) => isEmpty(v) ? "10 %" : `${nz(v)}${upc(u)}`;
+	const moltLoss = (e) => `perd ${lossAmt(e.mueatq, e.uatq)} d'ATQ et ${lossAmt(e.muepv, e.upv)} de PV max`;
+	const mutationText = (p) => {
+		const L2 = [nz(p.mreduc) ? `dégâts subis −${nz(p.mreduc)} %` : "", nz(p.msaignpct) || nz(p.msaignniv) ? `son attaque fait saigner (${isEmpty(p.msaignch) ? 100 : nz(p.msaignch)} % de chances, ${bleedTxt({
+			niveau: p.msaignniv,
+			pctpv: p.msaignpct
+		})}, ${trs(nz(p.msaigntours) || 2)})` : ""].filter(Boolean);
+		const own = !isEmpty(p.mueatq) || !isEmpty(p.muepv);
+		return `Mutation insecte : monte d'un niveau (3 max) à chaque statut négatif reçu et après 4 tours de suite sans statut négatif. I : ATQ +${nz(p.matq)}${upc(p.u)} et PV +${nz(p.mpv)}${upc(p.u)} · II : ${L2.join(", ") || "rien de plus"} · III : mue instantanée${own ? ` (${moltLoss(p)})` : ""}, esquive +${nz(p.mesq)} % et lien parasitaire sur l'adversaire (${trs(nz(p.lientours) || 3)}, ${linkPct(p)} % de ses soins pour elle)`;
+	};
+	const REACTION_STATS = {
+		atq: "ATQ",
+		pv: "PV max",
+		esquive: "esquive",
+		blocage: "chance de bloquer un coup",
+		reduc: "réduction des dégâts"
+	};
+	const reactionText = (p) => {
+		const stat = String(p.stat || "atq");
+		const unit = stat === "atq" || stat === "pv" ? upc(p.u) : " %";
+		const cap = nz(p.plafond);
+		return `Quand elle ${p.quand === "statut" ? "reçoit un statut négatif" : "subit des dégâts"} : ${REACTION_STATS[stat] ?? stat} +${nz(p.val)}${unit}${cap > 0 ? ` (${cap}${unit === " %" ? " %" : ""} au total au maximum)` : ""}`;
+	};
+	function fxPassif(passive) {
+		const p = canonPassive(passive);
+		const c = isEmpty(p.chance) ? 100 : nz(p.chance);
+		const t = nz(p.tours);
+		const v = nz(p.val);
+		const T = t || 1;
+		return has(PASSIVE_TEXT, p.type) ? PASSIVE_TEXT[p.type](p, {
+			c,
+			t,
+			v,
+			T
+		}) : cat(p.type);
+	}
+	const frostLevels = (T) => {
+		const [a, a2] = L.gel;
+		return `+1 niveau de gel, ${trs(T)} (1 : ${a} % d'attaque annulée et esquive −${a} % · 2 : ${a2} % et esquive −${a2} % · 3 : glaciation, n'attaque pas à son tour suivant puis la glace éclate, ${L.gelEclat} dégâts ; sur une carte qui brûle, la glace éteint le feu au lieu de geler)`;
+	};
+	const attackEffect = (e) => ["Attaque de base : " + fxPassif({
+		...e,
+		type: e.type.slice(4)
+	})];
+	const BREATH_NAMES = {
+		brulure: "de feu (brûlure",
+		gel: "de glace (gel",
+		malediction: "maudit (malédiction",
+		poison: "empoisonné (poison",
+		saignement: "de sang (saignement",
+		fatigue: "d'épuisement (fatigue",
+		foudre: "de foudre (marque de foudre"
+	};
+	const EFFECT_TEXT = {
+		atq_mod: (e, { v }) => [`${e.cible === "adversaire" ? "ATQ de l'adversaire" : "Son ATQ"} ${sgn(v)}${upc(e.u)}`],
+		pv_mod: (e, { v }) => [`${e.cible === "adversaire" ? "PV max de l'adversaire" : "Ses PV max"} ${sgn(v)}${upc(e.u)}`],
+		soin: (_, { v, pct }) => [`Se soigne de ${v}${pct ? " % des PV max" : " PV"}`],
+		reanimation: (e) => [`Réanimation : revient avec ${nz(e.pctrev)} % de ses PV max (une fois)`],
+		rage: (e) => [`Rage : +${nz(e.ragev)}${upc(e.u)} de dégâts par coup pendant ${trs(nz(e.ragetours) || 1)}, puis ${fatigueLevelTxt(rageFatigueLevel(e))} pendant ${trs(nz(e.fattours) || 1)}`],
+		fatigue: (e, { ci }) => [`Fatigue ${ci} : ${fatigueTxt(e)} pendant ${trs(nz(e.fattours) || 1)} (les niveaux s'additionnent)`],
+		aleatoire: (e) => {
+			const n = Math.max(1, nz(e.nbalea) || nz(e.fois) || 1);
+			return [`Effet aléatoire${n > 1 ? ` ×${n}` : ""}`];
+		},
+		soin_tours: (_, { v, pct, T }) => [`Régénération : +${v}${pct ? " % des PV max" : " PV"} par tour pendant ${trs(T)}`],
+		purification: (e) => [`Purification ${e.cible === "adversaire" ? "de l'adversaire" : "de sa carte"} : retire les statuts négatifs${nz(e.fois) > 1 ? ` (${e.fois} fois, ${tousT(nz(e.every))})` : ""}`],
+		degats: (_, { v }) => [`Inflige ${v} dégâts directs`],
+		vol_vie: (_, { v }) => [`Vole ${v} PV à l'adversaire`],
+		annule_attaque: () => ["Annule la prochaine attaque de l'adversaire (elle n'a pas lieu : ni dégâts, ni statuts, ni marques)"],
+		bloque_attaque: (e) => [`Bloque ${nz(e.nbbloque) > 1 ? `les ${nz(e.nbbloque)} premiers coups de ` : nz(e.nbbloque) > 0 ? "le premier coup de " : ""}la prochaine attaque de l'adversaire : ${nz(e.nbbloque) > 1 ? "ils touchent" : nz(e.nbbloque) > 0 ? "il touche" : "elle touche"} sans faire de dégâts, mais ses statuts et ses marques (exécution, avalage) s'appliquent${riposteText(e)}`],
+		detonation: (e) => {
+			const b = isEmpty(e.bonus) ? 50 : nz(e.bonus);
+			const cs = isEmpty(e.conso) ? 100 : nz(e.conso);
+			const p = e;
+			return [`DÉTONATION : fait exploser la brûlure, le poison et le saignement de l'adversaire : ${cs >= 100 ? "tous leurs dégâts restants" : cs + " % de leurs dégâts restants"} d'un coup, +${b} %${nz(p.val) ? ` et +${nz(p.val)} dégâts bruts` : ""}${nz(p.recul) ? ` (dégâts de zone : subit ${nz(p.recul)} % du souffle)` : ""} · statuts purgés · dégâts des statuts divisés par 2 contre une carte solidifiée · une carte tuée par l'explosion ne peut pas être réanimée`];
+		},
+		missiles: (e) => {
+			const N = nz(e.frappes) || 3;
+			const b = isEmpty(e.bonus) ? 50 : nz(e.bonus);
+			const cs = isEmpty(e.conso) ? 100 : nz(e.conso);
+			const al = e.mstatut === "aleatoire";
+			const el = ELEMENTS.includes(e.mstatut) ? e.mstatut : "";
+			const ch = isEmpty(e.chance) ? 100 : nz(e.chance);
+			const v = nz(e.sval);
+			const T2 = nz(e.tours) || 2;
+			const st = elementText(el, v, e);
+			return [`${ROCKET} ${N} MISSILE${N > 1 ? "S" : ""} : chacun explose pour ${nz(e.val)} dégâts bruts et fait détoner la brûlure, le poison et le saignement de la cible (${cs >= 100 ? "tous leurs dégâts restants" : cs + " % de leurs dégâts restants"}, +${b} %)${al || el ? `, puis ${ch < 100 ? ch + " % de chances de poser " : "pose "}${al ? `un statut au hasard (valeur ${v})` : st} pendant ${trs(T2)} — le missile suivant le fait exploser` : ""}${nz(e.recul) ? ` · dégâts de zone : subit ${nz(e.recul)} % du souffle` : ""} · une carte tuée par l'explosion ne se réanime pas · esquivable (l'explosion à côté touche alors les deux cartes avec les dégâts de zone), blocable, renvoyé par le renvoi de dégâts`];
+		},
+		renvoi: (_, { v, T }) => [`Renvoie ${v} % des dégâts reçus pendant ${trs(T)}`],
+		insensible_piege: (_, { T }) => [`Insensible aux pièges pendant ${trs(T)}`],
+		annule_magies: (e) => [nz(e.tours) > 0 ? `Annule la magie de l'adversaire pendant ${trs(nz(e.tours))}` : "Annule la magie de l'adversaire jusqu'à la fin du combat"],
+		degats_tours: (_, { v, T }) => [`Inflige ${v} dégâts après ${trs(T)}`],
+		double_degats: (_, { T }) => [`Double ses dégâts pendant ${trs(T)}`],
+		echange_atq: () => ["Échange son ATQ avec celle de l'adversaire"],
+		echange_atq_def: (e) => [`Échange l'ATQ et les PV ${(e.ciblem || e.cible) === "soi" ? "de sa carte" : "de l'adversaire"}`],
+		echange_pv: () => ["Échange ses PV avec ceux de l'adversaire"],
+		echange_tout: () => ["Échange ATQ et PV avec l'adversaire"],
+		echange_statuts: () => ["Échange ses statuts négatifs avec ceux de l'adversaire"],
+		partage_statuts: () => ["Partage ses statuts négatifs : l'adversaire en reçoit une copie (elle garde les siens)"],
+		copie_statuts: () => ["Copie les statuts positifs de l'adversaire (renvoi, réduction des dégâts, double dégâts, rage, esquive, brume, insensible aux pièges)"],
+		distorsion: (e) => [`Distorsion : les bonus de l'adversaire se retournent (rage → fatigue, double dégâts → malédiction ; renvoi, réduction des dégâts et esquive perdent ${e.val === "" || e.val == null ? 50 : nz(e.val)} % ; brume et insensibilité aux pièges disparaissent)`],
+		malediction: (_, { T, ci }) => [`Maudit ${ci} : ${curseTxt} pendant ${trs(T)}, puis l'ATQ revient (chaque malédiction ajoute la sienne)`],
+		saignement: (e, { T, ci }) => [`Fait saigner ${ci} : ${bleedTxt(e)}, ${trs(T)}`],
+		gel: (_e, { T, ci }) => [`Gèle ${ci} : ${frostLevels(T)}`],
+		souffle: (e) => {
+			const al = e.statut === "aleatoire";
+			const el = al ? "" : e.statut || "brulure";
+			const ch = isEmpty(e.chance) ? 100 : nz(e.chance);
+			const v = nz(e.sval);
+			const T2 = nz(e.tours) || 2;
+			const rc = nz(e.rechance);
+			const rm = isEmpty(e.remax) ? 3 : nz(e.remax);
+			const st = elementText(el, v, e);
+			return [`Souffle ${al ? "élémentaire aléatoire" : `${BREATH_NAMES[el]})`} : ${nz(e.val)} dégâts, puis ${ch < 100 ? ch + " % de chances de " : ""}${al ? `un statut au hasard à chaque souffle (brûlure, gel, malédiction, poison, saignement ou fatigue ; valeur ${v})` : st} pendant ${trs(T2)}${rc > 0 ? ` · ${rc} % de chances de souffler encore (${rm} souffle${rm > 1 ? "s" : ""} en plus au maximum)` : ""} · esquivable, blocable et réductible ; le renvoi ne renvoie que les dégâts`];
+		},
+		execution: (e) => [executionText(e)],
+		execution_direct: (e) => [`Pose ${Math.max(1, nz(e.nbmarques))} marque${Math.max(1, nz(e.nbmarques)) > 1 ? "s" : ""} d'exécution sur l'adversaire. À 3 marques, une attaque qui le laisse sous ${nz(e.seuilexec) || 10} % de ses PV max l'exécute (ignore « évite la mort »)${markingText(e)}`],
+		atk_avalage: (e) => ["Attaque de base : " + avTxt(e)],
+		marque_avalage: (e) => {
+			return [`Pose ${Math.min(2, Math.max(1, nz(e.nbmarques))) === 1 ? `la fourchette ${FORK}` : `la fourchette ${FORK} et le couteau ${KNIFE}`} (avalage) sur l'adversaire`];
+		},
+		transcendance: (e) => [transcendenceText(e)],
+		programmation: (e) => [`Donne le passif ${programmingText(e)} (jusqu'à la fin du combat)`],
+		solidification: (e, { T }) => {
+			const ch = isEmpty(e.chance) ? 100 : nz(e.chance);
+			return [`${ch < 100 ? ch + " % de chances de se solidifier" : "Se solidifie"} pendant ${trs(T)} de l'adversaire (insensible à l'étourdissement, ne se purge pas, brisée par une fracture ; détonations et missiles ne lui font que la moitié des dégâts de statuts)`];
+		},
+		fracture: (e, { T, ci }) => [`Fracture ${ci} (${fractureTxt(e)}, ${trs(T)})`],
+		vol_ultime: () => ["Vole l'ultime de l'adversaire"],
+		copie_ultime: () => ["Copie l'ultime de l'adversaire : il le garde, et cette carte peut aussi le lancer"],
+		poison_effet: (e, { T, ci }) => [`Empoisonne ${ci} : ${poisonTxt(e)} pendant ${trs(T)}`],
+		brulure_effet: (e, { T, ci }) => [`Brûle ${ci} : ${burnTxt(e)} pendant ${trs(T)} (fait fondre la glace d'un niveau)`],
+		etourdir_effet: (e, { T }) => {
+			const ch = isEmpty(e.chance) ? 100 : nz(e.chance);
+			const qui = (e.ciblem || e.cible) === "soi" ? "sa propre carte" : "l'adversaire";
+			return [`${ch < 100 ? `${ch} % de chances${nz(e.essais) > 1 ? ` (${e.essais} tentatives)` : ""} d'étourdir` : "Étourdit"} ${qui} pendant ${trs(T)}`];
+		},
+		esquive_mod: (e, { v }) => [`${e.cible === "adversaire" ? "Esquive de l'adversaire" : "Son esquive"} ${sgn(v)} %`],
+		reset_ultime: () => ["Réinitialise l'ultime (utilisable à nouveau)"],
+		mort_evitee: (e) => {
+			const k = e.cond || "aucune";
+			return [`Évite la mort une fois (reste à 1 PV, statuts négatifs retirés)${k === "pv_max" ? ` — si ses PV max sont d'au moins ${nz(e.seuil)}` : k === "degats_infliges" ? ` — s'il a déjà infligé ${nz(e.seuil)} dégâts` : ""}`];
+		},
+		detruire: (e) => [`Détruit ${e.carte === "magie" ? "la magie" : "le piège"} de l'adversaire`],
+		voler: (e) => [volTx(e)],
+		equiper: (e) => [`Équipe ${e.carte === "magie" ? "une autre magie" : "un autre piège"} du deck`],
+		atk_fatigue: attackEffect,
+		atk_detonation: attackEffect,
+		atk_enchainement: attackEffect,
+		atk_brulure: attackEffect,
+		atk_poison: attackEffect,
+		atk_etourdir: attackEffect,
+		atk_saignement: attackEffect,
+		atk_malediction: attackEffect,
+		atk_fracture: attackEffect,
+		atk_gel: attackEffect,
+		atk_glas: attackEffect,
+		atk_headshot: (e) => ["Attaque de base : " + headshotText(e, isEmpty(e.chance) ? 100 : nz(e.chance))],
+		ciblage: (e, { T }) => [`${isEmpty(e.chance) || nz(e.chance) >= 100 ? "Prend" : nz(e.chance) + " % de chances de prendre"} l'adversaire pour cible pendant ${trs(T)} : chacun de ses coups sur lui est un HEADSHOT (coup critique : ${critTxt})${e.consomme === "non" ? "" : " ; la marque saute au premier headshot"}`],
+		brume: (e, { T }) => [`${isEmpty(e.chance) || nz(e.chance) >= 100 ? "S'entoure" : nz(e.chance) + " % de chances de s'entourer"} de brume pendant ${trs(T)} : les statuts négatifs reçus se dissipent. Brume relancée sur une carte déjà embrumée : vent tourné, le prochain statut est renvoyé à l'adversaire puis la brume se dissipe`],
+		lien_parasite: (e) => [`Pose ${linksTxt(e)} sur l'adversaire pendant ${trs(nz(e.tours) || 3)} : ${linkPct(e)} % de ses soins ${linkEach(e)}reviennent à sa carte, qui partage les siens de la même façon (les liens se cumulent, 100 % au plus)`],
+		reduc_degats: (e, { v, T, t }) => [`${isEmpty(e.chance) || nz(e.chance) >= 100 ? "Réduit" : nz(e.chance) + " % de chances de réduire"} chaque coup reçu de ${v}${e.u === "pts" ? "" : " %"} ${t > 0 ? `pendant ${trs(T)}` : "jusqu'à la fin du combat"}`],
+		mue_forcee: (e) => [`${isEmpty(e.chance) || nz(e.chance) >= 100 ? "Force" : nz(e.chance) + " % de chances de forcer"} la mue ${e.cible === "adversaire" ? "de l'adversaire" : "de sa carte"}, tout de suite : statuts négatifs (étourdissement compris), marques d'exécution, ciblage et liens parasitaires retirés, mais la carte ${isEmpty(e.mueatq) && isEmpty(e.muepv) ? "perd les valeurs de son passif Mue (10 % d'ATQ et de PV max sans passif)" : moltLoss(e)}`],
+		glas_effet: (e, { ci }) => [`Fait sonner le Glas pour ${ci} (${knellTxt(e)}) ; quand ses PV passent dessous, la mort l'emporte (pas d'évite la mort ni de réanimation ; 3 purifications pour l'effacer)`],
+		enracinement: (e, { ci }) => [`Enracine ${ci} : ${rootTxt(e)}, ${trs(nz(e.tours) || 2)}`],
+		atk_enracinement: attackEffect,
+		contamination: (e, { ci }) => [`Contamine ${ci} : ${contaminationTxt}, ${trs(nz(e.tours) || 2)}`],
+		atk_contamination: attackEffect,
+		cisaillement: (e) => [shearTxt(e).replace(/^p/, "P")],
+		atk_cisaillement: attackEffect,
+		atk_critique: attackEffect,
+		marque_foudre: () => [lightningTxt.replace(/^p/, "P")],
+		atk_foudre: attackEffect,
+		embrasement: () => [blazeTxt],
+		fureur_incandescente: () => [`Donne à son combattant la ${furyTxt.replace(/^F/, "f")}`],
+		sangsue_toxique: (e) => [`${leechTxt}, ${trs(nz(e.tours) || 2)}`],
+		injection_virulente: () => [injectionTxt],
+		surcharge: () => [overloadTxt],
+		terrain: (e) => [`Invoque ${terrainTxt(e)}, jusqu'à la fin du combat`],
+		forge: () => [forgeTxt],
+		forge_creation: () => [forgeCreationTxt],
+		miroir_magie: () => ["Copie la magie de l'adversaire et la joue comme la sienne"],
+		fils: (e) => [`Pose ${threadsTxt(e)} sur l'adversaire ; ${controlTxt(e)}`],
+		atk_fils: attackEffect,
+		gag: (e) => [`Pose un gag sur l'adversaire (${gagTxt(e)})`],
+		atk_gag: attackEffect,
+		charme: (e) => [`Charme : ${isEmpty(e.chance) ? 100 : nz(e.chance)} % de chances de charmer ${ciblT(e)} (${charmTxt(e)})`],
+		atk_charme: attackEffect,
+		invocation: (e) => [summonTxt(e)],
+		sacrifice_invocation: (e) => [sacrificeTxt(e)],
+		equipement: (e) => [equipTxt(e)],
+		vol_equipement: (e) => [`Vole ${aimTxt(e)} de l'adversaire`],
+		brise_equipement: (e) => [`Brise ${aimTxt(e)} de l'adversaire`],
+		blesse_creatures: (e) => [`Inflige ${nz(e.val)} dégâts à chaque créature adverse`],
+		tue_creature: () => ["Tue la créature adverse la plus résistante"],
+		transformation: (e) => [nz(e.forme) > 0 ? `Se transforme (forme ${nz(e.forme)})` : "Se transforme (sa forme suivante)"],
+		peau: (e) => [`Couvre son combattant d'une ${skinTxt(e).charAt(0).toLowerCase()}${skinTxt(e).slice(1)}${nz(e.tours) > 0 ? `, pendant ${trs(nz(e.tours))}` : " jusqu'à la fin du combat"}`],
+		fauche: (e) => [`Fauche : un coup à part (${scalingStrikeTxt(e)}, ni esquive ni blocage), ${scytheBonus(e)}`],
+		atk_fauche: attackEffect,
+		laser: (e) => [`Tir laser : un tir à part (${scalingStrikeTxt(e)}, ni esquive ni blocage), ${laserBonus(e)}`],
+		atk_laser: attackEffect,
+		reconstruction: () => ["Reconstruction : à chaque mort, 65 % de chances de se réanimer avec 70 % de ses PV max ; chaque reconstruction retire 15 points de chance (5 % min) et 10 points de PV (20 % min)"],
+		brisure_volonte: () => [willBreakTxt],
+		etreinte_maudite: () => [`Donne à son combattant l'étreinte maudite : à chaque attaque de l'adversaire, chacune de ses malédictions lui retire ${L.etreinte} ATQ de plus (rendue avec la malédiction)`],
+		verrouillage_total: () => ["Verrouillage total : les 3 prochains coups de son combattant sur l'adversaire sont des headshots"]
+	};
+	const effectTexts = (e) => {
+		const t = nz(e.tours);
+		const context = {
+			t,
+			T: t || 1,
+			v: nz(e.val),
+			pct: e.u === "pct",
+			ci: ciblT(e)
+		};
+		if (has(EFFECT_TEXT, e.type)) return EFFECT_TEXT[e.type](e, context);
+		if (String(e.type || "").startsWith("atk_")) return attackEffect(e);
+		return [cat(e.type)];
+	};
+	function effectItems(effect) {
+		if (!effect) return [];
+		if (Array.isArray(effect.briques)) return effect.briques.flatMap((b) => effectItems(b));
+		const e = canonEffect(effect);
+		return effectTexts(e).map((text) => ({
+			type: String(e.type),
+			text
+		}));
+	}
+	const fxEffet = (effect) => effectItems(effect).map((i) => i.text);
+	const CONDITION_TEXT = {
+		adv_attaque: (c) => (nz(c.coups) || 1) > 1 ? `Toutes les ${nz(c.coups)} attaques de l'adversaire` : "À chaque attaque de l'adversaire",
+		adv_ultime: () => "Quand l'adversaire utilise son ultime",
+		proprio_pv_sous: (c) => `Quand le propriétaire passe sous ${nz(c.seuilpv)} % de PV`,
+		adv_pv_bas: (c) => `Quand l'adversaire passe sous ${nz(c.seuilpv)} % de PV`,
+		adv_soigne: () => "Quand l'adversaire se soigne",
+		proprio_soigne: () => "Quand le propriétaire se soigne",
+		proprio_meurt: () => "Quand le propriétaire est sur le point de mourir",
+		proprio_attaque: (c) => (nz(c.coups) || 1) > 1 ? `Toutes les ${nz(c.coups)} attaques du propriétaire` : "À chaque attaque du propriétaire",
+		proprio_coup_fort: (c) => `Quand le propriétaire subit au moins ${nz(c.seuildeg) || 1} dégâts en un coup`,
+		tour_n: (c) => `Au tour ${nz(c.ntour) || 1} du combat`,
+		adv_magie: () => "Quand la magie de l'adversaire agit",
+		adv_critique: () => "Quand l'adversaire porte un coup critique",
+		adv_bloque: () => "Quand l'adversaire bloque une attaque",
+		proprio_annule: () => "Quand l'attaque du propriétaire est annulée (gel, étourdi)",
+		adv_survit: () => "Quand l'adversaire se réanime ou évite la mort",
+		adv_purifie: () => "Quand l'adversaire se purifie",
+		proprio_statuts: (c) => `Quand le propriétaire a ${nz(c.nb) || 1} statuts à la fois`,
+		adv_statuts: (c) => `Quand l'adversaire porte ${nz(c.nb) || 1} statuts à la fois`,
+		proprio_statut_max: () => "Quand un statut du propriétaire atteint le niveau III",
+		adv_atq_hausse: () => "Quand l'adversaire gagne de l'ATQ",
+		proprio_fils: (c) => `Quand le propriétaire porte ${nz(c.nb) || 1} fils`,
+		adv_forge: () => "Quand l'adversaire se forge",
+		adv_entree: () => "Quand un nouveau combattant adverse entre en jeu",
+		proprio_pv_sur: (c) => `Quand le propriétaire remonte au-dessus de ${nz(c.seuilpv) || 50} % de PV`,
+		adv_rate: () => "Quand l'adversaire rate son attaque (esquive, annulation)",
+		proprio_affaibli: () => "Quand le propriétaire perd de l'ATQ ou des PV max",
+		terrain_change: () => "Quand le terrain change",
+		adv_controle: () => "Quand l'adversaire prend le contrôle d'un combattant",
+		proprio_detone: () => "Quand une détonation explose sur le propriétaire",
+		proprio_magie_perdue: () => "Quand la magie du propriétaire est volée ou détruite",
+		premier_coup: () => "Au premier coup du combat"
+	};
+	const ULTIMATE_TRIGGER_TEXT = {
+		pv_sous: "quand il passe sous X % de ses PV",
+		adv_pv_sous: "quand l'adversaire passe sous X % de PV",
+		coups_recus: "toutes les X attaques de l'adversaire",
+		attaques: "toutes les X attaques qu'il fait",
+		coup_fort: "quand il subit au moins X dégâts en un coup",
+		statut: "quand il reçoit un statut (brûlure, poison, gel, malédiction…)",
+		esquive: "quand il esquive",
+		bloque: "quand il bloque une attaque",
+		soigne: "quand il est soigné",
+		son_piege: "quand son piège se déclenche",
+		piege_adv: "quand le piège adverse se déclenche",
+		adv_ultime: "quand l'adversaire lance son ultime",
+		adv_soigne: "quand l'adversaire est soigné",
+		adv_statut: "quand l'adversaire reçoit un statut (brûlure, poison, gel, malédiction…)",
+		adv_esquive: "quand l'adversaire esquive",
+		adv_bloque: "quand l'adversaire bloque une attaque",
+		inflige_coup_fort: "quand il inflige au moins X dégâts en un coup",
+		purifie: "quand il est purifié",
+		adv_purifie: "quand l'adversaire est purifié",
+		evite_mort: "quand il évite la mort",
+		adv_evite_mort: "quand l'adversaire évite la mort",
+		reanime: "quand il est réanimé",
+		adv_reanime: "quand l'adversaire est réanimé",
+		atq_baisse: "quand son ATQ baisse (malédiction, fatigue, vol d'ATQ…)",
+		adv_atq_baisse: "quand l'ATQ de l'adversaire baisse",
+		pvmax_baisse: "quand ses PV max baissent (calcination…)",
+		tour_n: "au tour X du combat",
+		statuts: "quand il porte X statuts en même temps",
+		critique: "quand il porte un coup critique",
+		critique_recu: "quand il reçoit un coup critique",
+		adv_magie: "quand la magie de l'adversaire agit",
+		entree: "dès son entrée en jeu (son premier tour)",
+		allie_tombe: "quand il entre en jeu après la chute d’un allié",
+		fils: "quand il porte X fils",
+		se_forge: "quand une de ses cartes est forgée",
+		adv_atq_sup: "quand l'adversaire a plus d'ATQ que lui",
+		serie: "après X coups donnés de suite sans être touché",
+		intact: "après X tours sans subir de dégâts",
+		piege_perdu: "quand son piège est détruit ou volé",
+		adv_magie_fin: "quand la magie de l'adversaire s'éteint",
+		adv_pv_fixe: "quand l'adversaire passe sous X PV",
+		mue: "quand il entre en mue",
+		rage: "quand il entre en rage",
+		mutation: "quand sa mutation atteint le niveau III",
+		contre: "en réponse à l'ultime de l'adversaire, qu'il annule"
+	};
+	function fxCond(c) {
+		if (!c || !c.type) return "";
+		const text = has(CONDITION_TEXT, c.type) ? CONDITION_TEXT[c.type] : void 0;
+		if (text) return text(c);
+		const L = label(EDITOR_CONDITIONS, c.type);
+		return L ? L[0] : String(c.type);
+	}
+	const triggerText = (udecl, udx) => {
+		const X = udx ?? (/pv_sous/.test(udecl) ? 50 : 1);
+		return String(label(ULTIMATE_TRIGGER_TEXT, udecl) || udecl).replace(/\bX\b/, String(X));
+	};
+	const GAUGE_SOURCES = {
+		degats_recus: "les dégâts qu’il subit",
+		degats_infliges: "les dégâts qu’il inflige",
+		coups: "ses attaques",
+		statuts: "les statuts qu’il reçoit"
+	};
+	const gaugeSource = (v) => GAUGE_SOURCES[String(v || "degats_recus")] || "les dégâts qu’il subit";
+	function fxTrigUlt(u) {
+		const p = [];
+		if (nz(u.apres_tours)) p.push(`dès son tour ${u.apres_tours}`);
+		if (u.sur_carte) p.push("quand un piège se déclenche");
+		if (u.udecl) {
+			const first = triggerText(u.udecl, u.udx);
+			if (u.udecl2) {
+				const second = triggerText(u.udecl2, u.udx2);
+				const both = `${first}, puis ${second} (les deux)`;
+				p.push(u.ulogique === "et" ? both : `${first} ou ${second}`);
+			} else p.push(first);
+		}
+		if (nz(u.jauge) > 0) {
+			const by = gaugeSource(u.jsource);
+			p.push(`quand sa jauge de ${nz(u.jauge)} est pleine (remplie par ${by})`);
+		}
+		let s = p.length ? "Se déclenche " + p.join(" ou ") : "Ultime";
+		if (nz(u.delai_tours) > 0) s += `, au plus une fois tous les ${u.delai_tours} tours`;
+		if (nz(u.utilisations) > 0) s += `, ${u.utilisations} utilisation${u.utilisations > 1 ? "s" : ""} maximum`;
+		const despair = nz(u.desespoir);
+		if (despair > 0) s += `, jusqu'à ${despair} % plus fort selon les PV perdus`;
+		return s;
+	}
+	const TERRAIN_NAMES = {
+		orage: "l'Orage",
+		essaim: "l'Essaim",
+		foret: "la Forêt Enchantée",
+		cathedrale: "la Cathédrale",
+		lune: "la Lune de sang",
+		sakura: "le Jardin de sakura",
+		grimoire: "le Grimoire ouvert",
+		theatre: "le Grand Théâtre"
+	};
+	const terrainName = (t) => TERRAIN_NAMES[String(t)] || String(t);
+	function magicTiming(e) {
+		if (!e) return "";
+		const from = nz(e.magdebut);
+		const lasts = nz(e.magduree);
+		const pick = (v, d) => v == null || v === "" ? d : nz(v);
+		const cond = e.mdecl;
+		return [
+			from > 1 ? `Agit au début de son ${from}e tour` : "",
+			cond && cond.type ? `Attend : ${lowerFirst(fxCond(cond))}` : "",
+			nz(e.maura) > 0 ? `Agit seulement sous ${nz(e.maura)} % de PV` : "",
+			e.mterrain ? `Agit seulement sur ${terrainName(e.mterrain)} (+${pick(e.mterrainbonus, 30)} %)` : "",
+			nz(e.msacpv) > 0 ? `Coûte ${nz(e.msacpv)} % de ses PV, +${pick(e.msacbonus, 50)} % de puissance` : "",
+			e.mparasite ? "Agit contre l'adversaire" : "",
+			e.mpartage ? "Agit sur les deux combattants" : "",
+			nz(e.mpulse) > 0 ? `Agit à nouveau tous les ${nz(e.mpulse)} tours` : "",
+			nz(e.mcroit) > 0 ? `Grandit de ${nz(e.mcroit)} % à chaque tour` : "",
+			nz(e.mconsume) > 0 ? `Commence ${nz(e.mconsume)} % plus forte et faiblit d'autant à chaque tour` : "",
+			e.mphase2 ? `Se transforme après ${trs(nz(e.mphase2tours) || 2)}` : "",
+			nz(e.minstable) > 0 ? `Instable : ${nz(e.minstable)} % de chances par tour de changer d'effet` : "",
+			e.mverrou ? hasAmounts(e) && pick(e.mverroumalus, 25) !== 0 ? `Verrouillée (-${pick(e.mverroumalus, 25)} %)` : "Verrouillée" : "",
+			e.mrelais ? "Suit le combattant suivant en relais" : "",
+			lasts > 0 ? `dure ${trs(lasts)}, puis ses effets prennent fin` : ""
+		].filter(Boolean).join(" · ");
+	}
+	const lowerFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+	function trapMeta(e) {
+		const cond = e.condition;
+		const cond2 = e.condition2;
+		let when = e.cache ? "Condition cachée" : fxCond(cond) || "Piège caché";
+		if (!e.cache && cond2 && cond2.type) {
+			const other = lowerFirst(fxCond(cond2));
+			when += e.logique === "et" ? `, et ${other} (les deux)` : `, ou ${other}`;
+		}
+		const parts = [when];
+		if (nz(e.compte) > 1) parts.push(`à la ${nz(e.compte)}e fois`);
+		if (nz(e.retard) > 0) parts.push(`se déclenche ${trs(nz(e.retard))} plus tard`);
+		const times = nz(e.declenchements);
+		parts.push(times > 1 ? `jusqu'à ${times} déclenchements` : "1 seul déclenchement");
+		if (nz(e.rearme) > 0) parts.push(`se réarme après ${trs(nz(e.rearme))}`);
+		if (e.enchaine === "ultime") parts.push("réveille son ultime");
+		if (e.enchaine === "magie") parts.push("relance sa magie");
+		return parts.join(" · ");
+	}
+	function describeCard(c) {
+		const sections = [];
+		if (c.type === "combattant") {
+			const passives = c.passif ? c.passif.briques ? c.passif.briques.filter((b) => b && b.type) : c.passif.type ? [c.passif] : [] : [];
+			if (passives.length) sections.push({
+				kind: "passives",
+				title: passives.length > 1 ? "Passifs" : "Passif",
+				items: passives.map((p) => ({
+					type: String(canonPassive(p).type),
+					text: fxPassif(p)
+				}))
+			});
+			const u = c.ultime;
+			if (u && (u.type || u.briques)) {
+				const items = effectItems(u);
+				const phase2 = u.phase2;
+				if (phase2 && (phase2.type || phase2.briques)) for (const i of effectItems(phase2)) items.push({
+					...i,
+					text: `2e : ${i.text}`
+				});
+				if (items.length) sections.push({
+					kind: "ultimate",
+					title: "Ultime",
+					meta: fxTrigUlt(u),
+					items
+				});
+			}
+		} else if (c.type === "magie") {
+			const items = effectItems(c.effet);
+			const timing = magicTiming(c.effet);
+			if (items.length) sections.push({
+				kind: "magic",
+				title: "Effet de la magie",
+				...timing ? { meta: timing } : {},
+				items
+			});
+		} else if (c.type === "piege" && c.effet) {
+			const e = c.effet;
+			const items = effectItems(e.effet);
+			if (items.length || e.condition) sections.push({
+				kind: "trap",
+				title: "Piège",
+				meta: trapMeta(e),
+				items
+			});
+		}
+		return sections;
+	}
+	const plaqueLinesExplained = (card) => plaqueLines(card, {
+		effect: (b) => fxEffet(b).join(" "),
+		passive: (b) => fxPassif(b),
+		condition: (c) => fxCond(c)
+	});
+
+//#endregion
+//#region src/describe.ts
+	const ICONS = {
+		passives: "🛡️",
+		ultimate: "⚡",
+		magic: "✨",
+		trap: "🪤"
+	};
+	const lignesCarte = (card) => describeCard(card).map(({ kind, title, meta, items }) => ({
+		ico: ICONS[kind],
+		t: title,
+		...meta === void 0 ? {} : { meta },
+		items: items.map((i) => i.text)
+	}));
+
+//#endregion
+exports.CON = EDITOR_CONDITIONS;
+exports.COULEURS_CAT = CATEGORY_STYLES;
+exports.LIBELLES_CAT = CATEGORY_LABELS;
+exports.MAG = EDITOR_MAGICS;
+exports.NIVEAUX_DEFAUT = DEFAULT_LEVELS;
+exports.P = EDITOR_FIELDS;
+exports.PAS = EDITOR_PASSIVES;
+exports.ULT = EDITOR_ULTIMATES;
+exports.fxCond = fxCond;
+exports.fxEffet = fxEffet;
+exports.fxPassif = fxPassif;
+exports.fxTrigUlt = fxTrigUlt;
+exports.lignesCarte = lignesCarte;
+exports.lignesEcriteau = plaqueLinesExplained;
+exports.nz = nz;
+return exports;
+})({});
+const { nz, fxPassif, fxEffet, fxCond, fxTrigUlt, lignesCarte, lignesEcriteau, COULEURS_CAT, LIBELLES_CAT, NIVEAUX_DEFAUT } = SiteDescribe;
+// ---------- Composeur de carte : le dessin seul + cadre + écriteau + chiffres → les deux images de la carte ----------
+// Partagé par l'admin (index.html) et l'atelier (atelier.html) : apps/site/build.ts l'insère dans les deux pages.
+// Lit lignesEcriteau et COULEURS_CAT (packages/describe, livrés par le build).
+// Le dessin et ses réglages sont gardés sur la version Standard (variantes_carte.dessin_path, .compo : 29-composition-cartes.sql) :
+// l'image est refaite toute seule quand la carte change (stats, ultime, passifs, rareté).
+const CPO=(()=>{
+ const W=1488,H=2070,BANDE={ggez:[1294,1789],legendaire:[1349,1848],epique:[1200,1708],rare:[1094,1651],commun:[1430,1700],magie:[1610,2025],piege:[1690,2025]},ZONE_HAUT=1100;   // magie, piège : la zone libre du cadre sous la fenêtre du dessin
+ const POLICES=['Lilita One','Russo One','Bangers','Cinzel Decorative','Pirata One','Metamorphous','Arial Black'];
+ const DEF={police:'Lilita One',style:'pastille',taille:100,decal:0,marge:55,daUlt:true,lueur:false,details:true,dtaille:100,z:1,sx:1,sy:1,x:0,y:0,textes:null,dtextes:null};
+ let polices=null;const chargerPolices=()=>polices||(polices=new Promise(ok=>{const l=document.createElement('link');l.rel='stylesheet';
+  l.href='https://fonts.googleapis.com/css2?family=Lilita+One&family=Russo+One&family=Bangers&family=Cinzel+Decorative:wght@900&family=Pirata+One&family=Metamorphous&display=swap';
+  l.onload=()=>Promise.all(POLICES.slice(0,6).map(p=>document.fonts.load(`80px "${p}"`).catch(()=>{}))).then(ok,ok);l.onerror=ok;document.head.appendChild(l);setTimeout(ok,4000)}));
+ const imgs={};const charge=src=>imgs[src]||(imgs[src]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src}));
+ const ALEA=['#f43f5e','#f59e0b','#22c55e','#3b82f6','#a855f7'];
+ // couleur de texte d'une catégorie sur l'écriteau : sa couleur du catalogue ; les fonds sombres passent à leur couleur claire, « autre » en blanc
+ const eclaircir=h=>{const v=parseInt(h.slice(1),16),r=v>>16,g=v>>8&255,b=v&255,l=(.2126*r+.7152*g+.0722*b)/255;if(l>.45)return h;const t=.45-l+.15,m=x=>Math.round(x+(255-x)*t);return `rgb(${m(r)},${m(g)},${m(b)})`};   // texte lisible sur l'écriteau
+ const coul=c=>{const s=COULEURS_CAT[c]||COULEURS_CAT.autre;return c==='autre'?'#f4f4f5':['ultime','fatigue','rage','exec'].includes(c)?s.color:/^#[0-9a-f]{6}$/i.test(s.background)?eclaircir(s.background):s.background};
+ const pastille=c=>(COULEURS_CAT[c]||COULEURS_CAT.autre);
+ const rr=(x,a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+ const RANGS=['ggez','legendaire','epique','rare','commun'];   // le même rang que le site (rangRar) : d'après le nom de la rareté
+ const tierDe=r=>{const n=String((r&&r.nom)||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');return RANGS.find(k=>n.includes(k))||'commun'};
+ // les lignes de l'écriteau : automatiques (ultime puis passifs), ou le texte de l'admin ligne par ligne (la couleur suit l'effet de la même ligne)
+ function lignes(carte,o){const auto=lignesEcriteau(carte);let L=auto;
+  if(o.textes)L=o.textes.map((t,i)=>({t,c:(auto[i]||{}).c||'autre',ult:!!(auto[i]||{}).ult,d:(auto[i]||{}).d||'',types:(auto[i]||{}).types||[]}));
+  if(o.dtextes)L=L.map((l,i)=>({...l,d:o.dtextes[i]??l.d}));
+  return L.filter(l=>l.t.trim())}
+ async function ecriteau(x,tier,L,o){const [y0,y1]=BANDE[tier],k=o.taille/100,police=s=>`${o.police==='Arial Black'?'900 ':''}${s}px "${o.police}","Arial Black",sans-serif`;
+  const zone=tier==='magie'||tier==='piege',expl=o.details!==false&&L.some(l=>l.d&&l.d.trim()),maxW=W*.86,pst=o.style==='pastille',hmax=zone?(y1-ZONE_HAUT)*.92:expl?Math.min(860,H*.42):(y1-y0)*.86;
+  const dfont=s=>`700 ${s}px "Segoe UI","Helvetica Neue",Arial,sans-serif`;
+  // retour à la ligne d'une explication (4 lignes au plus, la dernière coupée par « … »)
+  const wrap=(t,s,max)=>{x.font=dfont(s);const out=[];let cur='';for(const m of t.split(/\s+/)){const tt=cur?cur+' '+m:m;if(x.measureText(tt).width>max&&cur){out.push(cur);cur=m}else cur=tt}if(cur)out.push(cur);
+   if(out.length>4){let z=out.slice(0,4),d=z[3];while(d.length&&x.measureText(d+' …').width>max)d=d.replace(/\s*\S+$/,'');z[3]=d+' …';return z}return out};
+  // mise en page à l'échelle f : titres (ultime plus grand), explications en petit sous chaque titre
+  const plan=f=>{const tU=150*k*f,tP=116*k*f,ds=64*k*f*(o.dtaille||100)/100,gap=26*k*f;
+   const P=L.map(l=>{const da=l.ult&&o.daUlt,pt=pst&&!da,fn=v=>(da?'italic ':'')+police(v);let s=l.ult?tU:tP;x.font=fn(s);while(x.measureText(l.t).width>maxW*(pt?.9:1)&&s>30){s-=4;x.font=fn(s)}
+    const th=s*(pt?1.25:1.02),dl=expl&&l.d&&l.d.trim()?wrap(l.d.trim(),ds,maxW*.96):[],dh=dl.length?ds*.3+dl.length*ds*1.18:0;return {l,da,pt,fn,s,th,dl,dh}});
+   return {P,ds,gap,tot:P.reduce((a,p)=>a+p.th+p.dh,0)+gap*Math.max(0,P.length-1)}};
+  let f=1,pl=plan(f);while(pl.tot>hmax&&f>.4){f*=.95;pl=plan(f)}
+  const {P,ds,gap,tot}=pl;let cy0=(y0+y1)/2+o.decal;const m=o.marge*k;
+  if(zone)cy0=Math.min(Math.max(cy0,ZONE_HAUT+tot/2+m*.4),y1-tot/2-m*.4);   // dans la zone libre du cadre, ou plus haut sur le dessin si le texte est grand ou déplacé
+  else if(L.length&&cy0+tot/2+m>1800)cy0=1800-tot/2-m;   // l'écriteau ne descend pas sur le bas du cadre ni sur les chiffres
+  const e0=L.length?cy0-tot/2-m:y0,e1=L.length?cy0+tot/2+m:y1;
+  if(zone){if(L.length){x.save();rr(x,W*.05,cy0-tot/2-m*.4,W*.9,tot+m*.8,40);x.fillStyle='rgba(6,6,10,.55)';x.fill();x.restore()}}
+  else if(tier==='commun'){const g=x.createLinearGradient(0,e0,0,e1);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.18,'rgba(8,10,9,.76)');g.addColorStop(.82,'rgba(8,10,9,.76)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,e0,W,e1-e0)}
+  else{const p=await charge(`cadres/ecriteau-${tier}.png`);if(p)x.drawImage(p,0,y0,W,y1-y0,0,e0,W,e1-e0)}
+  let y=cy0-tot/2;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';const Z=[];   // zones de chaque ligne (en fraction de la carte) : l'overlay de combat les allume
+  for(const {l,da,pt,fn,s,th,dl,dh} of P){const cy=y+th/2;x.font=fn(s);const tw=x.measureText(l.t).width;
+   {const lw=Math.min(maxW,Math.max(tw+s*1.2,dl.length?maxW*.96:0)),y0z=y-gap*.35,h=th+dh+gap*.7;Z.push({types:l.types||[],ult:!!l.ult,c:l.c,col:pastille(l.c).background,x:+((W/2-lw/2)/W).toFixed(4),y:+(y0z/H).toFixed(4),w:+(lw/W).toFixed(4),h:+(h/H).toFixed(4)})}
+   const grad=w=>{const g=x.createLinearGradient(W/2-w/2,0,W/2+w/2,0);ALEA.forEach((c,i)=>g.addColorStop(i/(ALEA.length-1),c));return g};
+   if(da){if(o.lueur){x.save();x.shadowColor='rgba(255,40,30,.9)';x.shadowBlur=s*.4;x.fillStyle='#7a001c';x.fillText(l.t,W/2,cy);x.restore()}
+    x.lineWidth=s*.07;x.strokeStyle='#d0132f';x.strokeText(l.t,W/2,cy);x.fillStyle='#7a001c';x.fillText(l.t,W/2,cy)}
+   else if(pt){const C=pastille(l.c),pw=tw+s*1.1,ph=s*1.18;x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=s*.25;x.shadowOffsetY=s*.06;rr(x,W/2-pw/2,cy-ph/2,pw,ph,ph/2);
+    x.fillStyle=l.c==='alea'?grad(pw):C.background;x.fill();x.restore();
+    if(C.border){rr(x,W/2-pw/2,cy-ph/2,pw,ph,ph/2);x.lineWidth=s*.05;x.strokeStyle=C.border.split(' ').pop();x.stroke()}
+    x.fillStyle=C.color;x.fillText(l.t,W/2,cy+s*.04)}   // texte net : pas de contour (le contour semi-transparent bavait sur les lettres)
+   else{x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=s*.18;x.shadowOffsetY=s*.05;x.lineWidth=s*.2;x.strokeStyle='#0b0b0f';x.strokeText(l.t,W/2,cy);x.restore();
+    x.fillStyle=l.c==='alea'?grad(tw):coul(l.c);x.fillText(l.t,W/2,cy)}
+   y+=th;
+   if(dl.length){x.font=dfont(ds);let yy=y+ds*.3+ds*.59;for(const t of dl){x.lineWidth=ds*.2;x.strokeStyle='rgba(8,8,12,.95)';x.strokeText(t,W/2,yy);x.fillStyle='#ffffff';x.fillText(t,W/2,yy);yy+=ds*1.18}y+=dh}
+   y+=gap}
+  return Z}
+ // la carte entière, à la taille des cadres (1488 × 2070)
+ async function rendre(x,args){const {dessin,carte,tier,o,chiffres}=args;await chargerPolices();x.clearRect(0,0,W,H);x.fillStyle='#14141c';x.fillRect(0,0,W,H);
+  if(dessin){const s=Math.max(W/dessin.naturalWidth,H/dessin.naturalHeight)*o.z,w=dessin.naturalWidth*s*(o.sx||1),h=dessin.naturalHeight*s*(o.sy||1);x.drawImage(dessin,(W-w)/2+o.x*W,(H-h)/2+o.y*H,w,h)}
+  let Z=[];const comb=carte.type==='combattant',LL=(args.lignes||lignes(carte,o)).filter(l=>l.t&&l.t.trim());if(comb&&LL.length)Z=await ecriteau(x,tier,LL,o);   // sans effet : pas d'écriteau
+  for(const src of [`cadres/${carte.type}-${tier}.png`,...['legendaire','epique','rare','commun'].map(r=>`cadres/${carte.type}-${r}.png`),`cadres/combattant-${tier}.png`]){const f=await charge(src);if(f){x.drawImage(f,0,0,W,H);break}}
+  if(!comb&&LL.length)Z=await ecriteau(x,carte.type==='piege'?'piege':'magie',LL,o);   // magie, piège : pas d'écriteau (charte), le texte va dans la zone libre du cadre, sous le dessin
+  if(chiffres&&comb){const num=(v,cx,c)=>{if(v==null||v==='')return;const s=150;x.font=`900 ${s}px "Arial Black",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+   x.lineWidth=s*.16;x.strokeStyle='#fff';x.strokeText(String(v),cx,H*.925);x.fillStyle=c;x.fillText(String(v),cx,H*.925)};num(carte.atq,W*.13,'#e0303c');num(carte.pv,W*.87,'#4747d6')}
+  return Z}
+ // image finale : réduite en haute qualité à 1440 px de haut, WebP 94 % (texte net ; la compression standard du site bavait sur les lettres)
+ const FH=1440,FW=Math.round(W*FH/H);
+ const blob=c=>{const r=document.createElement('canvas');r.width=FW;r.height=FH;const g=r.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  g.drawImage(c,0,0,FW,FH);   // 2070 → 1440 : une seule étape, en haute qualité
+  return new Promise(ok=>r.toBlob(ok,'image/webp',.94))};
+ // les deux images de la carte (avec / sans chiffres ; sans chiffres seulement pour un combattant)
+ async function images(args){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const zones=await rendre(x,{...args,chiffres:true});const a=await blob(c);let b=null;
+  if(args.carte.type==='combattant'){await rendre(x,{...args,chiffres:false});b=await blob(c)}
+  const f=(bl,n)=>bl?new File([bl],n,{type:'image/webp'}):null;return {carte:f(a,'carte.webp'),combat:f(b,'combat.webp'),zones}}
+ const dessinDe=async src=>{try{const r=await fetch(src,{mode:'cors'});if(!r.ok)return null;const u=URL.createObjectURL(await r.blob());return await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u})}catch(e){return null}};
+ // l'aperçu : le canvas prend la taille affichée (× densité de l'écran), l'image y est réduite en haute qualité
+ const taille=cv=>{const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1),w=Math.max(200,Math.round((r.width||300)*d)),h=Math.round(w*H/W);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}};
+ const reduire=(src,cv)=>{taille(cv);let c=src;while(c.width>cv.width*2){const n=document.createElement('canvas');n.width=Math.round(c.width/2);n.height=Math.round(c.height/2);const g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,n.width,n.height);c=n}
+  const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(c,0,0,cv.width,cv.height)};
+ const VERSION='21/10 · v4';   // affichée dans le panneau : pour vérifier qu'on a la dernière version
+ return {VERSION,W,H,DEF,POLICES,rendre,images,tierDe,lignes,dessinDe,chargerPolices,taille,reduire};
+})();
+
+const $=s=>document.querySelector(s),sb=window.supabase?supabase.createClient('https://bjsvqikjnvaomyoifiml.supabase.co','sb_publishable_-3cPqDCyE-zhb3z5r6dPhg_DJFKGAI6'):null;
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const S={dessin:null,o:{...CPO.DEF},lignes:[{t:'Double son ATQ',c:'frappe',ult:true,d:'Double ses dégâts pendant 1 tour'},{t:'Régénération',c:'soin',ult:false,d:'Se soigne de 15 PV à chaque tour'}]};
+$('#cpol').innerHTML=CPO.POLICES.map(p=>`<option>${p}</option>`).join('');
+const CATS=Object.keys(COULEURS_CAT);
+function lignesUI(){const t=$('#type').value;$('#lignes').innerHTML=S.lignes.map((l,i)=>`<div class="ln"><div class="tg"><span>${i===0&&t==='combattant'?`<label class="ck" style="font-size:12px"><input type="checkbox" data-u ${l.ult?'checked':''}> Ultime</label>`:'Ligne '+(i+1)}</span></div>
+  <div class="tp"><input data-t="${i}" value="${esc(l.t)}" placeholder="Titre (ex : Saignement)"><select data-c="${i}">${CATS.map(k=>`<option value="${k}" ${k===l.c?'selected':''}>${esc(LIBELLES_CAT[k]||k)}</option>`).join('')}</select><button data-x="${i}" title="Retirer">✕</button></div>
+  <textarea data-d="${i}" rows="2" placeholder="Explication (facultatif)">${esc(l.d)}</textarea></div>`).join('');
+ const L=$('#lignes');
+ L.querySelectorAll('[data-t]').forEach(n=>n.oninput=()=>{S.lignes[+n.dataset.t].t=n.value;dessine()});
+ L.querySelectorAll('[data-d]').forEach(n=>n.oninput=()=>{S.lignes[+n.dataset.d].d=n.value;dessine()});
+ L.querySelectorAll('[data-c]').forEach(n=>n.onchange=()=>{S.lignes[+n.dataset.c].c=n.value;dessine()});
+ L.querySelectorAll('[data-x]').forEach(n=>n.onclick=()=>{S.lignes.splice(+n.dataset.x,1);lignesUI();dessine()});
+ const u=L.querySelector('[data-u]');if(u)u.onchange=()=>{S.lignes[0].ult=u.checked;dessine()}}
+$('#add').onclick=()=>{S.lignes.push({t:'',c:'autre',ult:false,d:''});lignesUI()};
+const lire=()=>{const t=$('#type').value;return {carte:{type:t,atq:$('#atq').value,pv:$('#pv').value},tier:$('#rar').value,lignes:S.lignes.map((l,i)=>({...l,ult:t==='combattant'&&i===0&&!!l.ult})).filter(l=>l.t.trim())}};
+const depuisUI=()=>Object.assign(S.o,{z:+$('#cz').value/100,sx:+$('#csx').value/100,sy:+$('#csy').value/100,police:$('#cpol').value,style:$('#csty').value,taille:+$('#ctai').value,decal:+$('#cdec').value,marge:+$('#cmar').value,daUlt:$('#cda').checked,lueur:$('#clu').checked,details:$('#cex').checked,dtaille:+$('#cdt').value});
+const versUI=()=>{const o=S.o;$('#cz').value=Math.round(o.z*100);$('#csx').value=Math.round(o.sx*100);$('#csy').value=Math.round(o.sy*100)};
+const cv=$('#cpv'),buf=document.createElement('canvas');buf.width=CPO.W;buf.height=CPO.H;let tic=0,att=null;
+function dessine(){if(att)return;att=requestAnimationFrame(async()=>{att=null;const n=++tic,{carte,tier,lignes}=lire();
+ document.querySelectorAll('.sta').forEach(e=>e.style.display=carte.type==='combattant'?'':'none');
+ await CPO.rendre(buf.getContext('2d'),{dessin:S.dessin,carte,tier,o:S.o,lignes,chiffres:true});if(n===tic)CPO.reduire(buf,cv)})}
+document.addEventListener('input',e=>{if(/^c(z|sx|sy|pol|sty|tai|dec|mar|da|lu|ex|dt)$/.test(e.target.id))depuisUI();if(['type','rar','atq','pv'].includes(e.target.id)||/^c/.test(e.target.id))dessine()});
+document.addEventListener('change',e=>{if(e.target.id==='type')lignesUI();depuisUI();dessine()});
+$('#crz').onclick=()=>{Object.assign(S.o,{z:1,sx:1,sy:1,x:0,y:0});versUI();dessine()};
+$('#dessin').onchange=()=>{const f=$('#dessin').files[0];if(!f)return;const i=new Image();i.onload=()=>{S.dessin=i;Object.assign(S.o,{z:1,sx:1,sy:1,x:0,y:0});versUI();dessine()};i.src=URL.createObjectURL(f)};
+{let g=null;cv.addEventListener('pointerdown',e=>{if(!S.dessin)return;g={x:e.clientX,y:e.clientY,ox:S.o.x,oy:S.o.y};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+ cv.addEventListener('pointermove',e=>{if(!g)return;const r=cv.getBoundingClientRect();S.o.x=g.ox+(e.clientX-g.x)/r.width;S.o.y=g.oy+(e.clientY-g.y)/r.height;dessine()});
+ const fin=()=>{g=null;cv.style.cursor='grab'};cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
+ cv.addEventListener('wheel',e=>{if(!S.dessin)return;e.preventDefault();S.o.z=Math.min(3,Math.max(.5,S.o.z*(e.deltaY<0?1.05:1/1.05)));versUI();dessine()},{passive:false})}
+const nom=()=>(($('#charger').selectedOptions[0]||{}).dataset||{}).nom||S.lignes[0]?.t||'carte';
+const slug=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'carte';
+async function telecharger(chiffres){const {carte,tier,lignes}=lire(),im=await CPO.images({dessin:S.dessin,carte,tier,o:S.o,lignes});const f=chiffres?im.carte:(im.combat||im.carte);
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=slug(nom())+(chiffres?'':'-combat')+'.webp';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('#dlA').onclick=()=>telecharger(true);$('#dlS').onclick=()=>telecharger(false);
+// les cartes publiées du jeu : leurs effets remplissent l'écriture (titres, couleurs, explications)
+let CARTES=[];
+(async()=>{const sel=$('#charger');if(!sb){sel.innerHTML='<option value="">— cartes indisponibles —</option>';return}
+ const r=await sb.from('cartes').select('id,nom,type,atq,pv,passif,ultime,effet,raretes(nom,poids)').eq('actif',true).order('nom');
+ CARTES=r.data||[];sel.innerHTML='<option value="">— écrire à la main —</option>'+CARTES.map(c=>`<option value="${c.id}" data-nom="${esc(c.nom)}">${esc(c.nom)} · ${esc(c.type)}${c.raretes?' · '+esc(c.raretes.nom):''}</option>`).join('')})();
+$('#charger').onchange=()=>{const c=CARTES.find(x=>String(x.id)===$('#charger').value);if(!c)return;
+ $('#type').value=c.type;$('#rar').value=CPO.tierDe(c.raretes);$('#atq').value=c.atq??'';$('#pv').value=c.pv??'';
+ S.lignes=lignesEcriteau(c).map(l=>({...l}));if(!S.lignes.length)S.lignes=[{t:'',c:'autre',ult:false,d:''}];lignesUI();dessine()};
+depuisUI();lignesUI();dessine();window.addEventListener('resize',dessine);
+</script>
+</body>
+</html>

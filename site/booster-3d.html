@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Forest Card — booster (overlay 3D)</title>
+    <!-- the plaque's fonts (the card composer's: packages/layout FONTS), loaded before any card is built -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Russo+One&family=Bangers&family=Cinzel+Decorative:wght@900&family=Pirata+One&family=Metamorphous&family=Rubik:wght@600&display=swap"
+    />
+    <style>html,body{color:#fff;background:0 0;height:100%;margin:0;font-family:system-ui,sans-serif;overflow:hidden}body.test{background:#101015}#panel{z-index:10;align-items:center;gap:8px;display:none;position:fixed;top:12px;left:12px}body.test #panel{display:flex}#panel button{color:#fff;font:inherit;cursor:pointer;background:#262634;border:1px solid #44445a;border-radius:8px;padding:8px 12px}#status{color:#a1a1b5;font-size:13px}</style>
+    <script type="module" crossorigin src="./overlay-3d/CanvasPool-DvKhSNrS.js"></script>
+    <script type="module" crossorigin src="./overlay-3d/Filter-DtpX5ysT.js"></script>
+    <script type="module" crossorigin src="./overlay-3d/canvasUtils-CfR-CgAM.js"></script>
+    <script type="module" crossorigin src="./overlay-3d/Cache-DCAiaP_c.js"></script>
+    <script type="module" crossorigin src="./overlay-3d/GCManagedHash-B34Owp9F.js"></script>
+    <script type="module" crossorigin src="./overlay-3d/RenderTargetSystem-D2xl5Ovt.js"></script>
+    <script type="module" crossorigin src="./overlay-3d/getTextureBatchBindGroup-D9Qaxaz0.js"></script>
+    <script type="module" crossorigin src="./overlay-3d/GraphicsContext-BV9dtL4B.js"></script>
+    <script type="module" crossorigin src="./overlay-3d/getTexelRangeRects-RLpmmyOD.js"></script>
+    <script type="module" crossorigin src="./overlay-3d/main-U3QLTFB4.js"></script>
+  </head>
+  <body data-mode="booster">
+    <div id="panel">
+      <button id="fight">⚔️ Combat de test</button>
+      <button id="relay">🏆 Combat en relais</button>
+      <button id="open">🎁 Ouvrir un booster</button>
+      <span id="status"></span>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,1229 @@
+[
+  {
+    "date": "2026-12-03",
+    "intro": "Les combattants peuvent maintenant s’équiper d’une arme et d’une protection, et les créatures invoquées se battent désormais comme de vraies cartes.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Nouvelle mécanique, l’Équipement : une arme ajoute de l’ATQ à chaque coup de l’attaque de base et s’use avec le temps, une protection encaisse un total de dégâts avant de céder ; certaines cartes peuvent voler ou briser l’équipement adverse, et la forge peut l’améliorer ou même en fabriquer un.",
+          "Une arme vivante ne porte jamais d’objet : elle en absorbe la moitié de la puissance pour tout le combat.",
+          "Les créatures frappent maintenant comme des cartes (esquive, bouclier et réductions s’appliquent, les renvois les blessent), subissent brûlure, poison, gel ou charme, et les rebonds de la foudre peuvent les toucher."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Créatures et équipements ont de nouvelles animations (halos, particules, éclairs, éclats, forge), et les créatures affichent enfin leur ATQ et leurs PV, juste sous les barres de vie."
+        ]
+      },
+      {
+        "titre": "Collection et deck",
+        "points": [
+          "Nouvelle page Équipements dans l’Encyclopédie, et la fiche d’une carte montre l’équipement qu’elle porte, vole ou brise."
+        ]
+      },
+      {
+        "titre": "Admin",
+        "points": [
+          "Un Arsenal pour créer les objets (image, valeur, rareté, cartes qui peuvent les forger), un éditeur de carte plus clair avec les effets rangés par catégories, et un combat de test avec toutes les cartes, même non publiées."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "intro": "Les cartes peuvent maintenant invoquer des créatures en combat, et le calendrier de l’Avent ouvre ses portes sur le site.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Nouvelle mécanique, l’Invocation : une magie, un ultime, un piège ou un passif peut faire apparaître des créatures (offensive, protectrice, soutien, larves, provocatrice) qui se battent aux côtés de leur maître, et certaines cartes peuvent les sacrifier pour se soigner ou frapper plus fort.",
+          "Les créatures peuvent avoir leurs propres ATQ et PV : la protectrice encaisse les coups directs à la place de son maître, la provocatrice attire l’attaque de base, et de nouveaux effets permettent de chasser ou d’exorciser les créatures adverses.",
+          "Le gel, la brûlure, le souffle et les missiles servent aussi à contrer les créatures."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Dans la nouvelle animation de combat, les créatures apparaissent en mini-cartes sous leur combattant (jusqu’à 8 bien lisibles), avec leurs propres dessins comme la larve de Mille-Vies ou le zombie."
+        ]
+      },
+      {
+        "titre": "Collection et deck",
+        "points": [
+          "La fiche détaillée d’une carte montre les créatures qu’elle peut invoquer."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Calendrier de l’Avent : un cadeau par jour en vous connectant au site."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-29",
+    "intro": "Le terrain Orage épargne enfin les cartes de foudre, et l’encyclopédie dévoile les chiffres de chaque terrain.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Sur le terrain Orage, un éclair qui tombe sur une carte de foudre ne lui fait plus rien : ni dégâts, ni marque."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Encyclopédie > Terrains : chaque terrain affiche maintenant ses chiffres (chances, dégâts, bonus) et sa chance d’être tiré au sort en début de combat.",
+          "Un combat regardé sur le site apparaît tout de suite dans l’historique une fois son animation finie, sans attendre."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-28",
+    "intro": "Deux nouveaux pouvoirs arrivent en combat, le Charme et les Peaux, et la nouvelle animation de combat accueille le Glas.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Nouveau statut négatif, le Charme : pendant quelques tours, la carte charmée ne frappe plus qu’à une partie de sa force (de 0 à 65 % de son coup, tiré à chaque attaque), et une rage brise le charme.",
+          "Nouvelles Peaux (lave, épines, givre, toxique, maudite, pierre, électrique) : chaque attaque qui touche la carte peut renvoyer à l’attaquant une brûlure, un saignement, du gel, du poison, une malédiction, une fracture ou de la foudre."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Le Charme (verre rose et petits cœurs) et chacune des sept Peaux ont leur effet dans la nouvelle animation de combat.",
+          "Le Glas y fait aussi son entrée : cloche qui sonne, faux spectrale, et son ombre qui avance sur la carte comme sur la barre de vie.",
+          "Une carte tuée par une détonation alors qu’elle allait se réanimer part maintenant en cendres."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-27",
+    "intro": "Le gel devient le même pour toutes les cartes, la nouvelle animation de combat montre enfin la Transcendance et les ceintures, et le site annonce les tournois.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Le gel a maintenant les mêmes valeurs pour toutes les cartes : 20 % d’attaque annulée et d’esquive perdue au givre, 50 % à la gelée, et la glace qui éclate inflige 20 dégâts."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "La Transcendance se voit enfin : une colonne de lumière dorée tombe sur la carte, avec auréole, rayons et éclair au sommet.",
+          "Le rebond de la foudre part du combattant vers sa magie ou son piège, même face cachée, et brise la carte quand il la détruit ; un piège détruit face cachée se retourne avant de se briser.",
+          "Les ceintures du championnat s’affichent sur les combattants, avec un bandeau pour les combats pour le titre, et la mutation ne rend plus la carte toute noire."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Quand un tournoi ouvre ses inscriptions, une fenêtre « Le tournoi est prêt ! » prévient à la connexion ceux qui ne sont pas encore inscrits.",
+          "Le tout premier booster ouvert (ou combat lancé) s’affiche maintenant correctement, même au premier chargement.",
+          "Les coffres-forts annoncent désormais « de nouvelles cartes rares à venir », sans nombre précis."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-26",
+    "intro": "Les coffres-forts de l’événement cachent maintenant un trésor à se partager, et la nouvelle animation de combat gagne en spectacle.",
+    "groupes": [
+      {
+        "titre": "Site",
+        "points": [
+          "Chaque coffre-fort de l’événement cache un trésor (gold, fragments, boosters, foreuses, Perce-Abîme, cartes dorées), visible par tous avec le bouton « Son trésor ».",
+          "À l’ouverture, ceux qui ont percé le coffre entrent dans la salle du trésor avec 1 point par foreuse posée et choisissent leurs lots dans un stock commun : premier arrivé, premier servi.",
+          "La salle ferme 3 jours après la fin de l’événement : les points non dépensés sont perdus."
+        ]
+      },
+      {
+        "titre": "Collection et deck",
+        "points": [
+          "Dans l’Inventaire, les mini-coffres ont maintenant leur propre image de petit coffre portatif."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Le Tir laser est entièrement refait : le tireur se charge puis lâche un gros rayon qui frappe la cible avec éclair, ondes de choc et brûlure, plus épais si la cible a beaucoup de PV.",
+          "La mutation insecte devient une carapace qui pousse depuis les bords de la carte, sans la rendre illisible.",
+          "La Cathédrale de programmation a enfin son décor : engrenages, circuits lumineux, lignes de code et pluie de 0 et de 1."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-25",
+    "intro": "La Reconstruction devient aussi un effet de magie, d’ultime et de piège, et de nouvelles illustrations arrivent.",
+    "groupes": [
+      {
+        "titre": "Magies et pièges",
+        "points": [
+          "Reconstruction en magie : le combattant peut se relever après une mort tant que la magie est en jeu ; en ultime ou en piège, jusqu’à la fin du combat.",
+          "Plusieurs sources de Reconstruction ne s’additionnent pas : la chance diminue toujours au même rythme."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "L’ombre du Glas avance maintenant aussi sur la barre de vie dans la nouvelle animation de combat."
+        ]
+      },
+      {
+        "titre": "Collection et deck",
+        "points": [
+          "Nihon Densetsu : 12 nouvelles versions Seazer édition et une nouvelle image pour la variante FULLEG de Seazer, au format pleine carte."
+        ]
+      },
+      {
+        "titre": "Admin",
+        "points": [
+          "Dans l’éditeur, la Fauche et le Tir laser portent maintenant leur nom au lieu de « Attaque de base »."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-24",
+    "intro": "Un inventaire tout neuf avec ses mini-coffres à percer, et des combats et boosters entièrement réanimés.",
+    "groupes": [
+      {
+        "titre": "Collection et deck",
+        "points": [
+          "Nouvel onglet Inventaire dans Mes cartes : votre boîte à boosters, votre coffre (gold et fragments) et vos objets réunis au même endroit.",
+          "Les foreuses et la Perce-Abîme restent dans votre inventaire après l'événement, et servent aussi à percer des mini-coffres bleus, violets ou légendaires offerts par l'admin, avec un butin selon leur couleur.",
+          "24 nouvelles illustrations pour des versions alternatives, au format pleine carte."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Les combats et l'ouverture des boosters passent sur une toute nouvelle animation, avec des cartes plus grandes et plus nettes en live.",
+          "ATQ et PV s'affichent en direct sur les cartes, le saignement fait gicler le sang, et souffle, ultime, relais et statuts ont été refaits.",
+          "Plusieurs petits bugs corrigés : cartes qui clignotaient ou sautaient de côté, dos de carte écrasé."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Les combats de Jouer et des boss du Lore utilisent aussi la nouvelle animation.",
+          "Lore : la Forêt Enchantée a absorbé l'éclair, plus aucun lieu ne crépite sur la carte du monde.",
+          "Les magies verrouillées n'affichent plus de malus quand il ne change rien."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-23",
+    "intro": "Vous aussi, devenez des braqueurs ! Trois coffres-forts scellés attendent la communauté dans Lore › Événements.",
+    "groupes": [
+      {
+        "titre": "Site",
+        "points": [
+          "Nouveau mini-jeu dans Lore › Événements : trois coffres-forts communs (bleu, violet, légendaire), à percer ensemble pendant une semaine.",
+          "Achetez des foreuses à la boutique de l'événement (1 000 gold pièce, sans limite) et posez-les sur le coffre de votre choix : chaque foreuse perce la porte pour de bon.",
+          "Nouveau : la Perce-Abîme, une foreuse légendaire à 5 000 gold qui compte pour 7 foreuses d'un coup et laisse un énorme trou.",
+          "Combien de foreuses avant qu'un coffre cède ? Mystère… Et ce qu'ils renferment ? Surprise, mais ça vaut le détour.",
+          "Le puzzle des annonces affiche maintenant toutes ses cases à la même taille."
+        ]
+      },
+      {
+        "titre": "Combats",
+        "points": [
+          "Beaucoup de nouveaux déclencheurs pour les pièges et les ultimes, et de nouvelles façons d'agir pour les magies : de quoi préparer des cartes bien plus surprenantes."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-22",
+    "intro": "Quelque chose se prépare dans le ciel de la carte du monde du Lore…",
+    "groupes": [
+      {
+        "titre": "Site",
+        "points": [
+          "Lore : levez les yeux vers le ciel de la carte du monde de temps en temps…"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-21",
+    "intro": "Le jeu suit maintenant le stream tout seul : il passe en live quand le stream démarre et revient en mode site quand il s’arrête.",
+    "groupes": [
+      {
+        "titre": "Site",
+        "points": [
+          "Plus besoin d’attendre qu’on bascule le jeu à la main : le mode live s’active dès que le stream commence et s’arrête avec lui.",
+          "Le championnat continue de compter normalement quand le jeu repasse hors live automatiquement."
+        ]
+      },
+      {
+        "titre": "Admin",
+        "points": [
+          "Nouveau mode Automatique dans les réglages, avec une case pour signaler qu’un live est un let’s play (elle se décoche toute seule à la fin du stream)."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-18",
+    "intro": "Petit réglage visuel sur la carte du monde du Lore.",
+    "groupes": [
+      {
+        "titre": "Site",
+        "points": [
+          "Lore : l’éclair qui entoure le lieu de la collection qui le détient est plus doux (halo moins lumineux, arcs plus fins et plus rares, clignotement apaisé)."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-15",
+    "intro": "La machine à sous TAC-002 de l’Atelier fait peau neuve et crache maintenant un vrai jet de feu.",
+    "groupes": [
+      {
+        "titre": "Animations",
+        "points": [
+          "TAC-002 crache un jet de feu animé en direct depuis son canon, avec lueur sur le métal, onde de choc, chaleur qui fait onduler la machine, braises et fumée quand le jet s’arrête."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Atelier : TAC-002 a un portrait en pleine qualité, un levier à tirer vers soi, des symboles redessinés dans son style (dont un crâne) et des rouleaux qui floutent en tournant.",
+          "Le gain d’un tirage s’affiche par-dessus les rouleaux, et les fragments (simples, Épique, Légendaire, GGEZ) sont représentés par de vrais cristaux dessinés au lieu d’emojis.",
+          "Lore : le chapitre « L’orage s’est tu » a son illustration."
+        ]
+      },
+      {
+        "titre": "Boutique et boosters",
+        "points": [
+          "Le Booster de l’Orage (édition événement) a son image."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-14",
+    "intro": "Les combats changent de décor avec les terrains, deux nouveaux jeux du jour arrivent et l’Atelier ouvre ses portes.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Terrains : un combat peut se jouer sur un terrain (Orage, Essaim, Forêt Enchantée, Cathédrale de programmation, Lune de sang, Jardin de sakura, Grimoire ouvert, Grand Théâtre), tiré au sort ou invoqué par une carte, avec sa propre règle pour les deux camps.",
+          "Chaque terrain avantage les cartes de sa collection, et le Grand Théâtre révèle la collection Marionnettia."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Chaque terrain a son décor animé pendant le combat : orage, insectes, lucioles, engrenages, lune rouge et chauves-souris, pétales, pages de grimoire ou rideaux de théâtre."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Deux nouveaux jeux du jour : « Les différences de Marionnettia » (trouvez le bon nombre de différences pour gagner un booster) et « Le théâtre d’ombres » (reconnaissez le combattant derrière l’écran, jusqu’à 5 manches de gold).",
+          "L’Atelier : la machine à sous TAC-002 transforme vos fragments en fragments de rareté, et la Forgeronne s’en sert pour forger la carte Épique ou plus de votre choix.",
+          "Encyclopédie : un onglet Terrains présente la règle, l’avantage et l’animation de chaque terrain ; dans le Lore, l’attaque de Drag’Orage se repousse par vagues de 5 combattants et une défense peut mettre en jeu l’éclair tombé."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-13",
+    "intro": "Affrontez le boss en 1 contre 1, invitez vos amis et découvrez une Forge de création qui fabrique de vraies cartes du jeu.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Forge de création : elle forge maintenant une vraie magie ou un vrai piège du jeu, avec son image, qui prend sa place sur le terrain.",
+          "Foudre niveau II : l’éclair rebondit désormais une ou deux fois (au hasard) au lieu de toujours deux."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Boss en 1 contre 1 : depuis les événements du Lore, affrontez la carte du boss (bien plus forte) avec un combattant de votre collection, 3 essais par jour, sur fond d’orage ; plus vous lui retirez de PV, plus vous gagnez de gold.",
+          "Le boss peut aussi entrer dans une contestation : chaque essai perdu contre lui lui rapporte des points.",
+          "Parrainage : partagez votre lien depuis votre profil ; votre filleul reçoit du gold à son arrivée, et vous êtes récompensé quand il a joué quelques combats."
+        ]
+      },
+      {
+        "titre": "Boutique et boosters",
+        "points": [
+          "Boosters de bienvenue : chaque nouveau joueur reçoit un booster de chaque édition en vente dans la boutique."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Le début de combat affiche de nouveau les cartes, le ciel assombri ne recouvre plus l’image du stream, et le site charge toujours la dernière version des animations."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-12",
+    "intro": "L’orage gronde : tempête sur la carte du monde, foudre dans le souffle élémentaire et éclairs plus imprévisibles.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Souffle élémentaire : la foudre peut maintenant être l’élément du souffle (elle pose un niveau de marque de foudre).",
+          "Foudre niveau II : chaque rebond frappe au hasard la magie ou le piège encore en jeu, au lieu de toujours toucher la magie puis le piège.",
+          "Ceintures : un défi compte pour le jour où il est lancé, et un champion qui l’accepte un autre jour utilise son combat du jour pour cette ceinture."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "L’orage en fond de combat a désormais plusieurs intensités, avec plus d’éclairs et de flashs quand il est fort.",
+          "Une magie détruite se brise comme un piège, et une carte volée qui prend la place d’une carte détruite s’affiche correctement."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Lore : la carte du monde peut être balayée par une tempête (ciel assombri, éclairs, pluie fine).",
+          "Contestation : après une prolongation, le point revient bien au combattant qui a vraiment gagné.",
+          "Decks : survoler une carte en affiche un grand aperçu (image, stats, effets)."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-11",
+    "intro": "L’éclair du Lore peut maintenant être contesté : les collections s’affrontent pour le récupérer.",
+    "groupes": [
+      {
+        "titre": "Site",
+        "points": [
+          "Lore : un vote permet de contester la collection qui détient l’éclair, avec une collection précise (Basique comprise) ou toutes les collections en jeu.",
+          "Si la contestation l’emporte, chaque victoire en combat normal d’un combattant engagé rapporte 1 point, et la collection en tête à la fin s’empare de l’éclair.",
+          "Sur la carte du monde, le lieu du détenteur de l’éclair crépite d’électricité (la Forêt Enchantée pour Basique), et la page des dos de cartes ne bloque plus les joueurs qui n’en ont jamais choisi."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "L’annonce du résultat d’un combat à l’écran du stream est plus fiable."
+        ]
+      },
+      {
+        "titre": "Admin",
+        "points": [
+          "On peut régler la fin du décompte d’une contestation, ou la terminer tout de suite."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-10",
+    "intro": "Un petit réglage pour rendre les combats en relais plus justes.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Relais : quand un combattant tombe, le duel suivant reprend dans l’ordre habituel des tours, le nouveau venu ne joue plus automatiquement en premier."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-09",
+    "intro": "Grosse fournée : de nouvelles façons de frapper, un orage qui peut s’inviter en combat et des événements du Lore qui se jouent à l’éclair.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Nouveaux coups : la Fauche fait plus mal quand la cible est déjà blessée, le Tir laser au contraire quand elle est en pleine forme, en passif, attaque, ultime, magie ou piège.",
+          "Deux nouveaux passifs : Arme vivante (jusqu’à 6 forges, la brûlure la renforce, insensible à plusieurs statuts) et Reconstruction (chance de se relever après une mort, de moins en moins souvent).",
+          "Orage : quand il est activé, un éclair peut frapper un combattant au début d’un tour, et rien ne l’arrête, même pas une esquive ou un piège."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "La Fauche déchire la carte d’un large croissant et le Tir laser part en gros rayon violet ; pendant un orage, des éclairs grondent au loin."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Lore : un éclair peut frapper la carte du monde ; la faction la plus votée part de chez elle et met plus ou moins de temps à arriver selon sa vitesse avant de tenter sa chance.",
+          "Certains événements cachent leurs chances de réussite, ou se jouent en manches autour d’un pot de gold partagé entre tous les votants en cas de réussite.",
+          "Relais : un combattant achevé par la magie de celui qui vient d’entrer est bien remplacé, fini les faux matchs nuls ; et l’Encyclopédie présente les nouvelles mécaniques."
+        ]
+      },
+      {
+        "titre": "Admin",
+        "points": [
+          "On peut rendre le combat pour le titre du jour, ceinture par ceinture, à un joueur ou à tous, et régler l’orage depuis les réglages."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-08",
+    "intro": "Les événements du Lore prennent vie : un boss peut désormais attaquer un lieu de la carte du monde.",
+    "groupes": [
+      {
+        "titre": "Site",
+        "points": [
+          "Événements du Lore : quand un boss attaque, une scène se joue sur la carte du monde zoomée sur le lieu visé, avec le boss dans son aura rouge face à la ligne des défenseurs.",
+          "Au résultat, le boss charge puis se brise si la défense tient, sinon ce sont les défenseurs qui tombent un à un."
+        ]
+      },
+      {
+        "titre": "Admin",
+        "points": [
+          "Un événement peut maintenant recevoir une carte qui attaque (le boss) et un lieu attaqué."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-07",
+    "intro": "Petite journée de réglages : championnat plus souple pour les ceintures vacantes, recyclage plus clair et carte du Lore plus fluide.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Championnat : un combat pour une ceinture vacante ne compte plus dans ton combat pour le titre du jour, pour les deux joueurs."
+        ]
+      },
+      {
+        "titre": "Collection et deck",
+        "points": [
+          "Recyclage : le choix entre gold et fragments reste toujours affiché, même quand les raretés cochées n’ont aucun doublon."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "La carte du monde du Lore est bien plus légère : son brouillard ne fait plus ramer l’ordinateur."
+        ]
+      },
+      {
+        "titre": "Admin",
+        "points": [
+          "Puzzle commun : liste des joueurs, avec des pièces en plus à donner pour la journée et leurs essais à remettre à zéro."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-06",
+    "intro": "Le Lore s’ouvre sur une carte du monde à explorer, et les versions alternatives montrent enfin leurs chiffres en combat.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Les versions alternatives des combattants (or, violet, Seazer) affichent maintenant leur ATQ et leurs PV en direct pendant le combat."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Carte du monde interactive dans le Lore : le brouillard se lève sur chaque lieu révélé, et un clic sur un lieu mène à sa collection, à ses boosters et à son chapitre.",
+          "Nouveau lecteur de chapitres, avec image en en-tête, lettrine et passage direct au chapitre précédent ou suivant.",
+          "Puzzle commun plus juste : une pièce ne dit plus où elle va, et 3 essais ratés donnent 3 h d’attente ; au ticket à gratter, la couleur d’une case n’apparaît qu’une fois grattée."
+        ]
+      },
+      {
+        "titre": "Admin",
+        "points": [
+          "Championnat : rendre une ceinture vacante et retirer les avertissements d’un joueur, plus le réglage du style des chiffres de chaque version de carte et un ménage des images inutilisées plus sûr."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-05",
+    "intro": "Le nouveau site prend la relève, avec des annonces, un puzzle commun, le lore du monde et une nouvelle mécanique de contrôle : les Fils.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Fils : en accumulant des fils sur une carte adverse, on peut en prendre le contrôle et la faire se battre pour soi, en payant une part de ses PV à chaque tour.",
+          "Nouveaux effets : Distorsion (les bonus de l’adversaire se retournent contre lui), échange, partage ou copie de statuts, et croissance limitée (ATQ et PV qui montent régulièrement, un nombre de fois fixé).",
+          "Championnat : plus de défi pendant un combat pour le titre ni en rafale ; après trois avertissements, une semaine sans combat de ceinture."
+        ]
+      },
+      {
+        "titre": "Collection et deck",
+        "points": [
+          "Une carte de la collection s’ouvre en grand et s’incline, avec ses effets de rareté (halo, reflet, holographique), et un filtre montre les cartes possédées ou manquantes.",
+          "Recyclage des cartes en gold ou en fragments par rareté, et les decks de championnat (Rare, Épique, Libre) arrivent dans Mes decks."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Le nouveau site devient la page principale, avec les tournois, les ceintures, les échanges, les votes et une page Jouer quand le jeu est en pause.",
+          "Nouvel onglet Annonces : nouvelles, votes avec images, et un puzzle commun où chacun pose ses pièces du jour pour révéler l’image.",
+          "Découvrez le Lore (histoire en chapitres, carte du monde et ses lieux, événements) et l’Encyclopédie de tous les effets du jeu avec leur animation."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-03",
+    "intro": "Une nouvelle mécanique arrive : la Forge, pour renforcer ses cartes en plein combat.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Forge (ultime, magie, piège ou passif) : améliore au hasard une de ses cartes (combattant, magie ou piège encore armé), jusqu’à 3 fois par carte : plus d’ATQ ou de PV, une valeur, une chance ou une durée plus forte, parfois un déclenchement de piège en plus.",
+          "Forge de création : fabrique en plein combat une nouvelle magie ou un nouveau piège à l’effet tiré au hasard, en remplaçant d’abord la carte déjà utilisée.",
+          "Les améliorations ne durent que le temps du combat : vos cartes restent intactes pour les suivants."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "La Forge a son animation (trois coups de marteau et des étincelles, une gerbe dorée pour la création), et un petit marteau avec le niveau de forge s’affiche sur chaque carte forgée."
+        ]
+      },
+      {
+        "titre": "Admin",
+        "points": [
+          "Les deux Forges se règlent dans les réglages des niveaux et se choisissent dans l’éditeur de cartes."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-02",
+    "intro": "Les tournois gèrent enfin proprement les abandons, et l’admin peut glisser un petit mot avec ses cadeaux.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Relais : quand un combattant tombe en plein milieu de son tour (poison, effets de fin de tour), le combat ne plante plus et le suivant prend sa place normalement."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Tournois : un joueur peut abandonner un tournoi en cours ; ses matchs restants sont perdus par forfait, il ne reçoit ni place ni récompense et les suivants montent d’un cran.",
+          "Le tableau et le classement affichent un drapeau blanc pour les abandons, et le bot annonce dans le chat qui passe par forfait.",
+          "Ceintures : quand un champion rend sa ceinture, l’historique l’indique clairement au lieu d’un « Battu par ? »."
+        ]
+      },
+      {
+        "titre": "Boutique et boosters",
+        "points": [
+          "Les boosters offerts par l’admin peuvent maintenant être accompagnés d’un petit mot, affiché au joueur à sa prochaine connexion."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-01",
+    "intro": "La Programmation devient plus imprévisible et l’étourdissement pèse enfin sur la défense.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Programmation : chaque ultime programmé devient un ultime de plus de la carte, avec un nombre d’utilisations, un délai et un déclencheur tirés au hasard ; une activation ne se déclenche plus jamais à vide.",
+          "Étourdissement : une carte étourdie ne peut plus esquiver, riposter après un blocage, ni préparer de contre-attaque."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Les icônes de Programmation sont rangées en haut de la carte et affichent les utilisations restantes ; une petite mention signale quand l’étourdissement empêche une défense."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-31",
+    "intro": "Les combats en relais deviennent plus fluides, et le tournoi suisse garde désormais tout le monde jusqu’au tableau final.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "En relais, quand un combattant tombe, le suivant entre tout de suite : la suite d’une attaque en plusieurs coups ou d’une salve le frappe, et la carte qui jouait finit son tour normalement avant un nouveau duel."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Si l’image d’un combattant ne charge pas, l’overlay essaie d’autres versions avant d’afficher simplement son nom."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Tournoi suisse : plus personne n’est éliminé après les rondes, les premiers du classement commencent dans le tableau des gagnants et les suivants dans celui des perdants.",
+          "Pendant les inscriptions, un aperçu montre le format et le tableau final selon le nombre d’inscrits.",
+          "Armoire à trophées : un clic sur un trophée ou une écharpe affiche le tournoi, la place, le podium et le parcours match par match."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-30",
+    "intro": "Les tournois prennent de l’ampleur avec un nouveau format suisse, de nouveaux trophées et une écharpe pour chaque participant.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Évite la mort : la carte tient à 1 PV pendant que son piège se joue ; si un contre-piège l’achève à ce moment-là, la protection ne la sauve plus."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Lien parasitaire : avec plusieurs liens, le soin s’affiche sur toutes les vrilles, plus seulement sur une."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Nouveau format de tournoi, le suisse : des rondes où l’on affronte des joueurs au même score, puis les meilleurs passent dans un tableau à double élimination (avec revanche possible en grande finale).",
+          "Pendant un tournoi, les autres combats attendent la fin ; la petite finale se joue maintenant en BO5.",
+          "Récompenses : un trophée or, argent ou bronze selon la place, et une écharpe de participation pour chaque inscrit, rangée dans l’armoire à trophées."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-29",
+    "intro": "Le Feu, le Poison, la Foudre, la Malédiction et le Ciblage reçoivent de nouvelles compétences, toutes animées en combat, et les tournois en live se préparent.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Embrasement (Feu) : la carte s’enflamme deux tours, frappe plus fort et brûle à chaque coup, mais se consume elle-même ; l’eau ou la glace l’éteignent.",
+          "Nouvelles compétences : Fureur incandescente, Sangsue toxique, Injection virulente, Surcharge, Accumulateur, Brisure de volonté, Étreinte maudite, Verrouillage total et Visée maintenue."
+        ]
+      },
+      {
+        "titre": "Magies et pièges",
+        "points": [
+          "La plupart de ces nouvelles compétences, dont l’Embrasement et l’Étreinte maudite, existent aussi en magie et en piège."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Chaque mécanique du rework a son animation : lames d’air qui se plantent dans la carte puis la tranchent, racines qui l’enserrent, foudre, couches de terre, braises…",
+          "Le Courant ascendant affiche la puissance critique gagnée, et le critique s’affiche sur la carte qui frappe."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Les tournois en live arrivent : onglet Tournois, tableau des matchs avec petite finale, récompenses et armoire à trophées sur le profil.",
+          "Onglet Ceintures : le Panthéon compte aussi les doubles et triples champions."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-28",
+    "intro": "Le grand rework des combats : les statuts passent en niveaux, et quatre éléments arrivent avec leurs mécaniques (Terre, Eau, Vent, Foudre).",
+    "groupes": [
+      {
+        "titre": "Statuts à niveaux",
+        "points": [
+          "Poison, saignement, brûlure, fatigue, fracture et Glas ont maintenant un niveau : I, II ou III. Chaque niveau fait toujours la même chose, quelle que soit la carte.",
+          "Un statut posé sur un statut déjà là monte de niveau : I + II = III (III au maximum), et la plus longue durée reste.",
+          "Malédiction : −3 d’ATQ pendant sa durée, sans s’aggraver toute seule ; une autre malédiction ajoute ses −3.",
+          "Fracture : la blessure fait un pourcentage de l’ATQ de la carte fracturée. La fatigue de fin de rage dépend de la force de la rage.",
+          "Toutes les cartes ont été converties au niveau le plus proche de leur ancienne valeur."
+        ]
+      },
+      {
+        "titre": "Nouvelles mécaniques",
+        "points": [
+          "Enracinement : épineux (chaque frappe portée blesse la carte), empoisonné (chaque frappe l’empoisonne) ou inhibiteur (son ultime attend la fin des racines).",
+          "Eau : la Contamination fait durer chaque statut négatif un tour de plus. Avec une brûlure, VAPORISATION : la brûlure part en vapeur et la carte est affaiblie (+25 % de dégâts reçus).",
+          "Terre : Sédimentation (3 coups reçus = un bouclier qui encaisse) et Réplique sismique (3 coups reçus = la terre frappe l’attaquant).",
+          "Vent : les coups critiques arrivent (une puissance commune à toutes les cartes), le Courant ascendant les fait grimper, et le Cisaillement pose des lames d’air qui frappent quelques tours plus tard.",
+          "Foudre : la marque de foudre amplifie le prochain coup reçu, puis l’éclair rebondit sur la magie et le piège adverses, et détruit une carte déjà chargée.",
+          "Le Headshot devient un coup critique spécial, qui ne dépend pas de la chance de critique."
+        ]
+      },
+      {
+        "titre": "Équilibrage",
+        "points": [
+          "Les cartes à malédiction et Sweety perdent en puissance avec les nouvelles règles ; les cartes les plus résistantes en gagnent un peu.",
+          "Les valeurs de chaque niveau se règlent depuis l’admin : elles bougeront au fil de vos retours et de vos votes.",
+          "Dégâts doublés : ils se cumulent désormais. Un deuxième « double ses dégâts » pendant le premier fait frapper à ×4 (chacun garde sa durée). Avant, le deuxième ne faisait que relancer le compteur."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-28",
+    "intro": "Le championnat devient plus juste pour les challengers et les champions, et le piège de réanimation peut enfin être contré.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Un match nul ne compte plus comme le combat pour le titre du jour, et un champion qui perd sa ceinture en la défendant peut la redéfier le jour même.",
+          "Les jours sans live, les primes des ceintures sont mises en pause : le champion garde sa série et sa ceinture ne peut pas devenir vacante."
+        ]
+      },
+      {
+        "titre": "Magies et pièges",
+        "points": [
+          "Le piège de réanimation se dévoile avant que la carte se reforme : un contre-piège peut l’annuler, et un piège volé déjà utilisé ne se redéclenche pas."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Un combat pour le titre s’annonce par un bandeau doré, et en relais les combattants restants s’affichent sous le pseudo."
+        ]
+      },
+      {
+        "titre": "Collection et deck",
+        "points": [
+          "Les cartes sans collection sont maintenant rangées dans le groupe « Basique »."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-27",
+    "intro": "Une petite mise à jour du site pour mieux informer les joueurs dont le compte est suspendu.",
+    "groupes": [
+      {
+        "titre": "Site",
+        "points": [
+          "Un joueur dont le compte est suspendu voit désormais un message clair qui l’invite à contacter un fondateur, au lieu d’un simple échec de connexion."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-26",
+    "intro": "Une grosse fournée de nouvelles mécaniques arrive en combat : headshots, brume, liens parasitaires, mutation insecte et mue.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Headshot : un coup peut devenir critique et ajouter une part de l’ATQ aux dégâts ; le nouvel ultime Ciblage marque l’adversaire pour que chaque coup sur lui soit un headshot.",
+          "Mutation insecte en 3 niveaux (stats en plus, puis réduction des dégâts et saignement, puis mue, esquive et lien parasitaire), et la mue : après 2 tours sous statut négatif, la carte se débarrasse de ses statuts et marques mais perd un peu d’ATQ et de PV.",
+          "Nouveau passif Réaction : quand la carte prend des dégâts ou un statut, une stat au choix monte (ATQ, PV, esquive, blocage ou réduction), avec un plafond."
+        ]
+      },
+      {
+        "titre": "Magies et pièges",
+        "points": [
+          "Brume : les statuts négatifs posés sur la carte se dissipent, et une brume relancée renvoie le prochain statut à l’adversaire.",
+          "Lien parasitaire : une part des soins du porteur part chez l’adversaire ; les liens se cumulent, peuvent être posés à plusieurs d’un coup et fonctionnent dans les deux sens.",
+          "Nouveaux effets Mue forcée et Réduction des dégâts, et une magie peut désormais attendre un tour précis avant d’agir et ne durer qu’un nombre de tours donné."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Chaque nouvelle mécanique a son animation (réticule, brume, vrilles, carapace et ailes, mue), et les animations sont allégées pour un live plus fluide, sans rien changer à l’affichage."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-25",
+    "intro": "Le jeu peut désormais être fermé partout, et les effets d’attaque qui se cumulent deviennent plus simples à lire.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Quand une carte a le même effet d’attaque par plusieurs sources (un passif et une magie, par exemple), les chances s’additionnent : 20 % + 30 % de gel donnent 50 %, tirés une seule fois par coup."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "La détonation part maintenant en même temps que le coup qui la provoque, et le réglage de vitesse des combats ainsi que le récap de fin fonctionnent de nouveau en live."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Nouvel état « jeu fermé » : les combats et l’ouverture des boosters sont coupés en live comme sur le site, avec un bandeau d’information. Collection, deck, boutique et jeux du jour restent ouverts."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-24",
+    "intro": "Les ultimes gagnent 14 nouvelles façons de se déclencher, et c’est désormais vous qui proposez les équilibrages des cartes.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "14 nouveaux déclencheurs d’ultime : quand l’adversaire se soigne, reçoit un statut, esquive ou bloque, quand on frappe fort, et quand une carte est purifiée, évite la mort, est réanimée ou perd de l’ATQ ou des PV max.",
+          "L’échange ATQ/PV d’une carte est corrigé : ses PV max suivent maintenant l’échange (5 ATQ donnent 5/5 PV).",
+          "La calcination de la brûlure peut être réglée carte par carte, de totale à aucune."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Nouvel onglet Votes : propose un nerf, un up ou un rework d’une de tes cartes, et tous les joueurs votent oui ou non. 5 propositions par semaine, une seule par carte jusqu’au lundi suivant."
+        ]
+      },
+      {
+        "titre": "Admin",
+        "points": [
+          "Un récap des 10 propositions les plus soutenues, et l’éditeur de cartes gère les nouveaux déclencheurs d’ultime et la calcination."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-23",
+    "intro": "Le Glas fait son entrée, et le gel comme la brûlure deviennent bien plus redoutables.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Nouveau statut « le Glas » : une ombre avance sur la barre de vie à chaque tour, et la carte meurt dès que ses PV passent dessous, sans évite la mort ni réanimation. Il faut 3 purifications pour l’effacer.",
+          "Le gel monte en 3 niveaux (givre, gelée, glaciation qui finit par faire éclater la glace), et chaque dégât de brûlure retire aussi des PV max pour de bon. Feu et glace s’annulent : brûler une carte gelée fait fondre la glace, geler une carte qui brûle éteint le feu.",
+          "L’exécution brise maintenant « évite la mort » dans tous les cas, même venant d’un piège."
+        ]
+      },
+      {
+        "titre": "Magies et pièges",
+        "points": [
+          "Un piège qui se déclenche quand le piège adverse se déclenche répond désormais avant lui, et un piège détruit ou volé en plein effet s’arrête net."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Animations pour le Glas (cloche, faux, ombre sur la barre de vie), pour chaque niveau de gel, et la brûlure carbonise peu à peu la carte, avec des flammes plus légères pour le stream."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Chaque ceinture a son histoire (prises, défenses, règnes passés), et le résultat d’un combat pour le titre n’apparaît qu’à la fin de son animation, sans spoil.",
+          "Un seul combat pour le titre par jour et par ceinture pour le challenger, le champion peut défendre sans limite, et « Comment jouer » est à jour avec le championnat et les nouveautés."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-22",
+    "intro": "Le championnat arrive avec trois ceintures à conquérir en live, et tu peux désormais créer ta propre carte de A à Z.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Championnat : trois ceintures (Rare, Épique, Libre) à conquérir avec un deck dédié de 15 cartes. On défie en live dans le chat avec !defi, et le combat pour le titre se lance avec !accepter, jamais depuis le site.",
+          "Le combat pour le titre se joue en relais, 3 combattants contre 3 : le survivant garde ses PV et ses statuts, et le nouveau venu joue en premier. Le vainqueur gagne 500 gold, le perdant 150, et chaque journée de règne rapporte une prime au champion (plus grosse avec la série et le nombre de ceintures).",
+          "Blocage : il peut ne bloquer que les premiers coups d’une attaque, et riposter une fois, en renvoyant une partie des dégâts ou en posant un statut."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Une carte exécutée est maintenant coupée en deux, et une réanimation recolle les deux moitiés.",
+          "Les effets s’allument sur la carte quand ils agissent, l’ATQ boostée (rage, ATQ ×2) s’affiche en direct, et la salve de missiles est plus rapide.",
+          "Les champions combattent avec leur ceinture autour de la carte, et la riposte a sa propre animation."
+        ]
+      },
+      {
+        "titre": "Collection et deck",
+        "points": [
+          "Recyclage des doublons par rareté : coche les raretés à recycler (communes et rares par défaut).",
+          "Dans « Mon deck », choisis le deck à préparer : celui des combats ou celui d’une ceinture."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Nouvel onglet « Ceintures » pour suivre les champions, et les propositions permettent de créer sa carte entièrement : effets, stats, ultime, passifs et image.",
+          "Pendant les let’s play, le jeu en live est en pause : on joue alors sur le site, dans l’onglet « Jouer » (boosters, booster du jour, combat du jour, duels en gold), avec les animations du live."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-21",
+    "intro": "La Programmation arrive en magie, et la collection montre maintenant toutes les cartes qu’il te reste à trouver.",
+    "groupes": [
+      {
+        "titre": "Magies et pièges",
+        "points": [
+          "Nouvelle magie « Programmation » : la carte qui la joue gagne le passif Programmation jusqu’à la fin du combat. Si la magie est annulée, détruite ou volée, le passif repart, mais ce qui a déjà été programmé reste."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "La barre de PV ne reste plus bloquée en combat après une programmation."
+        ]
+      },
+      {
+        "titre": "Collection et deck",
+        "points": [
+          "Les cartes que tu n’as pas encore s’affichent en grisé dans ta collection, avec leur détail consultable ; un bouton permet de les masquer.",
+          "Chaque version alternative d’une carte compte désormais comme une carte à collectionner dans ta progression."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-20",
+    "intro": "L’exécution peut maintenant s’appuyer sur les statuts, et une nouvelle version du site arrive en test.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Exécution : une carte peut avoir un statut marquant (saignement, brûlure, poison ou les trois). Une fois la cible marquée, chaque dégât de ce statut a X % de chances de lui poser une marque de plus, jusqu’à la fin du combat."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Une nouvelle version du site est en test, à côté de la page actuelle, qui reste celle de tous les jours."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-18",
+    "intro": "Les souffles élémentaires deviennent imprévisibles.",
+    "groupes": [
+      {
+        "titre": "Effets",
+        "points": [
+          "Souffle élémentaire : nouveau statut « Aléatoire », un statut différent tiré au hasard à chaque souffle (brûlure, gel, malédiction, poison, saignement ou fatigue).",
+          "Souffles en chaîne : un souffle peut avoir X % de chances d’en relancer un autre aussitôt, et ainsi de suite jusqu’au premier échec (nombre maximum réglable).",
+          "Nouvel effet « Bloque la prochaine attaque » (magie, piège, ultime) : l’attaque touche sans faire de dégâts, mais ses statuts et ses marques (exécution, avalage) s’appliquent. À ne pas confondre avec « Annule la prochaine attaque » : là, l’attaque n’a pas lieu du tout et rien ne passe.",
+          "Quand une réduction de dégâts absorbe tout le coup, il compte comme une attaque bloquée : les statuts de l’attaquant s’appliquent quand même.",
+          "Nouveau passif « Programmation » (collection mécanique) : à chaque tour, la carte peut se programmer. D’abord elle acquiert en secret des passifs ou des ultimes de sa liste, puis une programmation active les réveille tous et relance tous ses ultimes programmés, à chaque nouvelle activation.",
+          "Nouveau statut « Détonation » (passif, ultime, magie, piège et attaque de base) : une explosion qui purge la brûlure, le poison et le saignement de la cible et lui inflige d’un coup X % de leurs dégâts restants (100 % par défaut) avec un bonus, plus ses propres dégâts bruts. Une carte tuée par l’explosion ne peut pas être réanimée. Option dégâts de zone (le poseur prend une partie du souffle) ; une carte solidifiée ne subit que la moitié des dégâts des statuts.",
+          "Nouvel effet « Missiles » (ultime, magie et piège) : tire X missiles qui explosent chacun pour des dégâts bruts et font détoner la brûlure, le poison et le saignement de la cible. Chaque explosion peut poser un statut, que le missile suivant fera exploser. Une carte tuée par une explosion ne se réanime pas.",
+          "Le souffle élémentaire et les missiles se défendent comme une attaque : esquive, blocage, réduction (souffle) et renvoi de dégâts. Un souffle renvoyé ne renvoie que ses dégâts ; un missile renvoyé repart exploser sur le tireur ; un missile esquivé explose à côté et ses dégâts de zone touchent les deux cartes.",
+          "Ultimes : nouveaux déclencheurs (sous X % de PV, adversaire sous X % de PV, toutes les X attaques reçues ou faites, gros coup reçu, statut reçu, esquive, blocage, soin, piège qui se déclenche, ultime adverse). « Quand une carte s'active » ne part plus au 1er tour à cause de la magie du début de combat : seul un piège (ou une magie qui revient) le déclenche.",
+          "Pièges : nouvelles conditions (le propriétaire ou l'adversaire reçoit un statut ou esquive, le propriétaire a attaqué X fois, subit un gros coup, bloque une attaque ou lance son ultime, le piège adverse se déclenche, au tour X du combat).",
+          "Programmation simplifiée : chaque programmation tire au hasard un passif ou un ultime parmi tous ceux du jeu (valeurs adaptées à la carte), plus besoin de liste.",
+          "Correction : une magie détruite au début du combat par la magie adverse (jouée avant elle) ne se joue plus.",
+          "Exécution : la marque se pose avec le coup, avant ses dégâts. Si ce coup laisse la cible sous le seuil avec 3 marques, c'est lui qui l'exécute : « évite la mort » ne se déclenche plus et aucun soin ne passe avant (la réanimation reste possible)."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Attaque annulée : plus de bouclier, la carte qui attaque est stoppée net, s’éteint et reçoit une grande croix rouge (l’attaque n’a pas eu lieu). Le bouclier ambré est réservé aux attaques bloquées et aux dégâts réduits.",
+          "Les textes d’animation (« Attaque annulée », « Transcendance ! », « Trop gros à avaler ! »…) ne sortent plus de l’écran : ils se recentrent et rétrécissent si besoin.",
+          "Programmation : un balayage holographique écrit le programme et un engrenage (bleu pour un passif, éclair orange pour un ultime) se range en bas de la carte, éteint tant qu’il dort. À l’activation, des circuits s’illuminent sur toute la carte et les emplacements s’allument."
+        ]
+      },
+      {
+        "titre": "Échanges",
+        "points": [
+          "Nouvel onglet « 🔄 Échanges » : propose à un joueur d'échanger tes cartes contre les siennes (jusqu'à 5 de chaque côté, raretés différentes possibles).",
+          "Chaque carte ajoute sa valeur à un pot de fragments 🧩 (Commune 5 · Rare 10 · Épique 30 · Légendaire 60 · GGEZ 100). Vous le remplissez à deux comme vous voulez : quand il est plein et que les deux ont accepté, l'échange se fait et les fragments du pot disparaissent.",
+          "Recyclage des doublons : tu choisis maintenant gold OU fragments (Commune 2 · Rare 4 · Épique 12 · Légendaire 25 · GGEZ 40 par doublon).",
+          "1 échange par jour, à partir de 7 jours d'ancienneté et 50 boosters ouverts. Les boosters ouverts avant le 17 octobre ont été estimés d'après ta collection. Une offre expire au bout de 48 h et les fragments sont rendus.",
+          "Les échanges réussis sont annoncés en live."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-17",
+    "intro": "Nouvel atelier de deck, historique sans spoil et site plus confortable sur téléphone.",
+    "groupes": [
+      {
+        "titre": "Jeux du jour",
+        "points": [
+          "Nouvel onglet « 🎲 Jeux du jour » : des petits jeux gratuits, une partie de chaque par jour (remise à zéro à minuit).",
+          "🍄 Les champignons de la forêt : choisis un champignon sur trois et gagne le gold caché dessous, puis tente un quitte ou double si tu l’oses.",
+          "⚔️ Duel d’ATQ : toi contre le bot au meilleur des 3 manches, la plus grosse ATQ gagne. La victoire rapporte un booster !",
+          "❤️ Plus ou moins : devine si la carte suivante a plus ou moins de PV, enchaîne jusqu’à 200 gold… et encaisse avant de te tromper.",
+          "🎟️ Ticket à gratter (bonus) : gratte 6 cartes et trouve 3 fois la même rareté pour gagner du gold… ou 3 boosters 📦 pour remporter un booster !"
+        ]
+      },
+      {
+        "titre": "Effets",
+        "points": [
+          "Nouvel effet « Copie d’ultime » : la carte copie l’ultime de l’adversaire et peut le lancer elle aussi, tandis que l’adversaire garde le sien (contrairement au vol d’ultime).",
+          "Transcendance : quand la carte monte de niveau, chaque statut retiré par sa purification s’affiche (« poison dissipé »…) et disparaît bien de la carte à l’écran."
+        ]
+      },
+      {
+        "titre": "Deck",
+        "points": [
+          "Nouvel onglet « Mon deck » : ton deck à gauche avec ses cases (3 combattants, 3 magies, 3 pièges + 1 carte libre), toutes tes cartes à droite. Touche une carte pour l’ajouter ou la retirer.",
+          "Les cartes se filtrent par type, rareté et collection, se cherchent par nom et se trient par rareté, nom, ATQ, PV ou nombre d’exemplaires.",
+          "Choisis ton deck dans la liste en haut, crée-en un avec « Nouveau », renomme-le ou supprime-le.",
+          "Un deck de combat doit maintenant faire exactement 10 cartes : les anciens decks de 9 cartes ne peuvent plus combattre tant qu’ils ne sont pas complétés dans l’onglet « Mon deck »."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Un combat n’apparaît dans l’historique qu’une fois son animation terminée en live : plus de spoil du résultat.",
+          "Le site est plus confortable sur téléphone : cartes sur deux colonnes, en-tête plus compact, boutons plus faciles à toucher et formulaires qui ne débordent plus.",
+          "Sur téléphone, les filtres de la collection deviennent un sélecteur d’une ligne (Tout, Combattants, Magies, Pièges) et des pastilles à faire glisser au doigt pour les collections ; le menu se recentre tout seul sur l’onglet ouvert.",
+          "L’onglet Historique garde tes 10 derniers combats et montre aussi tes 5 derniers boosters ouverts, avec les cartes obtenues.",
+          "« Comment jouer » est à jour : deck de 10 cartes, prolongations, rareté GGEZ, recyclage, jeux du jour, Transcendance, votes et propositions."
+        ]
+      },
+      {
+        "titre": "Boutique",
+        "points": [
+          "La boutique est plus épurée : les collections et les cartes à l’affiche sont rangées dans « Détails du contenu » de chaque booster.",
+          "Un achat demande maintenant une confirmation, avec le prix et le gold qu’il te restera, pour éviter les clics par erreur."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Un saignement, une brûlure, un poison ou une malédiction réappliqués plusieurs fois ne laissent plus leur effet visuel collé à la carte après une purification ou à la fin du statut."
+        ]
+      },
+      {
+        "titre": "Classement",
+        "points": [
+          "Le classement a maintenant trois vues : 🌍 Global (depuis le début), 📅 Mensuel (remis à zéro chaque 1er du mois) et 🗓️ Hebdo (remis à zéro chaque lundi)."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-16",
+    "intro": "La Transcendance gagne trois niveaux et vole désormais de la vie.",
+    "groupes": [
+      {
+        "titre": "Effets",
+        "points": [
+          "La Transcendance monte maintenant en trois niveaux (I, II, III) : au début de ses tours X, 2X et 3X, avant d’attaquer, la carte est purifiée et gagne de l’ATQ et des PV max. Le bonus profite donc tout de suite à l’attaque du tour.",
+          "Dès le niveau I, ses attaques volent de la vie : 10 %, 20 % puis 30 % des dégâts infligés selon le niveau (réglable carte par carte)."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Le niveau atteint s’affiche à l’écran au moment où la carte transcende."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-15",
+    "intro": "Le vol de cartes devient bien plus riche, les communes arrivent dans tous les boosters et le classement se trie à ta façon.",
+    "groupes": [
+      {
+        "titre": "Magies et pièges",
+        "points": [
+          "Le vol de magie ou de piège existe maintenant en magie, piège, passif et ultime : tout de suite ou à un tour choisi, et parfois pour quelques tours seulement avant que la carte retourne à son propriétaire.",
+          "Une magie volée n’agit plus du tout chez sa victime (stats, marques d’exécution, solidification…), même si elle est volée dès le début du combat.",
+          "Les effets qui étaient en points avant le passage aux pourcentages reviennent en points, en gardant les valeurs d’équilibrage."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Une carte volée pour quelques tours repart vers son propriétaire, et les marques d’exécution retirées s’effacent à l’écran."
+        ]
+      },
+      {
+        "titre": "Boutique et boosters",
+        "points": [
+          "Les cartes communes peuvent sortir dans tous les boosters, quelle que soit leur collection, et la boutique les affiche dans le contenu de chaque booster."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Le classement peut se trier par victoires, % de victoires, combats joués, défaites ou matchs nuls."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-14",
+    "intro": "Quatre nouvelles mécaniques de combat avec leurs animations, des pièges plus fiables et un site plus rapide et plus complet.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Nouvelles mécaniques : Solidification (insensible à l'étourdissement, impossible à purger, brisée par une fracture) et Transcendance (après quelques tours, la carte se purifie et gagne ATQ et PV).",
+          "Encore deux nouveautés : Exécution (des marques qui achèvent la cible sous un seuil de PV, même si elle évite la mort) et Souffle élémentaire (dégâts + un statut au choix : feu, glace, poison…).",
+          "Chaque protection qui évite la mort sauve une fois de son côté, la malédiction rend l'ATQ petit à petit, et les combats par jour contre un même adversaire sont limités."
+        ]
+      },
+      {
+        "titre": "Magies et pièges",
+        "points": [
+          "Le piège « l'adversaire a attaqué N fois » se redéclenche toutes les N attaques, et un piège sous insensibilité se déclenche quand même, mais sans effet.",
+          "Les effets en pourcentage deviennent la norme et se calculent sur les stats de la carte."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Souffle de dragon coloré selon le statut, lames et épée sombres pour l'Exécution, auréole pour la Transcendance.",
+          "Le contour de rareté se brise avec la carte, et la lueur des ouvertures de boosters sur le stream ne s'accumule plus."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Le classement a son propre onglet (médailles, % de victoires, ta place) et la collection affiche une jauge de progression par collection et par rareté.",
+          "La boutique détaille le contenu de chaque booster, et les propositions permettent d'assembler ta carte sous son cadre.",
+          "Site plus rapide : images allégées et chargées à l'affichage, gold à jour sans recharger, historique des 30 derniers combats."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-10-13",
+    "intro": "Grosse mise à jour des combats et du site : prolongations, magies et pièges corrigés, nouvelles animations, votes et propositions de splash art.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Plus de victoire aux PV : sans KO au dernier tour, c'est la prolongation avec 3 nouvelles cartes du deck.",
+          "Double KO : les deux cartes se brisent, match nul.",
+          "Les prolongations sont limitées à 3 : ensuite, la carte qui a le plus de PV gagne (PV égaux = match nul)."
+        ]
+      },
+      {
+        "titre": "Magies et pièges",
+        "points": [
+          "La magie qui annule ne laisse plus rien passer, et sa durée fonctionne (0 = tout le combat).",
+          "Un piège bloqué redevient actif à la fin de l'insensibilité ; un piège détruit se brise.",
+          "Le piège de réanimation reste caché jusqu'à ce que la carte se reforme."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Une carte volée s'envole jusqu'au camp du voleur."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Nouvel onglet Patch notes : notes techniques et équilibrage des cartes.",
+          "Nouvel onglet Votes : chaque semaine, choisis jusqu'à 5 cartes à nerf, up ou rework et suis les résultats ; les plus votées remontent directement à l'admin.",
+          "Nouvel onglet Propositions : propose ton splash art (type, rareté, collection ou idée de collection), validé par l'admin avant d'arriver en jeu."
+        ]
+      }
+    ]
+  }
+]
