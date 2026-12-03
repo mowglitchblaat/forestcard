@@ -2,6 +2,7 @@
 // value, durability), then chosen by the cards' equipment effects (effect-picker.tsx, `objet`) and
 // drawn by the creation forge (the active ones).
 
+import { EDITOR_PASSIVES } from '@forestcard/describe';
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { HoldButton } from '@/components/hold-button';
@@ -29,7 +30,11 @@ import {
 import { adminKeys, fetchRarities, type RarityRow } from '@/data/admin';
 import { fetchMirror, imageKeys, imageUrl } from '@/data/images';
 import { ICONS } from '@/lib/icons';
+import { type Catalog, cleanMulti, MultiPicker } from './effect-picker';
 import { AdminError, AdminSection, Choice, Field, NoticeView, useAction } from './kit';
+
+// The properties an item may give: any passive of the game (the card editor's list).
+const PROPERTIES = EDITOR_PASSIVES as Catalog;
 
 const EMPTY: ArsenalDraft = {
   nom: '',
@@ -40,6 +45,7 @@ const EMPTY: ArsenalDraft = {
   actif: true,
   forgeurs: [],
   rarete_id: null,
+  proprietes: null,
 };
 
 const TYPE_LABEL: Record<string, string> = { combattant: '⚔️', magie: '✨', piege: '🪤' };
@@ -154,7 +160,11 @@ function ItemForm({
         </Field>
         <Field
           label={weapon ? 'ATQ en plus' : 'Dégâts encaissés'}
-          hint={weapon ? 'à chaque coup de son porteur' : 'au total, avant de céder'}
+          hint={
+            weapon
+              ? 'à chaque coup de son porteur ; 0 = ses propriétés seulement'
+              : "au total, avant de céder ; 0 = elle n'encaisse rien, ses propriétés seulement"
+          }
         >
           <Input
             type="number"
@@ -163,8 +173,15 @@ function ItemForm({
             onChange={(e) => set('val', Math.max(0, Number(e.target.value) || 0))}
           />
         </Field>
-        {weapon && (
-          <Field label="Durabilité" hint="attaques avant de s'user ; 0 = ne s'use jamais">
+        {(weapon || d.val === 0) && (
+          <Field
+            label="Durabilité"
+            hint={
+              weapon
+                ? "attaques avant de s'user ; 0 = ne s'use jamais"
+                : "coups reçus avant de s'user ; 0 = ne s'use jamais"
+            }
+          >
             <Input
               type="number"
               min={0}
@@ -174,6 +191,18 @@ function ItemForm({
           </Field>
         )}
       </div>
+      <Field
+        label="Propriétés"
+        hint="les passifs que l'objet donne à son porteur tant qu'il le porte (statuts à ses coups, peau, renvoi, esquive…) ; volé ou brisé, ils partent avec lui ; une arme vivante les absorbe à moitié"
+      >
+        <MultiPicker
+          catalog={PROPERTIES}
+          value={d.proprietes}
+          onChange={(v) => set('proprietes', v)}
+          addLabel="+ Ajouter une propriété"
+          removeLabel="✕ Retirer cette propriété"
+        />
+      </Field>
       <Field label="Rareté" hint="sa couleur ; plus rare, moins souvent forgé">
         <NativeSelect
           value={d.rarete_id == null ? '' : String(d.rarete_id)}
@@ -232,7 +261,11 @@ function ItemForm({
           disabled={pending}
           onClick={() => {
             onSubmit(
-              { ...d, durabilite: weapon ? d.durabilite : 0 },
+              {
+                ...d,
+                durabilite: weapon || d.val === 0 ? d.durabilite : 0,
+                proprietes: cleanMulti(PROPERTIES, d.proprietes),
+              },
               file.current?.files?.[0] ?? null,
             );
             if (file.current) file.current.value = '';
@@ -300,6 +333,7 @@ function ItemTile({
               actif: item.actif,
               forgeurs: item.forgeurs,
               rarete_id: item.rarete_id,
+              proprietes: item.proprietes ?? null,
             }}
             pending={pending}
             submit="Enregistrer"

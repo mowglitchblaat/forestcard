@@ -38,6 +38,8 @@ export type EffectData = {
   nb?: Num; // a summon passive: creatures called when it comes into play (1 by default)
   emplacement?: string; // equipment (mechanics/equipment.ts): arme or protection
   objet?: Num; // equipment: the Arsenal item it gives (its id; mechanics/equipment.ts)
+  proprietes?: EffectData | null; // equipment: the passives its item gives its wearer
+  fromItem?: string; // engine: a passive an item gives (its slot: arme, protection)
   forme?: Num; // transformation: the form it gives (1 its first form; empty: the first it can take)
   img?: string | null; // equipment: its Arsenal item's image, copied by the admin
   durabilite?: Num; // a weapon's attacks before it breaks (empty: it never wears out)

@@ -1782,7 +1782,7 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
     case 'itemWorn':
       return {
         t: 'statut',
-        txt: `${name(e.side)} ${e.forged ? 'forge et ' : ''}s'équipe ${e.slot === 'arme' ? `d'une arme (+${e.val} ATQ${e.uses > 0 ? `, ${e.uses} attaques` : ''})` : `d'une protection (${e.val})`}${e.replaced ? ", qui remplace l'ancienne" : ''}`,
+        txt: `${name(e.side)} ${e.forged ? 'forge et ' : ''}s'équipe ${e.slot === 'arme' ? (e.val > 0 ? `d'une arme (+${e.val} ATQ${e.uses > 0 ? `, ${e.uses} attaques` : ''})` : "d'une arme") : e.val > 0 ? `d'une protection (${e.val})` : "d'une protection"}${e.replaced ? ", qui remplace l'ancienne" : ''}`,
         o: {
           c: e.side,
           k: 'equipement',

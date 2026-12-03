@@ -2757,3 +2757,50 @@ test('transformation élémentaire : la marque de foudre est un statut', () => {
   const r = combat([C('A', 1, SOLIDE, { formes })], [C('B', 1, SOLIDE, { passif: { type: 'foudre', chance: 100 } })], { regles: { maxTours: 4, maxProlong: 0 } });
   assert.equal(transfos(r)[0].nom, 'Orage');
 });
+
+// ================= Équipement : propriétés (décembre 2026) =================
+test('équipement : une arme à propriété empoisonne à chaque coup de son porteur', () => {
+  const arsenal = [{ id: 1, nom: 'Dague venimeuse', emplacement: 'arme', val: 2, actif: true, proprietes: { type: 'poison', chance: 100, degtour: 3, tours: 2 } }];
+  const r = combat([C('A', 5, SOLIDE, { passif: { type: 'equipement', objet: 1 } })], [C('B', 1, SOLIDE)], { regles: { maxTours: 4, maxProlong: 0, arsenal } });
+  assert.ok(lignes(r, e => e.c === 1 && /empoisonn/.test(e.txt)).length > 0, 'B empoisonné');
+  const sans = combat([C('A', 5, SOLIDE)], [C('B', 1, SOLIDE)], { regles: { maxTours: 4, maxProlong: 0 } });
+  assert.equal(lignes(sans, e => /empoisonn/.test(e.txt)).length, 0);
+});
+
+test('équipement : une protection sans valeur donne ses propriétés (esquive), n\'encaisse rien, s\'use après X coups reçus', () => {
+  const arsenal = [{ id: 2, nom: 'Cape d\'ombre', emplacement: 'protection', val: null, durabilite: 3, actif: true, proprietes: { type: 'esquive', chance: 75 } }];
+  const r = combat([C('A', 1, SOLIDE, { passif: { type: 'equipement', objet: 2 } })], [C('B', 10, SOLIDE)], { regles: { maxTours: 60, maxProlong: 0, arsenal } });
+  assert.equal(lignes(r, e => e.k === 'equipement_absorbe').length, 0, 'elle n\'encaisse rien');
+  const iFin = r.journal.findIndex(e => e.k === 'equipement_fin' && e.c === 0 && e.r === 'used');
+  assert.ok(iFin > 0, 'usée');
+  const avant = r.journal.slice(0, iFin).filter(e => e.t === 'esquive' && e.c === 0).length;
+  const apres = r.journal.slice(iFin).filter(e => e.t === 'esquive' && e.c === 0).length;
+  assert.ok(avant > 0, 'elle esquive avec la cape');
+  assert.equal(apres, 0, 'plus d\'esquive une fois la cape usée');
+});
+
+test('équipement : volée, l\'arme emporte ses propriétés chez le voleur', () => {
+  const arsenal = [{ id: 1, nom: 'Dague venimeuse', emplacement: 'arme', val: 2, actif: true, proprietes: { type: 'poison', chance: 100, degtour: 3, tours: 2 } }];
+  const r = combat([C('A', 1, SOLIDE, { passif: { type: 'equipement', objet: 1 } })], [C('B', 1, SOLIDE, { ultime: { type: 'vol_equipement', apres_tours: 1, utilisations: 1 } })], { regles: { maxTours: 10, maxProlong: 0, arsenal } });
+  const iVol = r.journal.findIndex(e => e.k === 'equipement_vol');
+  assert.ok(iVol > 0);
+  assert.ok(r.journal.slice(iVol).some(e => e.c === 0 && /empoisonn/.test(e.txt)), 'le voleur empoisonne');
+  assert.ok(!r.journal.slice(iVol + 1).some(e => e.c === 1 && /empoisonn/.test(e.txt)), 'l\'ancien porteur n\'empoisonne plus');
+});
+
+test('équipement : une arme vivante absorbe les propriétés à moitié', () => {
+  const arsenal = [{ id: 1, nom: 'Dague venimeuse', emplacement: 'arme', val: 2, actif: true, proprietes: { type: 'renvoi', val: 40, u: 'pct' } }];
+  const r = combat([C('A', 1, SOLIDE, { passif: { briques: [{ type: 'arme_vivante' }, { type: 'equipement', objet: 1 }] } })], [C('B', 100, SOLIDE)], { regles: { maxTours: 4, maxProlong: 0, arsenal } });
+  const renvoi = lignes(r, e => e.c === 1 && e.t === 'degats' && /renvo/i.test(e.txt));
+  assert.ok(renvoi.length > 0, 'elle renvoie');
+  assert.ok(renvoi.every(e => /20 /.test(e.txt) || /\b20\b/.test(e.txt)), `20 % de 100 : ${renvoi.map(e => e.txt)}`);
+});
+
+test('équipement : une transformation garde les propriétés de ses objets', () => {
+  const arsenal = [{ id: 1, nom: 'Dague venimeuse', emplacement: 'arme', val: 2, actif: true, proprietes: { type: 'poison', chance: 100, degtour: 3, tours: 2 } }];
+  const formes = [{ nom: 'Golem', conditions: [{ type: 'tours', val: 1 }], passif: { type: 'esquive', chance: 10 } }];
+  const r = combat([C('A', 5, SOLIDE, { formes, passif: { type: 'equipement', objet: 1 } })], [C('B', 1, SOLIDE)], { regles: { maxTours: 8, maxProlong: 0, arsenal } });
+  const iT = r.journal.findIndex(e => e.k === 'transformation');
+  assert.ok(iT > 0);
+  assert.ok(r.journal.slice(iT).some(e => e.c === 1 && /empoisonn/.test(e.txt)), 'elle empoisonne encore');
+});
