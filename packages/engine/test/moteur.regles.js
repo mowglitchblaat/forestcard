@@ -2531,10 +2531,11 @@ test('équipement : la forge peut améliorer une arme portée', () => {
   assert.ok(vu);
 });
 
-test('forge de création : elle peut se créer un équipement', () => {
+test('forge de création : elle peut se créer un équipement (un objet de l\'Arsenal coché pour elle)', () => {
+  const arsenal = [{ id: 1, nom: 'Marteau', emplacement: 'arme', val: 3, actif: true, forgeurs: [42] }];
   let vu = false;
   for (let seed = 1; seed <= 30 && !vu; seed++) {
-    const r = combat([C('A', 10, 1000, { passif: { type: 'forge_creation', tours: 1 } })], [C('B', 1, SOLIDE)], { seed, regles: { maxTours: 4, maxProlong: 0 } });
+    const r = combat([C('A', 10, 1000, { id: 42, passif: { type: 'forge_creation', tours: 1 } })], [C('B', 1, SOLIDE)], { seed, regles: { maxTours: 4, maxProlong: 0, arsenal } });
     vu = lignes(r, e => e.k === 'equipement' && e.c === 0 && e.f === 1).length > 0;
   }
   assert.ok(vu);
@@ -2828,4 +2829,15 @@ test('forge de création : magie et piège en place, un équipement possible →
   const r = combat(deck, [C('B', 1, SOLIDE)], { regles: { maxTours: 4, maxProlong: 0, arsenal } });
   assert.equal(lignes(r, e => e.k === 'forge_creation').length, 0);
   assert.ok(lignes(r, e => e.k === 'equipement' && e.f === 1).length > 0);
+});
+
+test('forge de création : tirage à parts égales entre ce qu\'elle peut forger (piège occupé : magie 50 %, équipement 50 %)', () => {
+  const arsenal = [{ id: 1, nom: 'Marteau', emplacement: 'arme', val: 3, actif: true, forgeurs: [42] }];
+  let magie = 0, equip = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const r = combat([C('A', 10, 1000, { id: 42, ultime: { type: 'forge_creation', apres_tours: 1, utilisations: 1 } }), PIE('Veille', { type: 'proprio_pv_sous', seuilpv: 1 }, { type: 'soin', val: 1 })], [C('B', 1, SOLIDE)], { seed, regles: { maxTours: 3, maxProlong: 0, arsenal } });
+    magie += lignes(r, e => e.k === 'forge_creation' && e.s === 'magie').length;
+    equip += lignes(r, e => e.k === 'equipement' && e.f === 1).length;
+  }
+  assert.ok(magie > 70 && equip > 70, `magie ${magie}, équipement ${equip}`);
 });
