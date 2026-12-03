@@ -1,0 +1,24 @@
+name: Apercu
+on:
+  push:
+    branches: [apercu]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run pages
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: (cd _site && python -m http.server 8080 &) && sleep 2 && python tools/apercu/shoot.py
+      - run: |
+          git config user.name apercu-bot && git config user.email apercu@example.invalid
+          git checkout -b apercu-shots
+          git add -f shots && git commit -qm "shots" && git push -f origin apercu-shots
