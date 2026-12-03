@@ -35,6 +35,19 @@
 10. **Collection** : les formes sont-elles des cartes à collectionner à part (comme les versions alternatives), ou seulement montrées dans la fiche de la carte de base ? Je propose : montrées dans la fiche (une galerie « Formes » avec leur condition), pas à collectionner.
 11. **Animation** : une transformation spectaculaire (la carte se fissure de lumière, éclate et se reforme avec la nouvelle illustration, onde de choc), et une couleur ou un style par forme ?
 
+## Réponses de l'auteur (3 décembre 2026, nuit)
+
+1-2. Les images des formes sont ajoutées directement avec la carte (dans l'admin) et visibles dans la collection.
+3. La liste des conditions : à regarder ensemble.
+4. Les moments de vérification : à décider ensemble.
+5. Les PV à la transformation : les 3 possibles (même proportion, soin complet, soin de X %), réglable par forme.
+6. Il y aura des transformations temporaires (une durée en tours).
+7. Embranchements : oui (« la forme 3 seulement depuis la forme 2 »).
+8. Autres changements à la transformation (équipement, créature, terrain, magie ou piège, effet immédiat) : oui, tous.
+9. Interactions : à lister précisément ensemble.
+10. Collection : les formes dans la galerie des cartes (fiche de la carte).
+11. Animations : en faire quelques-unes, peut-être n'en garder qu'une.
+
 ## Reste à faire (après les réponses)
 
 Base (colonne `formes`), admin (bloc « 🦋 Transformations » dans l'éditeur de carte : formes, conditions, images, stats, passifs, ultime), textes de la carte, collection (galerie des formes), overlay (changement de face de la carte et animation), tests des interactions, fichier edge.
