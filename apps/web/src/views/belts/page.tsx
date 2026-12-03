@@ -71,7 +71,8 @@ export function BeltsPage() {
         par ceinture en plus. Un challenger a droit à un combat pour le titre par jour et par
         ceinture (un match nul ne compte pas : il peut redéfier) ; le champion défend sa ceinture
         autant de fois qu'on le défie, et ses défenses ne comptent pas. Le champion perd sa ceinture
-        s'il perd, à son 3e refus, ou après 7 jours sans combat pour le titre.
+        s'il perd, à son 3e refus (un défi laissé sans réponse 24 h compte comme un refus), ou après
+        7 jours sans combat pour le titre.
       </p>
       <div className="grid gap-4 md:grid-cols-3">
         {s.belts.map((b) => (
