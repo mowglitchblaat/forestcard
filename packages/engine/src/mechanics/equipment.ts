@@ -129,7 +129,7 @@ export function breakEquipmentEffect({ c, e, x }: EffectContext): void {
 
 // The weapon: +val on each strike of its owner's basic attack (a step of STRIKE, after strikePower);
 // its first strike counts one attack.
-export function weaponStrike(c: Combat, { a }: Attack, st: Strike): StrikeFlow {
+export function weaponStrike(_c: Combat, { a }: Attack, st: Strike): StrikeFlow {
   const w = a.status.weapon;
   if (!w || w.spent || st.n <= 0) return undefined;
   st.n += w.val;
