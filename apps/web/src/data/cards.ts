@@ -29,6 +29,7 @@ export const Card = z.object({
   passif: z.custom<DescribedCard['passif']>(),
   ultime: z.custom<DescribedCard['ultime']>(),
   effet: z.custom<DescribedCard['effet']>(),
+  formes: z.unknown().optional(), // a fighter's forms (mechanics/transformation.ts)
   collections: z.object({ nom: z.string() }).nullable(),
   raretes: Rarity,
 });
@@ -54,7 +55,7 @@ export type CollectionEntry = {
 };
 
 const COLLECTION_SELECT =
-  'quantite,variantes_carte(id,nom,image_path,cartes(id,nom,type,atq,pv,description,passif,ultime,effet,collections(nom),raretes(nom,couleur,poids)))';
+  'quantite,variantes_carte(id,nom,image_path,cartes(id,nom,type,atq,pv,description,passif,ultime,effet,formes,collections(nom),raretes(nom,couleur,poids)))';
 
 export async function fetchCollection(userId: string): Promise<CollectionEntry[]> {
   const { data, error } = await supabase
@@ -110,7 +111,7 @@ export async function fetchGameCardsFull(): Promise<GameCardFull[]> {
   const { data, error } = await supabase
     .from('cartes')
     .select(
-      'id,nom,type,atq,pv,description,passif,ultime,effet,collections(nom),raretes(nom,couleur,poids),variantes_carte(id,nom,image_path)',
+      'id,nom,type,atq,pv,description,passif,ultime,effet,formes,collections(nom),raretes(nom,couleur,poids),variantes_carte(id,nom,image_path)',
     )
     .eq('actif', true);
   if (error) throw new Error(`cartes: ${error.message}`);

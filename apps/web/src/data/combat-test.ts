@@ -18,6 +18,7 @@ export type TestCard = {
   passif?: unknown;
   ultime?: unknown;
   effet?: unknown;
+  formes?: unknown;
   image: string | null;
   rar: { nom: string; couleur: string | null; poids: number | null } | null;
   collection: string; // 'Basique' when it has none
@@ -28,7 +29,7 @@ export async function fetchTestCards(): Promise<TestCard[]> {
   const { data, error } = await supabase
     .from('cartes')
     .select(
-      'id,nom,type,atq,pv,actif,passif,ultime,effet,collections(nom),raretes(nom,couleur,poids),variantes_carte(nom,image_path)',
+      'id,nom,type,atq,pv,actif,passif,ultime,effet,formes,collections(nom),raretes(nom,couleur,poids),variantes_carte(nom,image_path)',
     )
     .in('type', ['combattant', 'magie', 'piege'])
     .order('nom');
@@ -47,6 +48,7 @@ export async function fetchTestCards(): Promise<TestCard[]> {
       passif: c['passif'] ?? null,
       ultime: c['ultime'] ?? null,
       effet: c['effet'] ?? null,
+      formes: c['formes'] ?? null,
       image: v?.image_path ?? null,
       rar: rar ?? null,
       collection: col?.nom ?? 'Basique',

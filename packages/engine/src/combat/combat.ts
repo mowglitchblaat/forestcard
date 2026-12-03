@@ -19,6 +19,7 @@ import { noticeTrigger, type Triggers } from '../mechanics/triggers.ts';
 import { newMagicMode } from '../mechanics/magic-modes.ts';
 import { newTrapMode } from '../mechanics/trap-modes.ts';
 import { reactToEvent } from '../mechanics/reaction.ts';
+import { transformOnEvent } from '../mechanics/transformation.ts';
 import type { Terrain } from '../mechanics/terrain.ts';
 import { puppetFell, type Control, type ControlHost } from '../mechanics/threads.ts';
 import { statusBadges } from './badges.ts';
@@ -302,6 +303,8 @@ export function emit(c: Combat, event: DomainEvent): void {
   if (c.triggers.any) noticeTrigger(c, event);
   // The cards holding a reacting passive (mutation, molt, reaction) answer what happens to them.
   reactToEvent(c, event);
+  // The cards holding forms count what happens, and check their forms after it (transformation.ts).
+  transformOnEvent(c, event);
   // A damage line flushes pending revives and deferred effects, even for 0 damage.
   if (event.type === 'damaged') flush(c);
 }

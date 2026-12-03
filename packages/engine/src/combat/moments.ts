@@ -61,6 +61,7 @@ import {
 } from '../mechanics/transcendence.ts';
 import { ultimate } from '../mechanics/ultimates.ts';
 import { armourStrike, equipmentEnd, weaponStrike } from '../mechanics/equipment.ts';
+import { transformAtStart, transformEnd } from '../mechanics/transformation.ts';
 import {
   guardStatuses,
   summonBoostStrike,
@@ -98,6 +99,7 @@ type TurnStep = Step<Side>;
 // 1. Start of its turn, BEFORE its attack.
 const START_OF_TURN: TurnStep[] = [
   aliveAtStart,
+  transformAtStart, // it may take a form, or go back to its base one (mechanics/transformation.ts)
   stormAtStart, // the storm (a combat event): a bolt may strike either fighter
   terrainAtStart, // the terrain (mechanics/terrain.ts): a bolt, a sting
   moltAtStart, // the molt, before anything else of its turn
@@ -226,6 +228,7 @@ const END_OF_TURN: TurnStep[] = [
   magicDurationEnd, // a magic with a duration is spent
   summonsEnd, // its creatures' turns count down
   equipmentEnd, // a worn-out weapon breaks
+  transformEnd, // a timed form counts down (mechanics/transformation.ts)
 ];
 
 // ── The skeletons ──

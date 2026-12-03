@@ -48,6 +48,10 @@ export const EDITOR_FIELDS = {
     "Équipement : nombre d'attaques de l'arme avant qu'elle s'use (vide : elle ne s'use jamais)",
     'n',
   ],
+  forme: [
+    "Transformation : numéro de la forme (1 = la première de la carte ; vide : la première qu'elle peut prendre)",
+    'n',
+  ],
   catq: ['Invocation : ATQ de la créature (vide : la Valeur)', 'n'],
   cpv: [
     "Invocation : PV de la créature (vide : sans PV, elle meurt au premier coup ; avec PV, Nb de tours vide = jusqu'à sa mort ; provocatrice : 30)",
@@ -597,6 +601,10 @@ export const EDITOR_ULTIMATES: { readonly [K in EffectType]?: EditorEntry } = {
   ],
   blesse_creatures: ['🐾 Chasse aux créatures : inflige X dégâts à chaque créature adverse', 'val'],
   tue_creature: ['🐾 Exorcisme : tue la créature adverse la plus résistante'],
+  transformation: [
+    '🦋 Transformation : le combattant prend une de ses formes (sans attendre ses conditions)',
+    'forme',
+  ],
   fauche: [
     "🪓 Fauche : un coup à part de X % de l'ATQ (100 par défaut), jusqu'à +X % selon les PV manquants de la cible",
     'pctatq',
@@ -949,6 +957,10 @@ export const EDITOR_MAGICS: { readonly [K in EffectType]?: EditorEntry } = {
   ],
   blesse_creatures: ['🐾 Chasse aux créatures : inflige X dégâts à chaque créature adverse', 'val'],
   tue_creature: ['🐾 Exorcisme : tue la créature adverse la plus résistante'],
+  transformation: [
+    '🦋 Transformation : le combattant prend une de ses formes (sans attendre ses conditions)',
+    'forme',
+  ],
   fauche: [
     "🪓 Fauche : un coup à part de X % de l'ATQ (100 par défaut), jusqu'à +X % selon les PV manquants de la cible",
     'pctatq',

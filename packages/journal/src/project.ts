@@ -1761,6 +1761,24 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
           cpv: e.hp,
         },
       };
+    case 'transformed':
+      return {
+        t: 'statut',
+        txt: e.back
+          ? `${name(e.side)} reprend sa forme d'origine`
+          : e.dying
+            ? `Au lieu de tomber, la carte se transforme ! ${e.name} entre en scène (${e.atq} ATQ, ${e.hp}/${e.maxHp} PV)`
+            : `Transformation ! ${e.name} entre en scène (${e.atq} ATQ, ${e.hp}/${e.maxHp} PV)`,
+        o: {
+          c: e.side,
+          k: 'transformation',
+          id: e.form,
+          nom: e.name,
+          img: e.image,
+          anim: e.anim,
+          ...(e.dying ? { mort: 1 } : {}),
+        },
+      };
     case 'itemWorn':
       return {
         t: 'statut',

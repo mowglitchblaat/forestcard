@@ -38,6 +38,7 @@ export type EffectData = {
   nb?: Num; // a summon passive: creatures called when it comes into play (1 by default)
   emplacement?: string; // equipment (mechanics/equipment.ts): arme or protection
   objet?: Num; // equipment: the Arsenal item it gives (its id; mechanics/equipment.ts)
+  forme?: Num; // transformation: the form it gives (1 its first form; empty: the first it can take)
   img?: string | null; // equipment: its Arsenal item's image, copied by the admin
   durabilite?: Num; // a weapon's attacks before it breaks (empty: it never wears out)
   catq?: Num; // a summoned creature's ATQ (mechanics/summon.ts)
@@ -265,6 +266,7 @@ export type Card = {
   imageCombat?: string | null;
   rar?: unknown;
   collection_id?: Num; // its collection (a terrain favours its own: mechanics/terrain.ts)
+  formes?: unknown[]; // a fighter's transformations (mechanics/transformation.ts, Form)
   // Set on the engine's "no magic" / "no trap" placeholders only.
   vide?: number;
 };

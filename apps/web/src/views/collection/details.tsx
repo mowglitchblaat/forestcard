@@ -3,7 +3,7 @@
 // description, and for a card of the player (with prices) its copies and the recycling of its
 // duplicates.
 
-import { describeCard, type Section } from '@forestcard/describe';
+import { describeCard, formTexts, type Section } from '@forestcard/describe';
 import { useQuery } from '@tanstack/react-query';
 import { ICONS, type LucideIcon } from '@/lib/icons';
 import { Keywords } from '@/components/keywords';
@@ -156,6 +156,7 @@ export function CardDetails({
       )}
       <Effects entry={entry} />
       <Summons entry={entry} />
+      <Forms entry={entry} mirror={mirror.data ?? new Set()} />
       <Equipment entry={entry} />
       {card.description && (
         <p className="text-sm text-muted-foreground italic">{card.description}</p>
@@ -316,6 +317,44 @@ export function Summons({ entry }: { entry: CollectionEntry }) {
                   ? `${fx.sorte === 'soutien' ? `soigne ${value}` : atq > 0 ? `${atq} ATQ` : kind.what} · ${pv} PV${num(fx.tours) ? ` · ${turns} tours` : ''}`
                   : `${value} ${kind.what}${fx.sorte === 'protecteur' ? '' : ` · ${turns} tours`}`}
               </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// The forms the fighter can take (packages/engine mechanics/transformation.ts): their image, when
+// each is taken, and what changes.
+export function Forms({ entry, mirror }: { entry: CollectionEntry; mirror: Set<string> }) {
+  const forms = formTexts(entry.card.formes, entry.card.nom);
+  if (!forms.length) return null;
+  return (
+    <div className="rounded-lg border p-3">
+      <h3 className="font-semibold">Transformations</h3>
+      <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {forms.map((f, i) => {
+          const src = imageUrl(f.image, mirror);
+          return (
+            <div key={i} className="flex flex-col gap-1 text-xs">
+              {src ? (
+                <img
+                  loading="lazy"
+                  src={src}
+                  alt={f.name}
+                  className="aspect-5/7 w-full rounded-md border object-cover"
+                />
+              ) : (
+                <div className="flex aspect-5/7 w-full items-center justify-center rounded-md border bg-muted text-3xl">
+                  🦋
+                </div>
+              )}
+              <b className="text-sm">{f.name}</b>
+              <span className="text-muted-foreground">{f.when}</span>
+              {f.changes.map((c, j) => (
+                <span key={j}>{c}</span>
+              ))}
             </div>
           );
         })}

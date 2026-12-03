@@ -26,7 +26,8 @@ import { MATTERS, strikeNumber, type Matter } from './combat-number.ts';
 import { LifeBar } from './life-bar.ts';
 import type { StatusFxKind } from '../status/registry.ts';
 import { mechanicsOf, skinLevel } from './combat-fx.ts';
-import { cardLayers, dressedCard, textResolutionFor, type Deps } from './common.ts';
+import { cardLayers, dressedCard, rarityOf, textResolutionFor, type Deps } from './common.ts';
+import { TransformFx, transformStyle } from './transform.ts';
 import { CombatTerrain } from './terrain.ts';
 import { dropTexture } from '../kit/draw.ts';
 import { bloodSpurt } from './blood.ts';
@@ -88,6 +89,10 @@ export function combatTextures(m: CombatMessage, keys: TextureKeys): string[] {
   for (const l of m.journal)
     if (l.k === 'invocation' && typeof l.raw['nom'] === 'string')
       out.add(creatureKey(l.raw['nom']));
+  // the forms' images (scenes/transform.ts)
+  for (const l of m.journal)
+    if (l.k === 'transformation' && typeof l.raw['img'] === 'string' && l.raw['img'])
+      out.add(keys.imageKey(l.raw['img']));
   // the equipment's Arsenal images (scenes/equipment.ts)
   for (const l of m.journal)
     if (l.k === 'equipement' && typeof l.raw['img'] === 'string' && l.raw['img'])
@@ -578,7 +583,9 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
   // combat.html: over its image without numbers, or on medallions over the printed ones (live-numbers.ts).
   const live = new WeakMap<Card, LiveNumbers>();
   let numberStyles: ReadonlyMap<string, string> = new Map();
+  const playerOf = new WeakMap<Card, CombatPlayer>();
   function numbersOn(card: Card, p: CombatPlayer): void {
+    playerOf.set(card, p);
     if (p.cards?.fighter) return;
     const combat = p.fighter.imageCombat ?? null,
       shownImage = combat ?? p.fighter.image;
@@ -781,6 +788,80 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
   });
   let pseudos: string[] = [];
 
+  // A fighter takes a form, or its base one back (scenes/transform.ts): its face is rebuilt at the
+  // animation's heart, the form's image flat with its numbers written live over it.
+  const transformFx = new TransformFx(scene);
+  const shakeStage = (amp: number, ms: number): void => {
+    const x0 = scene.x,
+      y0 = scene.y;
+    detach(
+      tween(
+        ms,
+        (u) => {
+          const k = amp * (1 - u);
+          scene.position.set(
+            x0 + (Math.random() - 0.5) * 2 * k,
+            y0 + (Math.random() - 0.5) * 2 * k,
+          );
+        },
+        'linear',
+        scene,
+      ),
+      () => scene.position.set(x0, y0),
+    );
+  };
+  async function transform(l: CombatLine): Promise<void> {
+    if (l.c !== 0 && l.c !== 1) return;
+    const s = sides[l.c];
+    if (!s) return;
+    const card = s.fighter.card,
+      p = playerOf.get(card);
+    const back = l.raw['id'] === -1;
+    const img = typeof l.raw['img'] === 'string' && l.raw['img'] ? l.raw['img'] : null;
+    const name = typeof l.raw['nom'] === 'string' ? l.raw['nom'] : '';
+    let src: BoosterMessageCard | null = null;
+    if (back && p) src = sourceOf(p, 'fighter');
+    else if (img) {
+      const key = ctx.keys.imageKey(img);
+      if (!ctx.deps.textures[key]) await ctx.load?.(key).catch(() => {});
+      if (ctx.deps.textures[key])
+        src = {
+          carte: name,
+          image: img,
+          id: p?.fighter.id,
+          type: 'combattant',
+          rarete: p?.fighter.rarity,
+        };
+    }
+    const swap = () => {
+      if (!src) return;
+      const data = toCardData(src, 0, ctx.keys);
+      const r = rarityOf(data);
+      card.rebuild({
+        ...card.opts,
+        card: data,
+        compo: data.compo,
+        colour: r.colour,
+        rainbow: r.rainbow,
+        ambient: r.ambient,
+      });
+      s.fighter.statuses.refresh();
+      live.delete(card);
+      if (back && p) numbersOn(card, p);
+      else live.set(card, liveNumbers(card.front, 'plain'));
+      sync(l);
+    };
+    await transformFx.play(transformStyle(l.raw['anim']), card, {
+      x: P.fighterX[l.c]!,
+      y: P.y,
+      h: P.fighter,
+      swap,
+      shake: shakeStage,
+      dying: l.raw['mort'] === 1,
+      back,
+    });
+  }
+
   async function play(l: CombatLine): Promise<void> {
     banner.text = l.txt;
     if (l.players && (l.t === 'debut' || l.t === 'prolongation')) {
@@ -827,6 +908,7 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
       }
     }
     await mechanics(l);
+    if (l.k === 'transformation') await transform(l);
     await summons.line(l);
     await equipment.line(l);
     const s = l.c === null ? null : sides[l.c];

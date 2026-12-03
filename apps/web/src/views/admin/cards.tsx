@@ -74,6 +74,7 @@ import {
   MultiPicker,
   ULTIMATE_TRIGGERS,
 } from './effect-picker';
+import { type FormDraft, FormsEditor, formsFromCard, formsToSave } from './forms-editor';
 import {
   AdminError,
   AdminSection,
@@ -255,6 +256,7 @@ function CardEditor({
   const [trapModes, setTrapModes] = useState<Modes>(() =>
     type === 'piege' ? pickModes(effect, TRAP_MODE_KEYS) : {},
   );
+  const [forms, setForms] = useState<FormDraft[]>(() => formsFromCard(card?.formes));
   const [composer, setComposer] = useState<ComposerState>(emptyComposer);
 
   // The composer: the card's kept drawing and its settings, else its current image as it is.
@@ -342,6 +344,7 @@ function CardEditor({
       ultime: ultimeOut,
       passif: passifOut,
       effet: effetOut,
+      formes: fighter ? formsToSave(lists, forms) : null,
     };
   };
   const preview = build();
@@ -619,6 +622,12 @@ function CardEditor({
                 </div>
               </div>
             )}
+          </Panel>
+          <Panel
+            title="🦋 Transformations"
+            help="Les formes que le combattant peut prendre en combat : son image, ses conditions, ce qui change. L'ordre compte : quand deux formes sont possibles en même temps, la première de la liste l'emporte."
+          >
+            <FormsEditor lists={lists} value={forms} onChange={setForms} />
           </Panel>
         </>
       )}

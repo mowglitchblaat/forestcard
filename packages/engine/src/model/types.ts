@@ -115,6 +115,7 @@ export const EFFECT_TYPES = [
   'equipement',
   'vol_equipement',
   'brise_equipement',
+  'transformation',
 ] as const;
 export type EffectType = (typeof EFFECT_TYPES)[number];
 
