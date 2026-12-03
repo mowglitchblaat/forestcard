@@ -40,6 +40,10 @@ export const EDITOR_FIELDS = {
     'Équipement : emplacement (arme : +ATQ à chaque coup ; protection : encaisse des dégâts à sa place ; au hasard : parmi ceux portés)',
     ['arme', 'protection', 'hasard'],
   ],
+  objet: [
+    "Équipement : objet de l'Arsenal (ses valeurs et son image viennent de l'Arsenal ; vide : les valeurs ci-dessous)",
+    'n',
+  ],
   durabilite: [
     "Équipement : nombre d'attaques de l'arme avant qu'elle s'use (vide : elle ne s'use jamais)",
     'n',
@@ -241,6 +245,7 @@ export type EditorEntry = readonly [label: string, ...fields: FieldKey[]];
 export const EDITOR_PASSIVES: Record<PassiveType, EditorEntry> = {
   equipement: [
     "🗡️ Équipement : en entrant en jeu, s'équipe d'une arme (Valeur = ATQ en plus à chaque coup, 4 si vide) ou d'une protection (Valeur = dégâts qu'elle encaisse au total, 20 si vide) ; un nouvel objet remplace l'ancien du même emplacement",
+    'objet',
     'emplacement',
     'val',
     'durabilite',
@@ -562,6 +567,7 @@ export const EDITOR_PASSIVES: Record<PassiveType, EditorEntry> = {
 export const EDITOR_ULTIMATES: { readonly [K in EffectType]?: EditorEntry } = {
   equipement: [
     "🗡️ Équipement : s'équipe d'une arme (Valeur = ATQ en plus à chaque coup, 4 si vide) ou d'une protection (Valeur = dégâts qu'elle encaisse au total, 20 si vide) ; un nouvel objet remplace l'ancien du même emplacement",
+    'objet',
     'emplacement',
     'val',
     'durabilite',
@@ -913,6 +919,7 @@ export const EDITOR_ULTIMATES: { readonly [K in EffectType]?: EditorEntry } = {
 export const EDITOR_MAGICS: { readonly [K in EffectType]?: EditorEntry } = {
   equipement: [
     "🗡️ Équipement : s'équipe d'une arme (Valeur = ATQ en plus à chaque coup, 4 si vide) ou d'une protection (Valeur = dégâts qu'elle encaisse au total, 20 si vide) ; un nouvel objet remplace l'ancien du même emplacement",
+    'objet',
     'emplacement',
     'val',
     'durabilite',

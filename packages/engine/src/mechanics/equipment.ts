@@ -10,7 +10,11 @@
 //     fighter comes into play); stealing one (vol_equipement) moves it to the thief's side,
 //     replacing what was there; breaking one (brise_equipement) destroys it;
 //   - a forge may improve an item worn (forge.ts): its value grows, 3 forges per item at most;
-//   - it belongs to its fighter: a relay or a death takes it away with its card's state.
+//   - it belongs to its fighter: a relay or a death takes it away with its card's state;
+//   - the Arsenal (rules.arsenal, 106-arsenal.sql): an effect naming an item (`objet`) takes its
+//     current values and image from it; the creation forge draws among its active items;
+//   - a living weapon (arme_vivante) never wears an item: it absorbs half of its power instead, a
+//     weapon's +ATQ as ATQ, a protection's value as PV (max and current), for the whole combat.
 
 import type { Attack, Strike } from '../combat/attack.ts';
 import { emit, id, round, type Combat } from '../combat/combat.ts';
@@ -24,7 +28,8 @@ export const EQUIP_FORGE_MAX = 3;
 
 export type Equip = {
   slot: EquipSlot;
-  name: string; // its drawing (assets/cadres/equipement-<name>.webp), `nom` in the data
+  name: string; // its name (`nom`)
+  image: string | null; // its Arsenal image (a path in the cards' storage)
   val: number; // weapon: ATQ more per strike; protection: damage it can still take
   uses: number; // weapon: attacks left (0: it never wears out); protection: unused
   forged: number; // forges it took
@@ -52,6 +57,17 @@ const DEFAULT_VAL: Record<EquipSlot, number> = { arme: 4, protection: 20 };
 
 export function wear(c: Combat, s: Side, item: Equip, forged = false): void {
   if (s.hp <= 0) return;
+  if (s.passives.some((q) => q.type === 'arme_vivante')) {
+    // a living weapon absorbs half of its power
+    const gain = Math.max(1, round(item.val / 2));
+    if (item.slot === 'arme') s.atq += gain;
+    else {
+      s.maxHp += gain;
+      s.hp += gain;
+    }
+    emit(c, { type: 'itemAbsorbed', side: id(c, s), slot: item.slot, name: item.name, gain });
+    return;
+  }
   const replaced = !!itemIn(s, item.slot);
   put(s, item.slot, item);
   emit(c, {
@@ -59,6 +75,7 @@ export function wear(c: Combat, s: Side, item: Equip, forged = false): void {
     side: id(c, s),
     slot: item.slot,
     name: item.name,
+    image: item.image,
     val: item.val,
     uses: item.uses,
     replaced,
@@ -66,26 +83,40 @@ export function wear(c: Combat, s: Side, item: Equip, forged = false): void {
   });
 }
 
-export function itemOf(e: EffectData): Equip {
-  const slot = slotOf(e);
+// The item an equipment effect gives: its Arsenal item's current values when it names one, else its
+// own.
+export function itemOf(e: EffectData, c?: Combat): Equip {
+  const ref = e.objet != null && e.objet !== '' ? String(e.objet) : '';
+  const a = ref ? c?.rules.arsenal?.find((k) => String(k.id) === ref) : undefined;
+  const src: EffectData = a
+    ? {
+        ...e,
+        nom: a.nom,
+        emplacement: a.emplacement,
+        val: a.val ?? 0,
+        durabilite: a.durabilite ?? 0,
+      }
+    : e;
+  const slot = slotOf(src);
   return {
     slot,
-    name: e.nom && e.nom !== 'pictogramme' ? String(e.nom) : slot,
-    val: countOf(e.val) || DEFAULT_VAL[slot],
-    uses: slot === 'arme' ? countOf(e.durabilite) : 0,
+    name: src.nom && src.nom !== 'pictogramme' ? String(src.nom) : slot,
+    image: a ? (a.image ?? null) : typeof e.img === 'string' ? e.img : null,
+    val: countOf(src.val) || DEFAULT_VAL[slot],
+    uses: slot === 'arme' ? countOf(src.durabilite) : 0,
     forged: 0,
     spent: false,
   };
 }
 
 export function equipEffect({ c, e, o }: EffectContext): void {
-  wear(c, o, itemOf(e));
+  wear(c, o, itemOf(e, c));
 }
 
 // When cards come into play: their equipment passive gives them their item (simulate.ts, relay.ts).
 export function equipmentPassives(c: Combat, order: Side[]): void {
   order.forEach((s) => {
-    for (const p of s.passives.filter((q) => q.type === 'equipement')) wear(c, s, itemOf(p));
+    for (const p of s.passives.filter((q) => q.type === 'equipement')) wear(c, s, itemOf(p, c));
   });
 }
 

@@ -4,6 +4,7 @@
 import type { ReactNode } from 'react';
 import type { AdminView } from '@/views';
 import { AnnouncementsAdmin } from './announcements';
+import { ArsenalAdmin } from './arsenal';
 import { BacksAdmin } from './backs';
 import { LoreAdmin } from './lore';
 import { BoostersAdmin } from './boosters';
@@ -26,6 +27,7 @@ const SUB_VIEWS: Partial<Record<AdminView, () => ReactNode>> = {
   raretes: RaritiesAdmin,
   cadeaux: GiftsAdmin,
   dos: BacksAdmin,
+  arsenal: ArsenalAdmin,
   reglages: SettingsAdmin,
   joueurs: PlayersAdmin,
   tournois: TournamentsAdmin,

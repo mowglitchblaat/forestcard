@@ -88,6 +88,10 @@ export function combatTextures(m: CombatMessage, keys: TextureKeys): string[] {
   for (const l of m.journal)
     if (l.k === 'invocation' && typeof l.raw['nom'] === 'string')
       out.add(creatureKey(l.raw['nom']));
+  // the equipment's Arsenal images (scenes/equipment.ts)
+  for (const l of m.journal)
+    if (l.k === 'equipement' && typeof l.raw['img'] === 'string' && l.raw['img'])
+      out.add(keys.imageKey(l.raw['img']));
   // the championship's belts (scenes/belts.ts)
   for (const d of [...(m.belts?.[0] ?? []), ...(m.belts?.[1] ?? []), m.title?.division ?? null])
     if (d) out.add(beltKey(d));
@@ -769,7 +773,12 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
   // the summoned creatures: small cards on the terrain (scenes/summons.ts)
   const summons = new CombatSummons({ parent: scene, resolution, textures: ctx.deps.textures });
   // the fighters' weapon and protection: badges on their card's inner edge (scenes/equipment.ts)
-  const equipment = new CombatEquipment({ parent: scene, resolution });
+  const equipment = new CombatEquipment({
+    parent: scene,
+    resolution,
+    textures: ctx.deps.textures,
+    imageKey: ctx.keys.imageKey,
+  });
   let pseudos: string[] = [];
 
   async function play(l: CombatLine): Promise<void> {

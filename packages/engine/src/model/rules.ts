@@ -26,6 +26,20 @@ export type Rules = {
   // The game's existing magics and traps (with their image): the creation forge forges one of them
   // (mechanics/forge.ts). Absent or empty: it forges a new card with an effect drawn at random.
   forgeCartes?: Card[];
+  // The Arsenal (106-arsenal.sql): the game's equipment, each with its values and its image. An
+  // equipment effect naming one (`objet`) takes its values from here (mechanics/equipment.ts); the
+  // creation forge draws among the active ones. Absent: the effect's own values.
+  arsenal?: ArsenalItem[];
+};
+
+export type ArsenalItem = {
+  id: number | string;
+  nom: string;
+  image?: string | null;
+  emplacement: string;
+  val?: number | null;
+  durabilite?: number | null;
+  actif?: boolean | null;
 };
 
 export const DEFAULT_RULES: Rules = {

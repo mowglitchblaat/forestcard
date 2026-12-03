@@ -80,10 +80,12 @@ function summonPassiveTxt(p: EffectData): string {
 }
 // Equipment (mechanics/equipment.ts).
 function equipTxt(e: EffectData): string {
+  const named =
+    typeof e.nom === 'string' && e.nom && e.nom !== 'pictogramme' ? ` « ${e.nom} »` : '';
   if (e.emplacement === 'protection')
-    return `S'équipe d'une protection qui encaisse ${nz(e.val) || 20} dégâts à sa place`;
+    return `S'équipe d'une protection${named} qui encaisse ${nz(e.val) || 20} dégâts à sa place`;
   const uses = nz(e.durabilite);
-  return `S'équipe d'une arme : +${nz(e.val) || 4} ATQ à chaque coup${uses ? ` pendant ${uses} attaques` : ''}`;
+  return `S'équipe d'une arme${named} : +${nz(e.val) || 4} ATQ à chaque coup${uses ? ` pendant ${uses} attaques` : ''}`;
 }
 const aimTxt = (e: EffectData): string =>
   e.emplacement === 'arme'

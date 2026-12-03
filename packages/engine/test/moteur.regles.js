@@ -2506,3 +2506,32 @@ test('forge de création : elle peut se créer un équipement', () => {
   }
   assert.ok(vu);
 });
+
+test('arsenal : un effet qui nomme un objet prend ses valeurs et son image actuelles', () => {
+  const arsenal = [{ id: 7, nom: 'Épée de givre', image: 'epee.webp', emplacement: 'arme', val: 9, durabilite: 0, actif: true }];
+  const r = combat([C('A', 10, SOLIDE, { passif: { type: 'equipement', objet: 7, emplacement: 'arme', val: 1 } })], [C('B', 1, SOLIDE)], { regles: { maxTours: 4, maxProlong: 0, arsenal } });
+  const l = lignes(r, e => e.k === 'equipement' && e.c === 0)[0];
+  assert.equal(l.nom, 'Épée de givre');
+  assert.equal(l.img, 'epee.webp');
+  assert.equal(l.n, 9);
+});
+
+test('arsenal : la forge de création pioche un objet actif de l\'Arsenal', () => {
+  const arsenal = [{ id: 1, nom: 'Bouclier ancien', image: 'b.webp', emplacement: 'protection', val: 30, actif: true }, { id: 2, nom: 'Caché', emplacement: 'arme', val: 99, actif: false }];
+  let vu = false;
+  for (let seed = 1; seed <= 30 && !vu; seed++) {
+    const r = combat([C('A', 10, 1000, { passif: { type: 'forge_creation', tours: 1 } })], [C('B', 1, SOLIDE)], { seed, regles: { maxTours: 4, maxProlong: 0, arsenal } });
+    const l = lignes(r, e => e.k === 'equipement' && e.c === 0 && e.f === 1);
+    if (l.length) { vu = true; for (const e of l) assert.equal(e.nom, 'Bouclier ancien'); }
+  }
+  assert.ok(vu);
+});
+
+test('arme vivante : ne porte pas d\'objet, en absorbe la moitié de la puissance', () => {
+  const r = combat([C('A', 10, SOLIDE, { passif: { briques: [{ type: 'arme_vivante' }, { type: 'equipement', emplacement: 'arme', val: 6 }] } })], [C('B', 1, SOLIDE)], { regles: { maxTours: 4, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.k === 'equipement' && e.c === 0).length, 0, 'aucun objet porté');
+  const a = lignes(r, e => e.k === 'equipement_absorbee' && e.c === 0);
+  assert.equal(a.length, 1);
+  assert.equal(a[0].n, 3);
+  assert.equal(lignes(r, e => e.t === 'degats' && e.c === 1)[0].txt, 'B subit 13 dégâts');
+});

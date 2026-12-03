@@ -46,6 +46,7 @@ import {
   Gamepad2,
   Gem,
   Gift,
+  Hammer,
   Heart,
   HeartCrack,
   History,
@@ -176,6 +177,7 @@ export const ICONS = {
   terrains: Mountain, // the terrains a combat is fought on (encyclopedia)
   workshop: Cog, // L'atelier, and TAC-002's machine in it
   forge: Anvil, // the forge of the atelier (the blacksmith)
+  arsenal: Hammer, // the Arsenal: the game's equipment (weapons and protections)
   settings: SlidersHorizontal,
   votes: Vote,
   lore: Castle, // the lore: story, world map, events
