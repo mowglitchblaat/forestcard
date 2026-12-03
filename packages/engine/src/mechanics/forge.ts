@@ -379,25 +379,28 @@ const trapSpent = (s: Side, c: Combat) => {
 
 export function forgeCreation(c: Combat, o: Side): void {
   if (o.hp <= 0) return;
-  // one chance in three: an equipment (decided by the author, December 3, 2026), if it can forge one
   // It forges what it can without crushing anything (decided by the author, December 3, 2026): a
-  // magic where its magic is spent, a trap where its trap is, an equipment when it may forge one.
-  // Its magic and trap both in place (active or waiting): an equipment; none it may forge either:
-  // nothing this turn (the forge stays cold).
+  // magic where its magic is spent, a trap where its trap is, an equipment when it may forge one,
+  // drawn evenly among them; none of them: nothing this turn (the forge stays cold).
   const m = magicSpent(o);
   const t = trapSpent(o, c);
-  const equip = canForgeEquipment(c, o);
-  if (equip && (!(m || t) || c.random() < 1 / 3)) {
-    forgeEquipment(c, o);
-    return;
-  }
-  if (!m && !t) {
+  const options = [
+    ...(m ? (['magie'] as const) : []),
+    ...(t ? (['piege'] as const) : []),
+    ...(canForgeEquipment(c, o) ? (['equipement'] as const) : []),
+  ];
+  if (!options.length) {
     emit(c, { type: 'forgeIdle', side: id(c, o) });
     return;
   }
+  const choice =
+    options.length === 1 ? options[0]! : options[Math.floor(c.random() * options.length)]!;
+  if (choice === 'equipement') {
+    forgeEquipment(c, o);
+    return;
+  }
   const x = opponent(c, o);
-  const kind: 'magie' | 'piege' =
-    m && t ? (c.random() < 0.5 ? 'magie' : 'piege') : m ? 'magie' : 'piege';
+  const kind: 'magie' | 'piege' = choice;
   const existing = (c.rules.forgeCartes ?? []).filter((k) => k && k.type === kind && k.effet);
   if (existing.length) {
     forgeExisting(c, o, kind, existing, kind === 'magie' ? !m : !t);
@@ -456,65 +459,38 @@ export function forgeCreation(c: Combat, o: Side): void {
   c.sides.forEach((s) => (s.cardActivated = 1));
 }
 
-// The creation forge makes an equipment: one of the Arsenal's active items (with its image), else one
-// of the game's (an equipment effect of its existing magic and trap cards), else a plain weapon or
-// protection.
-// With the Arsenal (107-arsenal-forgerons-rarete.sql): only its active items that one of o's cards
-// in play (fighter, magic, trap) is allowed to forge (`forgeurs`; none ticked: nobody), drawn by
-// their rarity's weight. None: false, the forge makes a magic or a trap instead.
-// The Arsenal's items o may forge: active, one of its cards in play ticked.
+// The Arsenal's items o may forge (107-arsenal-forgerons-rarete.sql): active, one of its cards in
+// play (fighter, magic, trap) ticked (`forgeurs`; none ticked: nobody).
 function forgeableArsenal(c: Combat, o: Side) {
   const mine = [o.fighter, o.magic, o.trap].map((k) => String(k?.id ?? '')).filter(Boolean);
   return (c.rules.arsenal ?? []).filter(
     (k) => k.actif !== false && (k.forgeurs ?? []).some((f) => mine.includes(String(f))),
   );
 }
-// Can o forge an equipment? Without the Arsenal, always (an item of the game, or a plain one).
-const canForgeEquipment = (c: Combat, o: Side): boolean =>
-  !c.rules.arsenal || forgeableArsenal(c, o).length > 0;
+// Can o forge an equipment? Only an Arsenal item one of its cards is ticked for (none ticked, or no
+// Arsenal given to the engine: no equipment).
+const canForgeEquipment = (c: Combat, o: Side): boolean => forgeableArsenal(c, o).length > 0;
 
-function forgeEquipment(c: Combat, o: Side): boolean {
-  if (c.rules.arsenal) {
-    const allowed = forgeableArsenal(c, o);
-    if (!allowed.length) return false;
-    // its rarity's weight (the database gives it as text: "0.5"); none: 1
-    const weight = (k: (typeof allowed)[number]) => {
-      const w = Number(k.poids);
-      return Number.isFinite(w) && w > 0 ? w : 1;
-    };
-    let u = c.random() * allowed.reduce((n, k) => n + weight(k), 0);
-    let a = allowed[allowed.length - 1];
-    for (const k of allowed) {
-      if (u < weight(k)) {
-        a = k;
-        break;
-      }
-      u -= weight(k);
-    }
-    wear(c, o, itemOf({ type: 'equipement', objet: Number(a?.id) }, c), true);
-    return true;
-  }
-  const found: EffectData[] = [];
-  const walk = (e: unknown): void => {
-    if (!e || typeof e !== 'object') return;
-    if (Array.isArray(e)) return e.forEach(walk);
-    const q = e as EffectData;
-    if (q.type === 'equipement') found.push(q);
-    walk((q as { effet?: unknown }).effet);
+// The creation forge makes an equipment: one of the Arsenal's items o may forge, drawn by its
+// rarity's weight, with its image.
+function forgeEquipment(c: Combat, o: Side): void {
+  const allowed = forgeableArsenal(c, o);
+  if (!allowed.length) return;
+  // its rarity's weight (the database gives it as text: "0.5"); none: 1
+  const weight = (k: (typeof allowed)[number]) => {
+    const w = Number(k.poids);
+    return Number.isFinite(w) && w > 0 ? w : 1;
   };
-  (c.rules.forgeCartes ?? []).forEach((k) => walk(k?.effet));
-  const e: EffectData = found.length
-    ? (found[Math.floor(c.random() * found.length)] as EffectData)
-    : c.random() < 0.5
-      ? {
-          type: 'equipement',
-          emplacement: 'arme',
-          val: 3 + Math.floor(c.random() * 4),
-          durabilite: 4,
-        }
-      : { type: 'equipement', emplacement: 'protection', val: 15 + Math.floor(c.random() * 16) };
-  wear(c, o, itemOf(e, c), true);
-  return true;
+  let u = c.random() * allowed.reduce((n, k) => n + weight(k), 0);
+  let a = allowed[allowed.length - 1];
+  for (const k of allowed) {
+    if (u < weight(k)) {
+      a = k;
+      break;
+    }
+    u -= weight(k);
+  }
+  wear(c, o, itemOf({ type: 'equipement', objet: Number(a?.id) }, c), true);
 }
 
 // The creation forge forges one of the game's existing cards: a copy of it (its own identity in this
