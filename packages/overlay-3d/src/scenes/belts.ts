@@ -197,9 +197,7 @@ class BeltView {
   // every gem at once, a little apart, and a sweep
   burst(): void {
     this.sweep();
-    GEMS.forEach((_, k) =>
-      detach(wait(k * 70).then(() => !this.root.destroyed && this.flare(k))),
-    );
+    GEMS.forEach((_, k) => detach(wait(k * 70).then(() => !this.root.destroyed && this.flare(k))));
   }
 }
 
