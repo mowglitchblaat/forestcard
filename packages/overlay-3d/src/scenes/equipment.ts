@@ -20,7 +20,7 @@ type Slot = 'arme' | 'protection';
 const BADGE = 92; // px, a square with round corners
 
 // Its rarity's aura (the Arsenal), by tier, as on the site (index.css tier-frame): none for common;
-// a soft halo for rare; a breathing halo for épique; for légendaire, a brighter breathing halo and a
+// a soft halo for rare; a breathing halo and a ring of its colour turning for épique; for légendaire, a brighter breathing halo and a
 // golden ring turning around it; for GGEZ, a halo whose colour runs through the rainbow.
 type Tier = 'commun' | 'rare' | 'epique' | 'legendaire' | 'ggez' | 'autre';
 const TIERS = ['ggez', 'legendaire', 'epique', 'rare', 'commun'] as const;
@@ -40,14 +40,17 @@ function aura(root: Container, tier: Tier, tint: number): void {
   halo.alpha = tier === 'rare' ? 0.35 : 0.5;
   root.addChildAt(halo, 0);
   if (tier === 'rare') return;
+  // épique: a ring in its colour; légendaire: golden; GGEZ: rainbow
   const ring =
-    tier === 'legendaire' || tier === 'ggez'
-      ? new Sprite({
-          texture: ringTexture(),
-          anchor: 0.5,
-          tint: tier === 'ggez' ? 0xffffff : 0xffd166,
-        })
-      : null;
+    tier === 'epique'
+      ? new Sprite({ texture: ringTexture(), anchor: 0.5, tint })
+      : tier === 'legendaire' || tier === 'ggez'
+        ? new Sprite({
+            texture: ringTexture(),
+            anchor: 0.5,
+            tint: tier === 'ggez' ? 0xffffff : 0xffd166,
+          })
+        : null;
   if (ring) {
     ring.blendMode = 'add';
     ring.width = ring.height = BADGE * 1.45;
@@ -55,7 +58,7 @@ function aura(root: Container, tier: Tier, tint: number): void {
     root.addChildAt(ring, 1);
   }
   every(root, (_dt, t) => {
-    const k = tier === 'epique' ? 0.4 : 0.55;
+    const k = tier === 'epique' ? 0.5 : 0.55;
     halo.alpha = k + 0.25 * Math.sin(t * (tier === 'epique' ? 2.6 : 3.2));
     if (ring) ring.rotation = t * 0.9;
     if (tier === 'ggez') {

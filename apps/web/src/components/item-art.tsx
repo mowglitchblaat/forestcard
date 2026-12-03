@@ -26,7 +26,7 @@ export function ItemArt({
   return (
     <div
       data-tier={tier}
-      className={`relative shrink-0 tier-frame p-0.5 ${className}`}
+      className={`relative shrink-0 tier-frame item-frame p-0.5 ${className}`}
       style={{ '--rarity': rarity?.couleur ?? undefined }}
     >
       {image ? (

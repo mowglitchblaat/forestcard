@@ -891,6 +891,54 @@
     }
   }
 }
+/* An Arsenal item's frame (components/item-art.tsx): the cards' tier frame, louder, since an item
+   is a small picture. Rare: a steady halo. Épique: its colour turning around the border, and a
+   breathing halo. Légendaire and GGEZ: as the cards' frame, with a stronger halo. */
+@keyframes item-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 12px 1px color-mix(in srgb, var(--rarity) 50%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 26px 6px color-mix(in srgb, var(--rarity) 90%, transparent);
+  }
+}
+@utility item-frame {
+  &[data-tier='rare'] {
+    box-shadow: 0 0 16px 2px color-mix(in srgb, var(--rarity, #888) 60%, transparent);
+  }
+  &[data-tier='epique'] {
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      conic-gradient(
+          from var(--tier-angle),
+          var(--rarity),
+          #f5e8ff,
+          var(--rarity),
+          transparent,
+          var(--rarity)
+        )
+        border-box;
+    box-shadow: 0 0 18px 3px color-mix(in srgb, var(--rarity, #888) 70%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-tier='epique'] {
+      animation:
+        item-glow 2.8s ease-in-out infinite,
+        tier-spin 5.5s linear infinite;
+    }
+    &[data-tier='legendaire'] {
+      animation:
+        item-glow 2.2s ease-in-out infinite,
+        tier-spin 4.5s linear infinite;
+    }
+    &[data-tier='ggez'] {
+      animation:
+        item-glow 1.8s ease-in-out infinite,
+        tier-spin 3.4s linear infinite;
+    }
+  }
+}
 @utility tier-shine {
   position: absolute;
   inset: 0;
