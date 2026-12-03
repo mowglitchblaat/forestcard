@@ -453,7 +453,7 @@ function forgeEquipment(c: Combat, o: Side): void {
   const arsenal = (c.rules.arsenal ?? []).filter((k) => k.actif !== false);
   if (arsenal.length) {
     const a = arsenal[Math.floor(c.random() * arsenal.length)];
-    wear(c, o, itemOf({ type: 'equipement', objet: a?.id as string }, c), true);
+    wear(c, o, itemOf({ type: 'equipement', objet: Number(a?.id) }, c), true);
     return;
   }
   const found: EffectData[] = [];
