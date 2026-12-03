@@ -78,6 +78,19 @@ function summonPassiveTxt(p: EffectData): string {
   const back = nz(p.relance) ? ` ; une créature disparue revient après ${trs(nz(p.relance))}` : '';
   return first + every + back;
 }
+// Equipment (mechanics/equipment.ts).
+function equipTxt(e: EffectData): string {
+  if (e.emplacement === 'protection')
+    return `S'équipe d'une protection qui encaisse ${nz(e.val) || 20} dégâts à sa place`;
+  const uses = nz(e.durabilite);
+  return `S'équipe d'une arme : +${nz(e.val) || 4} ATQ à chaque coup${uses ? ` pendant ${uses} attaques` : ''}`;
+}
+const aimTxt = (e: EffectData): string =>
+  e.emplacement === 'arme'
+    ? "l'arme"
+    : e.emplacement === 'protection'
+      ? 'la protection'
+      : 'un équipement';
 function sacrificeTxt(e: EffectData): string {
   const v = nz(e.val);
   const gain =
@@ -492,6 +505,8 @@ const PASSIVE_TEXT: Record<PassiveType, (p: Fx, x: PassiveContext) => string> = 
     `Charme : ${c} % de chances, à chaque coup, de charmer la cible (${charmTxt(p)})`,
   peau: (p) => skinTxt(p),
   invocation: (p) => summonPassiveTxt(p),
+  equipement: (p) =>
+    `En entrant en jeu : ${equipTxt(p).charAt(0).toLowerCase()}${equipTxt(p).slice(1)}`,
   fauche: (p) =>
     `Fauche : ${scalingChance(p)} % de chances, à chaque coup, de déchirer la cible : ${scytheBonus(p)}`,
   laser: (p) => `Tir laser : ${scalingChance(p)} % de chances, à chaque coup : ${laserBonus(p)}`,
@@ -796,6 +811,9 @@ const EFFECT_TEXT: Record<EffectType, (e: Fx, x: EffectContext) => string[]> = {
   atk_charme: attackEffect,
   invocation: (e) => [summonTxt(e)],
   sacrifice_invocation: (e) => [sacrificeTxt(e)],
+  equipement: (e) => [equipTxt(e)],
+  vol_equipement: (e) => [`Vole ${aimTxt(e)} de l'adversaire`],
+  brise_equipement: (e) => [`Brise ${aimTxt(e)} de l'adversaire`],
   blesse_creatures: (e) => [`Inflige ${nz(e.val)} dégâts à chaque créature adverse`],
   tue_creature: () => ['Tue la créature adverse la plus résistante'],
   peau: (e) => [

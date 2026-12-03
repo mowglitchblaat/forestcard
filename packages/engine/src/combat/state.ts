@@ -54,6 +54,7 @@ import { type ThreadsState, threadsState } from '../mechanics/threads.ts';
 import { type GagState, gagState } from '../mechanics/gag.ts';
 import { type CharmState, charmState } from '../mechanics/charm.ts';
 import { type SummonState, summonState } from '../mechanics/summon.ts';
+import { type EquipmentState, equipmentState } from '../mechanics/equipment.ts';
 import { type SkinState, skinState } from '../mechanics/skin.ts';
 import { type StatsState, statsState } from '../mechanics/stats.ts';
 import { type TriggerWatchState, triggerWatchState } from '../mechanics/triggers.ts';
@@ -131,6 +132,7 @@ export type Status = { turnsPlayed: number } & RageState &
   GagState &
   CharmState &
   SummonState &
+  EquipmentState &
   SkinState &
   StatsState &
   TriggerWatchState;
@@ -243,6 +245,7 @@ export const newStatus = (passives: EffectData[]): Status => ({
   ...gagState(),
   ...charmState(),
   ...summonState(),
+  ...equipmentState(),
   ...skinState(),
   ...statsState(),
   ...triggerWatchState(),

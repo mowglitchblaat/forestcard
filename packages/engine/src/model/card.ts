@@ -36,6 +36,8 @@ export type EffectData = {
   nom?: string;
   nbmax?: Num;
   nb?: Num; // a summon passive: creatures called when it comes into play (1 by default)
+  emplacement?: string; // equipment (mechanics/equipment.ts): arme or protection
+  durabilite?: Num; // a weapon's attacks before it breaks (empty: it never wears out)
   catq?: Num; // a summoned creature's ATQ (mechanics/summon.ts)
   cpv?: Num; // a summoned creature's PV (empty: none, it dies at the first blow)
   chaque?: Num; // a summon passive: a new creature every X of its owner's turns

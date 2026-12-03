@@ -112,6 +112,9 @@ export const EFFECT_TYPES = [
   'sacrifice_invocation',
   'blesse_creatures',
   'tue_creature',
+  'equipement',
+  'vol_equipement',
+  'brise_equipement',
 ] as const;
 export type EffectType = (typeof EFFECT_TYPES)[number];
 
@@ -177,6 +180,7 @@ export const PASSIVE_TYPES = [
   'charme',
   'peau',
   'invocation',
+  'equipement',
 ] as const;
 export type PassiveType = (typeof PASSIVE_TYPES)[number];
 

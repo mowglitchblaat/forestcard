@@ -156,6 +156,7 @@ export function CardDetails({
       )}
       <Effects entry={entry} />
       <Summons entry={entry} />
+      <Equipment entry={entry} />
       {card.description && (
         <p className="text-sm text-muted-foreground italic">{card.description}</p>
       )}
@@ -319,6 +320,44 @@ export function Summons({ entry }: { entry: CollectionEntry }) {
           );
         })}
       </div>
+    </div>
+  );
+}
+
+// The equipment the card gives itself or takes (packages/engine mechanics/equipment.ts).
+type EquipFx = { type?: unknown; emplacement?: unknown; val?: unknown; durabilite?: unknown };
+const EQUIP_TYPES: Record<string, string> = {
+  equipement: '',
+  vol_equipement: 'Désarmement',
+  brise_equipement: 'Brise-armure',
+};
+
+export function Equipment({ entry }: { entry: CollectionEntry }) {
+  const card = entry.card as unknown as Record<string, EquipFx | null | undefined>;
+  const found = SOURCES.flatMap(([key, source]) => {
+    const fx = card[key];
+    return fx && typeof fx.type === 'string' && fx.type in EQUIP_TYPES ? [{ fx, source }] : [];
+  });
+  if (!found.length) return null;
+  return (
+    <div className="rounded-lg border p-3">
+      <h3 className="font-semibold">Équipement</h3>
+      <ul className="mt-2 flex flex-col gap-1 text-sm">
+        {found.map(({ fx, source }, i) => {
+          const armour = fx.emplacement === 'protection';
+          const what =
+            fx.type === 'equipement'
+              ? armour
+                ? `🛡️ Protection : encaisse ${num(fx.val) || 20} dégâts`
+                : `🗡️ Arme : +${num(fx.val) || 4} ATQ à chaque coup${num(fx.durabilite) ? `, ${num(fx.durabilite)} attaques` : ''}`
+              : `${EQUIP_TYPES[String(fx.type)]} : ${fx.emplacement === 'arme' ? "l'arme" : armour ? 'la protection' : 'un équipement'} adverse`;
+          return (
+            <li key={i}>
+              {what} <span className="text-muted-foreground">· {source}</span>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
