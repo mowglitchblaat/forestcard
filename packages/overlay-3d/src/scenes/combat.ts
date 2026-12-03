@@ -548,6 +548,9 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
     const s = sides[c];
     if (!s) return;
     const fallen = s.fighter.card;
+    // the parasitic link it carried or laid does not follow the next fighter (the engine's links
+    // share nothing with a card out of play)
+    legacy.unlinkSide(c);
     // a fighter taken by the threads (a control) leaves whole; a fallen one breaks
     const broken = l.t === 'relais' && fallen.root.visible && !legacy.isCut(fallen);
     if (broken) {
