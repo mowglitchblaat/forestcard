@@ -107,7 +107,7 @@ export type CardWrite = {
   ultime: unknown;
   passif: unknown;
   effet: unknown;
-  formes: unknown; // a fighter's forms (mechanics/transformation.ts; 108-transformation-formes.sql)
+  formes?: unknown; // a fighter's forms (mechanics/transformation.ts; 108-transformation-formes.sql)
 };
 
 // Updates the Standard version (insert: a new card's), its images and kept drawing. Without
