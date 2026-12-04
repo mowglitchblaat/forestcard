@@ -67,6 +67,10 @@ function stats(
       `à son tour, ${v('chance')} % de chances qu'un fil tombe des cintres`,
       `+${v('bonus')} points de chance de contrôle, et jamais de fil`,
     ],
+    fournaise: [
+      `à son tour, ${v('chance')} % de chances qu'une braise tombe : brûlure ${ROMAN[v('niveau')] ?? v('niveau')} pendant ${v('tours')} tours`,
+      `jamais brûlés, et à leur tour, ${v('bonus')} % de chances que la forge améliore une de leurs cartes`,
+    ],
   };
   const [tous, bonus] = lines[key] ?? ['', ''];
   return { tous, bonus, tirage };

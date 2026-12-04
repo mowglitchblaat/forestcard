@@ -260,6 +260,15 @@ export const TERRAIN_INFO = [
     bonus:
       'les cartes de Marionnettia y échappent et leurs fils prennent le contrôle plus facilement',
   },
+  {
+    key: 'fournaise',
+    emoji: '⚒️',
+    nom: 'la Fournaise de Ferrum',
+    titre: 'Fournaise de Ferrum',
+    camp: 'Ferrum, les forges conscientes',
+    regle: 'à chaque tour, une braise peut tomber sur le combattant qui joue : brûlure',
+    bonus: 'les cartes de Ferrum y échappent, et la forge peut améliorer une de leurs cartes',
+  },
 ] as const;
 const TERRAIN_TXT: Record<string, string> = Object.fromEntries(
   TERRAIN_INFO.map((t) => [t.key, `${t.nom} (${t.regle} ; ${t.bonus})`]),
@@ -1028,6 +1037,7 @@ const TERRAIN_NAMES: Record<string, string> = {
   sakura: 'le Jardin de sakura',
   grimoire: 'le Grimoire ouvert',
   theatre: 'le Grand Théâtre',
+  fournaise: 'la Fournaise de Ferrum',
 };
 
 const terrainName = (t: unknown): string => TERRAIN_NAMES[String(t)] || String(t);

@@ -29,7 +29,15 @@ export function terrainDemo(key: string, camp: string, seed: number): unknown {
     maxTours: 6,
     terrain: {
       tirage: [{ terrain: key, poids: 1 }],
-      ...('chance' in defaults ? { [key]: { chance: key === 'orage' ? 50 : 100 } } : {}),
+      ...('chance' in defaults
+        ? {
+            [key]: {
+              chance: key === 'orage' ? 50 : 100,
+              // the forge: its favoured fighter is forged on every turn too
+              ...(key === 'fournaise' ? { bonus: 100 } : {}),
+            },
+          }
+        : {}),
     },
   };
   const result = simuler(

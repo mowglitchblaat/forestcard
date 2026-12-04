@@ -1694,7 +1694,7 @@ let TERRAIN=null,TERRAIN_STOP=null,ORAGE_FOND=false;
 // Chaque terrain : sa direction artistique, faite d'éléments animés (WAAPI) au-dessus du combat. Sur OBS, le fond est transparent :
 // seulement des éléments qui passent (particules, engrenages, lune) ; sur le site (SITE), en plus, le décor de fond (voile, rayons,
 // brume, motifs). col : la couleur du terrain (flash et texte quand il agit sur une carte).
-const TERRAINS_FX={essaim:{col:'#bef264'},foret:{col:'#86efac'},cathedrale:{col:'#67e8f9'},lune:{col:'#f87171'},sakura:{col:'#f9a8d4'},grimoire:{col:'#fcd34d'},theatre:{col:'#fb7185'}};
+const TERRAINS_FX={essaim:{col:'#bef264'},foret:{col:'#86efac'},cathedrale:{col:'#67e8f9'},lune:{col:'#f87171'},sakura:{col:'#f9a8d4'},grimoire:{col:'#fcd34d'},theatre:{col:'#fb7185'},fournaise:{col:'#fb923c'}};
 // fond : le décor de fond même hors du site (l'aperçu des terrains de l'encyclopédie)
 function terrainAmbiance(t,fond){if(TERRAIN_STOP){TERRAIN_STOP();TERRAIN_STOP=null}TERRAIN=t;
  if(t==='orage'){if(!ORAGE_FOND)TERRAIN_STOP=orageAmbiance(fond?4:undefined)}else if(TERRAINS_FX[t])TERRAIN_STOP=terrainDecor(t,fond)}
@@ -1759,13 +1759,27 @@ function terrainDecor(t,avecFond){const box=orageCouche('z-index:8;overflow:hidd
    go(f,[{transform:`rotate(${R(-6,-2)}deg)`},{transform:`rotate(${R(2,6)}deg)`},{transform:`rotate(${R(-6,-2)}deg)`}],{duration:R(3500,6000),easing:'ease-in-out'})}
   // la poussière dorée qui flotte dans la lumière
   for(let i=0;i<20;i++){const g=R(.3,.6);monte(el(box,`width:${g}vh;height:${g}vh;border-radius:50%;background:#fde68a;box-shadow:0 0 .8vh #f59e0b`),R(8000,14000))}
+ }else if(t==='fournaise'){
+  voile('rgba(124,45,18,.55)');
+  // le lit de braises au sol, qui respire (site)
+  if(fond){const f=el(fond,'left:0;bottom:0;top:auto;width:100%;height:35vh;background:radial-gradient(ellipse at 50% 100%,rgba(249,115,22,.5),rgba(194,65,12,.25) 45%,transparent 75%);filter:blur(1vh)');go(f,[{opacity:.7},{opacity:1},{opacity:.6},{opacity:.95},{opacity:.7}],{duration:3200,easing:'ease-in-out'})}
+  // les chaînes qui pendent du plafond et se balancent dans la chaleur
+  [[8,30],[26,18],[74,22],[92,34]].forEach(([x,h])=>{const c=el(box,`left:${x}vw;top:-1vh;width:1.2vh;height:${h}vh;background:repeating-linear-gradient(180deg,transparent 0 .3vh,#78716c .3vh 1.5vh,transparent 1.5vh 1.8vh);border-radius:.6vh;opacity:.7;transform-origin:50% 0`);go(c,[{transform:'rotate(-2deg)'},{transform:'rotate(2deg)'},{transform:'rotate(-2deg)'}],{duration:R(4000,6500),easing:'ease-in-out'})});
+  // les enclumes dans les coins, et le marteau qui frappe celle de gauche
+  [0,1].forEach(k=>el(box,`${k?'right':'left'}:3vw;left:${k?'auto':'3vw'};top:auto;bottom:0;width:13vh;height:7vh;background:linear-gradient(180deg,#57534e,#1c1917);clip-path:polygon(0 0,100% 0,96% 22%,68% 30%,64% 70%,82% 88%,82% 100%,18% 100%,18% 88%,36% 70%,32% 30%,4% 22%);border-top:.4vh solid #f97316;filter:drop-shadow(0 0 1vh rgba(249,115,22,.6))`));
+  const m=el(box,'left:calc(3vw + 7vh);top:auto;bottom:6vh;font-size:6vh;line-height:1;transform-origin:80% 90%','🔨');
+  go(m,[{transform:'rotate(-55deg)',offset:0},{transform:'rotate(-55deg)',offset:.6},{transform:'rotate(10deg)',offset:.68},{transform:'rotate(0deg)',offset:.8},{transform:'rotate(-55deg)',offset:1}],{duration:3200,easing:'ease-in'});
+  const e=el(box,'left:calc(3vw + 4vh);top:auto;bottom:6vh;width:9vh;height:6vh;border-radius:50%;background:radial-gradient(circle,rgba(253,186,116,.95),rgba(249,115,22,.4) 45%,transparent 70%);opacity:0');
+  go(e,[{opacity:0,offset:0},{opacity:0,offset:.66},{opacity:1,offset:.69},{opacity:0,offset:.85},{opacity:0,offset:1}],{duration:3200});
+  // les braises qui montent
+  for(let i=0;i<24;i++){const g=R(.3,.7);monte(el(box,`width:${g}vh;height:${g}vh;border-radius:50%;background:${['#fdba74','#fb923c','#f97316'][i%3]};box-shadow:0 0 .9vh #ea580c`),R(4000,8000))}
  }
  fondu();
  let on=true;const stop=()=>{if(!on)return;on=false;an.forEach(a=>a.cancel());box.remove();if(fond){fond.style.opacity='0';setTimeout(()=>fond.remove(),2600)}};
  fxAll.add(stop);return stop}
 // Le terrain agit sur une carte (piqûre, sève, programmation, malédiction, page du grimoire)
-const TERRAIN_ACTE={theatre:'🎭 Un fil tombe !',essaim:'🐝 PIQÛRE !',foret:'🌿 Sève',cathedrale:'⛪ Programmation',lune:'🌕 Maudit !',grimoire:'📖 Page du grimoire'};
-function nTerrain(c,t){nfxStart();const b=nbox(c),T=TERRAINS_FX[t];if(!b||!T)return;if(t==='essaim'||t==='lune')nshake(c,.5);nflash(c,T.col,300);nburst(b.cx,b.cy,14,T.col,4,2.5,30);flot(c,TERRAIN_ACTE[t],T.col,'big')}
+const TERRAIN_ACTE={theatre:'🎭 Un fil tombe !',essaim:'🐝 PIQÛRE !',foret:'🌿 Sève',cathedrale:'⛪ Programmation',lune:'🌕 Maudit !',grimoire:'📖 Page du grimoire',fournaise:'🔥 Braise !'};
+function nTerrain(c,t,forge){nfxStart();const b=nbox(c),T=TERRAINS_FX[t];if(!b||!T)return;if(t==='essaim'||t==='lune'||(t==='fournaise'&&!forge))nshake(c,.5);nflash(c,T.col,300);nburst(b.cx,b.cy,14,T.col,4,2.5,30);flot(c,forge?'⚒️ La forge !':TERRAIN_ACTE[t],T.col,'big')}
 function nOrage(c){nfxStart();const b=nbox(c);if(!b)return;const x=b.cx+R(-b.w*.12,b.w*.12);
  nbolt(x+R(-70,70),0,x,b.cy-b.h*.05,'#e0e7ff',5.5,24);setTimeout(()=>nbolt(x+R(-50,50),0,b.cx+R(-b.w*.2,b.w*.2),b.cy+b.h*.1,'#a5b4fc',3,16),90);
  setTimeout(()=>{nflash(c,'#c7d2fe',520);nshake(c,.9);nring(b.cx,b.cy,b.w*.08,b.w*.95,'rgba(224,231,255,.95)',5,26);nglow(b.cx,b.cy,16,'#e0e7ff',4.5,12,32);nburst(b.cx,b.cy,18,'#ffffff',6,2.5,30)},60);
@@ -1859,7 +1873,7 @@ Object.assign(NK,{
  'statut:fils':e=>nFils(e.c,e.n,e.of),'statut:fils_cout':e=>flot(e.c,'🎭 Marionnettiste -'+e.n+' PV ('+e.hp+'/'+e.m+')','#e879f9'),
  'statut:forge':e=>{nForge(e.c,e.n,e.s,e.m);forgeBadge(e.c,e.s,e.n)},'statut:forge_vide':e=>flot(e.c,'Plus rien à forger','#fdba74'),
  'statut:arme_immunite':e=>flot(e.c,'⚔️ Arme vivante : insensible','#fdba74'),'statut:arme_feu':e=>flot(e.c,e.f?'🔥 Le feu la forge !':'🔥 Sans effet','#fb923c',e.f?'big':undefined),'statut:fauche':e=>nFauche(e.c,e.cible,e.n,e.p,e.a),'statut:laser':e=>nLaser(e.c,e.cible,e.n,e.p),
- 'statut:orage':e=>nOrage(e.c),'statut:essaim':e=>nTerrain(e.c,'essaim'),'statut:foret':e=>nTerrain(e.c,'foret'),'statut:cathedrale':e=>nTerrain(e.c,'cathedrale'),'statut:lune':e=>nTerrain(e.c,'lune'),'statut:grimoire':e=>nTerrain(e.c,'grimoire'),'statut:theatre':e=>nTerrain(e.c,'theatre'),
+ 'statut:orage':e=>nOrage(e.c),'statut:essaim':e=>nTerrain(e.c,'essaim'),'statut:foret':e=>nTerrain(e.c,'foret'),'statut:cathedrale':e=>nTerrain(e.c,'cathedrale'),'statut:lune':e=>nTerrain(e.c,'lune'),'statut:grimoire':e=>nTerrain(e.c,'grimoire'),'statut:theatre':e=>nTerrain(e.c,'theatre'),'statut:fournaise':e=>nTerrain(e.c,'fournaise',e.f===1),
  'statut:reconstruction_ratee':e=>flot(e.c,'🔧 Reconstruction ratée ('+e.n+' %)','#94a3b8'),'statut:forge_creation':e=>{nForgeCreation(e.c,e.s==='piege');forgeBadge(e.c,e.s==='piege'?'trap':'magic',0);forgeSlot(e)}});
 async function jouer(res){
  file.push(res);if(enCours)return;enCours=true;

@@ -87,6 +87,7 @@ const TERRAINS: [string, string][] = [
   ['sakura', 'Jardin de sakura'],
   ['grimoire', 'Grimoire ouvert'],
   ['theatre', 'Grand Théâtre'],
+  ['fournaise', 'Fournaise de Ferrum'],
 ];
 
 function NumberField({
