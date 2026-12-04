@@ -1,5 +1,40 @@
 [
   {
+    "date": "2026-12-04",
+    "intro": "Les cartes peuvent maintenant se transformer en plein combat, et un nouveau terrain s’allume : la Fournaise de Ferrum.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Nouvelle mécanique, la Transformation : quand ses conditions sont remplies (PV bas, statut, nombre de tours, ultime lancé, coups reçus, mort…), une carte prend une nouvelle forme avec d’autres ATQ, PV, passifs et ultime, pour quelques tours ou pour de bon.",
+          "Nouveau terrain, la Fournaise de Ferrum : des braises peuvent brûler le combattant qui joue, sauf les cartes de Ferrum, que la forge peut au contraire améliorer.",
+          "Plusieurs réglages : un équipement peut maintenant donner un passif à celui qui le porte, la forge de création choisit équitablement entre magie, piège et équipement sans rien écraser, et une magie volée avant d’avoir agi sert vraiment au voleur puis revient intacte."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Les transformations ont leurs animations, les ceintures du championnat sont modernisées, et les équipements brillent d’un halo selon leur rareté.",
+          "Le Grand Théâtre a un tout nouveau décor (rideaux, projecteurs, fils qui tombent), et la Fournaise a son décor de forge avec ses braises.",
+          "Un lien parasitaire part maintenant avec le combattant qui quitte le combat au lieu de rester accroché au suivant."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Championnat : un défi laissé sans réponse pendant 24 h compte comme un refus du champion.",
+          "La fiche d’une carte montre ses formes, les équipements de l’Encyclopédie portent le cadre de leur rareté, et les terrains s’y découvrent avec l’animation du stream."
+        ]
+      },
+      {
+        "titre": "Admin",
+        "points": [
+          "Un bloc Transformations dans l’éditeur de carte, et l’Arsenal permet de donner des propriétés aux objets."
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-12-03",
     "intro": "Les combattants peuvent maintenant s’équiper d’une arme et d’une protection, et les créatures invoquées se battent désormais comme de vraies cartes.",
     "groupes": [
