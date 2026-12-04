@@ -326,7 +326,8 @@ export function mechanicsOf(ctx: MechanicsContext) {
       case 'cathedrale':
       case 'lune':
       case 'grimoire':
-      case 'theatre': {
+      case 'theatre':
+      case 'fournaise': {
         if (c !== null) {
           const p = ctx.at(c);
           ctx.terrain.act(ctx.sparks, p.x, p.y, p.h);

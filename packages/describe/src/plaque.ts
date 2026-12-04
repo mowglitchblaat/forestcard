@@ -28,6 +28,7 @@ const TERRAINS: Record<string, string> = {
   sakura: 'Terrain : Jardin de sakura',
   grimoire: 'Terrain : Grimoire ouvert',
   theatre: 'Terrain : Grand Théâtre',
+  fournaise: 'Terrain : Fournaise de Ferrum',
 };
 const terrainLabel = (e: Fx) => TERRAINS[String(e.terrain)] ?? 'Terrain';
 const rootLabel = (e: Fx) => ROOTS[String(e.variante)] ?? 'Enracinement';

@@ -30,6 +30,7 @@ const TERRAIN_NAMES = {
   sakura: 'le Jardin de sakura',
   grimoire: 'le Grimoire ouvert',
   theatre: 'le Grand Théâtre',
+  fournaise: 'la Fournaise de Ferrum',
 } as const;
 const TERRAIN_RULES = {
   orage:
@@ -45,6 +46,8 @@ const TERRAIN_RULES = {
     "Une page du grimoire peut donner un effet au hasard ; les cartes de la Bibliothèque de l'Auteur plus souvent.",
   theatre:
     'Des fils tombent des cintres sur les combattants ; les cartes de Marionnettia y échappent et contrôlent plus facilement.',
+  fournaise:
+    'Des braises tombent sur les combattants (brûlure) ; les cartes de Ferrum y échappent et la forge les améliore.',
 } as const;
 const TERRAIN_ACTS = {
   essaim: (n: string) => `🐝 L'essaim pique ${n} !`,
@@ -53,6 +56,7 @@ const TERRAIN_ACTS = {
   lune: (n: string) => `🌕 La lune de sang maudit ${n} !`,
   grimoire: (n: string) => `📖 Une page du grimoire s'envole vers ${n}`,
   theatre: (n: string) => `🎭 Un fil tombe des cintres sur ${n}`,
+  fournaise: (n: string) => `🔥 Une braise de la fournaise tombe sur ${n} !`,
 } as const;
 
 export type JournalLine = {
@@ -857,8 +861,10 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
     case 'terrainActs':
       return {
         t: 'statut',
-        txt: TERRAIN_ACTS[e.terrain](name(e.side)),
-        o: { c: e.side, k: e.terrain },
+        txt: e.forged
+          ? `⚒️ La fournaise forge ${name(e.side)}`
+          : TERRAIN_ACTS[e.terrain](name(e.side)),
+        o: { c: e.side, k: e.terrain, ...(e.forged ? { f: 1 } : {}) },
       };
     case 'scaled': {
       const scythe = e.kind === 'fauche';

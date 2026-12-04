@@ -1972,6 +1972,18 @@ test('grand théâtre : un fil tombe des cintres sur le combattant qui joue (san
   assert.ok(!lignes(r, e => e.t === 'controle').length, 'les fils du théâtre seuls ne prennent pas le contrôle');
 });
 
+test('fournaise de Ferrum : une braise brûle le combattant qui joue ; une carte de Ferrum n\'est jamais brûlée, la forge l\'améliore à la place', () => {
+  const r = combat([C('Lame', 1, SOLIDE, { collection_id: 15 })], [C('B', 1, SOLIDE)], { regles: { maxTours: 6, maxProlong: 0, ...TERRAIN('fournaise', { chance: 100, bonus: 100 }) } });
+  const braises = lignes(r, e => e.k === 'fournaise' && !e.f);
+  const forges = lignes(r, e => e.k === 'fournaise' && e.f === 1);
+  assert.ok(braises.length >= 3 && braises.every(e => e.c === 1), 'seul B reçoit les braises');
+  assert.ok(forges.length >= 3 && forges.every(e => e.c === 0), 'la forge travaille pour la carte de Ferrum');
+  assert.ok(lignes(r, e => e.k === 'forge' && e.c === 0).length > 0, 'la carte de Ferrum est forgée');
+  assert.ok(r.journal.some(e => /brûl/i.test(e.txt) && /B/.test(e.txt) && e.t === 'statut' && e.k !== 'fournaise'), 'B brûle');
+  const rien = combat([C('Lame', 1, SOLIDE, { collection_id: 15 })], [C('B', 1, SOLIDE)], { regles: { maxTours: 6, maxProlong: 0, ...TERRAIN('fournaise', { chance: 0, bonus: 0 }) } });
+  assert.ok(!lignes(rien, e => e.k === 'fournaise').length, 'sans chance, la fournaise ne fait rien');
+});
+
 test('invocation de terrain : une magie, un passif (en entrant en jeu), un ultime ou un piège le changent jusqu\'à la fin', () => {
   const magie = combat([C('A', 1, SOLIDE), MAG('Appel', { type: 'terrain', terrain: 'orage' })], [C('B', 1, SOLIDE)], { regles: { maxTours: 2, maxProlong: 0, ...ESSAIM(0) } });
   const t = lignes(magie, e => e.t === 'terrain');

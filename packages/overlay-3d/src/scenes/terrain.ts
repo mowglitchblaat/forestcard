@@ -3,7 +3,8 @@
 // the Cathedral): a wash of colour over the stage, a few lights of its own, and a handful of particles
 // drifting in its manner (embers, petals, pages, motes…). The Cathedral of programming has its own
 // scenery besides (cathedralDecor: gears, circuits with running pulses, code, bits), and so has the
-// Grand Théâtre (theatreDecor: velvet curtains, valance, spotlights, threads and controls), still
+// Grand Théâtre (theatreDecor: velvet curtains, valance, spotlights, threads and controls), and so has
+// the Fournaise de Ferrum (forgeDecor: anvils, a hammer striking, chains, glowing coals), still
 // sprites only, their textures drawn once.
 // When it acts on a card (statut whose kind is the terrain: the swarm stings, the forest's sap heals…)
 // it plays a small burst there; the move that goes with it, if any, is the combat scene's.
@@ -28,7 +29,8 @@ export type TerrainName =
   | 'lune'
   | 'sakura'
   | 'grimoire'
-  | 'theatre';
+  | 'theatre'
+  | 'fournaise';
 
 const NAMES: readonly TerrainName[] = [
   'orage',
@@ -39,6 +41,7 @@ const NAMES: readonly TerrainName[] = [
   'sakura',
   'grimoire',
   'theatre',
+  'fournaise',
 ];
 export const isTerrain = (v: unknown): v is TerrainName =>
   typeof v === 'string' && (NAMES as readonly string[]).includes(v);
@@ -697,6 +700,175 @@ const theatreDecor: Decor = (root, w, h) => {
   };
 };
 
+// ---- the Fournaise de Ferrum (Ferrum, the conscious forges) ----------------------------------------
+// The great forge: the floor glows like a bed of coals, breathing; an anvil in each bottom corner, and
+// over the left one a hammer that strikes now and then, throwing a spray of sparks; chains hang from
+// the ceiling, swaying in the heat; embers rise (its particles).
+
+// an anvil (240 x 150): dark iron, its top edge lit by the fire
+const anvilTexture = () =>
+  drawn('terrain-anvil', 240, 150, (g) => {
+    const body = new Path2D();
+    body.moveTo(6, 18);
+    body.lineTo(234, 18);
+    body.quadraticCurveTo(232, 40, 190, 46);
+    body.lineTo(160, 50);
+    body.lineTo(150, 96);
+    body.lineTo(196, 132);
+    body.lineTo(196, 148);
+    body.lineTo(52, 148);
+    body.lineTo(52, 132);
+    body.lineTo(98, 96);
+    body.lineTo(88, 50);
+    body.lineTo(54, 46);
+    body.quadraticCurveTo(10, 40, 6, 18);
+    body.closePath();
+    const l = g.createLinearGradient(0, 18, 0, 148);
+    l.addColorStop(0, '#4a4440');
+    l.addColorStop(0.4, '#26211f');
+    l.addColorStop(1, '#141110');
+    g.fillStyle = l;
+    g.fill(body);
+    g.strokeStyle = 'rgba(255,140,50,.9)';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(8, 18);
+    g.lineTo(232, 18);
+    g.stroke();
+    g.strokeStyle = 'rgba(255,120,40,.35)';
+    g.lineWidth = 2;
+    g.stroke(body);
+  });
+// a forge hammer (60 x 200), its head at the top, the handle anchored at the bottom
+const hammerTexture = () =>
+  drawn('terrain-hammer', 60, 200, (g) => {
+    const h = g.createLinearGradient(0, 0, 60, 0);
+    h.addColorStop(0, '#5a3a22');
+    h.addColorStop(0.5, '#8a5a34');
+    h.addColorStop(1, '#4a2e1a');
+    g.fillStyle = h;
+    g.fillRect(24, 40, 12, 160);
+    const m = g.createLinearGradient(0, 0, 0, 52);
+    m.addColorStop(0, '#6a625c');
+    m.addColorStop(1, '#2a2522');
+    g.fillStyle = m;
+    g.fillRect(2, 4, 56, 44);
+    g.fillStyle = 'rgba(255,150,60,.85)';
+    g.fillRect(2, 44, 56, 4);
+  });
+// a chain (24 x 256): links one over the other
+const chainTexture = () =>
+  drawn('terrain-chain', 24, 256, (g) => {
+    g.lineWidth = 4;
+    for (let y = 0, i = 0; y < 256; y += 22, i++) {
+      g.strokeStyle = i % 2 ? 'rgba(150,140,130,.95)' : 'rgba(110,100,92,.95)';
+      g.beginPath();
+      if (i % 2) g.ellipse(12, y + 12, 3, 12, 0, 0, Math.PI * 2);
+      else g.ellipse(12, y + 12, 8, 12, 0, 0, Math.PI * 2);
+      g.stroke();
+    }
+  });
+
+const forgeDecor: Decor = (root, w, h) => {
+  // the bed of coals along the floor: wide glows, breathing out of step
+  const coals = Array.from({ length: 7 }, (_, i) => {
+    const s = new Sprite({
+      texture: glowTexture(),
+      anchor: 0.5,
+      tint: i % 2 ? 0xff5a10 : 0xff8a20,
+    });
+    s.position.set(w * (0.04 + i * 0.153), h + 30);
+    s.width = 520;
+    s.height = 300;
+    s.blendMode = 'add';
+    root.addChild(s);
+    return { s, phase: i * 1.7 };
+  });
+  // chains from the ceiling
+  const chains = [
+    [0.1, 300],
+    [0.27, 180],
+    [0.73, 220],
+    [0.9, 340],
+  ].map(([fx, len], i) => {
+    const s = new Sprite({ texture: chainTexture(), anchor: { x: 0.5, y: 0 }, alpha: 0.55 });
+    s.position.set(w * fx!, -10);
+    s.height = len!;
+    s.width = 18;
+    root.addChild(s);
+    return { s, phase: i * 1.3 };
+  });
+  // the anvils, one in each bottom corner, and the hammer over the left one
+  const anvils = [0.1, 0.9].map((fx, i) => {
+    const s = new Sprite({ texture: anvilTexture(), anchor: { x: 0.5, y: 1 }, alpha: 0.92 });
+    s.position.set(w * fx, h + 6);
+    if (i) s.scale.x = -1;
+    root.addChild(s);
+    return s;
+  });
+  const anvil = anvils[0]!;
+  const strikeX = anvil.x + 30,
+    strikeY = anvil.y - 132;
+  const hammer = new Sprite({ texture: hammerTexture(), anchor: { x: 0.5, y: 1 }, alpha: 0.95 });
+  hammer.position.set(strikeX + 150, strikeY + 20);
+  root.addChild(hammer);
+  const flash = new Sprite({ texture: glowTexture(), anchor: 0.5, tint: 0xffb050, alpha: 0 });
+  flash.position.set(strikeX, strikeY);
+  flash.width = 260;
+  flash.height = 180;
+  flash.blendMode = 'add';
+  root.addChild(flash);
+  // the sparks of a strike, reused
+  const sparks = Array.from({ length: particleCount(14) }, () => {
+    const s = new Sprite({ texture: sparkTexture(), anchor: 0.5, tint: 0xffc060, alpha: 0 });
+    s.width = s.height = 10;
+    s.blendMode = 'add';
+    root.addChild(s);
+    return { s, vx: 0, vy: 0, life: 0 };
+  });
+  // the hammer: raised (-1.1 rad), it falls quickly, rests a moment, rises slowly
+  const RAISED = -1.1;
+  let clock = 1.5;
+  return (dt, t) => {
+    for (const q of coals) q.s.alpha = 0.32 + 0.14 * Math.sin(t * 0.9 + q.phase);
+    for (const q of chains) q.s.rotation = 0.025 * Math.sin(t * 0.5 + q.phase);
+    clock += dt;
+    const cycle = 3.2;
+    const u = clock % cycle;
+    // 0 → 2.2 s: rising and waiting; 2.2 → 2.38 s: the blow; then resting on the anvil
+    let rot: number;
+    if (u < 1.4) rot = RAISED * (u / 1.4);
+    else if (u < 2.2) rot = RAISED;
+    else if (u < 2.38) rot = RAISED * (1 - (u - 2.2) / 0.18);
+    else rot = 0;
+    hammer.rotation = rot;
+    const struck = u >= 2.38 && u - dt < 2.38;
+    if (struck) {
+      flash.alpha = 0.9;
+      for (const p of sparks) {
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+        const v = 260 + Math.random() * 360;
+        p.vx = Math.cos(a) * v;
+        p.vy = Math.sin(a) * v;
+        p.life = 0.5 + Math.random() * 0.5;
+        p.s.position.set(strikeX, strikeY);
+      }
+    }
+    flash.alpha = Math.max(0, flash.alpha - dt * 3);
+    for (const p of sparks) {
+      if (p.life <= 0) {
+        p.s.alpha = 0;
+        continue;
+      }
+      p.life -= dt;
+      p.vy += 900 * dt;
+      p.s.x += p.vx * dt;
+      p.s.y += p.vy * dt;
+      p.s.alpha = Math.min(1, p.life * 2);
+    }
+  };
+};
+
 type Motion = 'rise' | 'fall' | 'drift' | 'swarm' | 'hang';
 type Light = {
   x: number;
@@ -722,7 +894,7 @@ type Look = {
     add: boolean;
   };
   flashes?: boolean; // the storm: a white flash now and then
-  decor?: Decor; // its own scenery (the Cathedral's gears and circuits, the Theatre's curtains)
+  decor?: Decor; // its own scenery (the Cathedral's gears and circuits, the Theatre's curtains, the forge's anvils)
   burst: number; // the colour of its burst on a card
 };
 
@@ -874,6 +1046,22 @@ const LOOKS: Readonly<Record<TerrainName, Look>> = {
     },
     decor: theatreDecor,
     burst: 0xc08aff,
+  },
+  fournaise: {
+    wash: 0x3a1204,
+    washAlpha: 0.6,
+    lights: [{ x: 960, y: 1120, w: 1900, h: 520, tint: 0xff6a10, alpha: 0.3 }],
+    particles: {
+      texture: sparkTexture,
+      tints: [0xff8a20, 0xffc060, 0xff5010],
+      size: 8,
+      motion: 'rise',
+      count: 30,
+      speed: 70,
+      add: true,
+    },
+    decor: forgeDecor,
+    burst: 0xff7a1a,
   },
 };
 

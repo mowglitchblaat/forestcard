@@ -26,6 +26,10 @@
 //     from the flies on the card playing (mechanics/threads.ts; it adds up, without a control draw
 //     of its own). Favoured: never receives one, and its own threads take control `bonus` points
 //     more easily.
+//   - fournaise (Ferrum's forge, Ferrum, the conscious forges): at the start of its turn, `chance` %
+//     that an ember falls on the card playing: a burn of `niveau`, `tours` turns (a living weapon is
+//     forged by it instead, mechanics/living-weapon.ts). Favoured: never burnt; instead `bonus` % that
+//     the forge improves one of its cards (mechanics/forge.ts).
 
 import type { Strike, StrikeStep } from '../combat/attack.ts';
 import { amount, emit, id, opponent, raw, roll, round, type Combat } from '../combat/combat.ts';
@@ -36,6 +40,9 @@ import type { Side } from '../combat/state.ts';
 import type { Terrain as EventTerrain } from '../events.ts';
 import { bleed } from './bleed.ts';
 import { curse } from './curse.ts';
+import { damageOverTime } from './dot.ts';
+import { forge } from './forge.ts';
+import { summonsBurned } from './summon.ts';
 import { program } from './programming.ts';
 import { layThreads } from './threads.ts';
 import { randomEffect } from './random.ts';
@@ -50,6 +57,7 @@ export const TERRAINS = [
   'sakura',
   'grimoire',
   'theatre',
+  'fournaise',
 ] as const satisfies readonly EventTerrain[];
 export type Terrain = EventTerrain;
 export const isTerrain = (t: unknown): t is Terrain => TERRAINS.includes(t as Terrain);
@@ -64,6 +72,7 @@ export const TERRAIN_DEFAULTS: Record<Terrain, Record<string, number>> = {
   sakura: { esquive: 10, bonus: 20, collection: 7 },
   grimoire: { chance: 15, bonus: 30, collection: 11 },
   theatre: { chance: 20, bonus: 15, collection: 14 },
+  fournaise: { chance: 20, niveau: 1, tours: 2, bonus: 15, collection: 15 },
 };
 
 const num = (v: unknown, fallback: number): number => {
@@ -140,6 +149,23 @@ export function terrainAtStart(c: Combat, s: Side): Flow {
     return undefined;
   }
   if (t === 'sakura') return undefined; // a dodge bonus (terrainDodge)
+  if (t === 'fournaise') {
+    // favoured: the forge works for it; else an ember burns it
+    if (!roll(c, setting(c, t, fav ? 'bonus' : 'chance'))) return undefined;
+    emit(c, { type: 'terrainActs', terrain: t, side: id(c, s), ...(fav ? { forged: true } : {}) });
+    if (fav) forge(c, s);
+    else {
+      damageOverTime(
+        c,
+        s,
+        'brûlure',
+        Math.max(1, Math.round(setting(c, t, 'niveau'))),
+        Math.max(1, Math.round(setting(c, t, 'tours'))),
+      );
+      summonsBurned(c, s);
+    }
+    return s.hp <= 0 ? 'stop' : undefined;
+  }
   if ((t === 'essaim' || t === 'lune' || t === 'theatre') && fav) return undefined; // never stung, cursed, threaded
   const chance =
     t === 'cathedrale'

@@ -45,7 +45,8 @@ export type Terrain =
   | 'lune'
   | 'sakura'
   | 'grimoire'
-  | 'theatre';
+  | 'theatre'
+  | 'fournaise';
 
 export type StatusKind =
   | 'curse'
@@ -304,8 +305,14 @@ export type DomainEvent =
       cause: 'tirage' | 'effet' | 'passif';
       by?: SideIndex;
     }
-  // The terrain acts on the card playing (a sting, a curse, a heal, a programming, a random effect)
-  | { type: 'terrainActs'; terrain: Exclude<Terrain, 'orage' | 'sakura'>; side: SideIndex }
+  // The terrain acts on the card playing (a sting, a curse, a heal, a programming, a random effect,
+  // an ember of the forge; forged: the forge favours it, and forges it instead of burning it)
+  | {
+      type: 'terrainActs';
+      terrain: Exclude<Terrain, 'orage' | 'sakura'>;
+      side: SideIndex;
+      forged?: true;
+    }
   | { type: 'turnStarted'; side: SideIndex; turn: number }
   | { type: 'overtimeStarted'; period: number; first: number }
   // Relay combat (relay.ts): the next fighter of a player enters (index: its rank, of: team size)

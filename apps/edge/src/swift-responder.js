@@ -320,6 +320,7 @@ const TERRAINS_REGLAGES = {   // chaque terrain : ses réglages par défaut (mot
   sakura: { esquive: [10, 100], bonus: [20, 100], collection: [7, 1e9] },
   grimoire: { chance: [15, 100], bonus: [30, 100], collection: [11, 1e9] },
   theatre: { chance: [20, 100], bonus: [15, 100], collection: [14, 1e9] },
+  fournaise: { chance: [20, 100], niveau: [1, 3], tours: [2, 20], bonus: [15, 100], collection: [15, 1e9] },
 };
 async function reglesTerrain(tirer = true) {
   const v = {};

@@ -279,6 +279,17 @@ const TERRAIN_SETTINGS: { key: string; title: string; poids?: number; fields: Te
       pctField('bonus', 'Chance de contrôle en plus, Marionnettia', 15),
     ],
   },
+  {
+    key: 'fournaise',
+    title:
+      '⚒️ Fournaise de Ferrum : une braise peut tomber sur le combattant qui joue (brûlure) ; les cartes de Ferrum y échappent et la forge peut les améliorer',
+    fields: [
+      pctField('chance', "Chance d'une braise %", 20),
+      { key: 'niveau', label: 'Niveau de la brûlure', fallback: 1, min: 1, max: 3 },
+      { key: 'tours', label: 'Tours de brûlure', fallback: 2, min: 1, max: 20 },
+      pctField('bonus', 'Chance de forge, Ferrum %', 15),
+    ],
+  },
 ];
 
 export function SettingsAdmin() {

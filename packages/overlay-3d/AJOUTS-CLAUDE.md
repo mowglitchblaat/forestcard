@@ -53,7 +53,7 @@ clignent, gouttes de sueur, « Z » qui montent, voile bleu-gris.
 
 ## Terrains (scenes/terrain.ts)
 
-Les 8 terrains (orage, essaim, forêt, cathédrale, lune de sang, sakura, grimoire, théâtre) en ambiance
+Les 9 terrains (orage, essaim, forêt, cathédrale, lune de sang, sakura, grimoire, théâtre, fournaise) en ambiance
 derrière les cartes, et leur effet quand ils agissent sur une carte.
 
 ## Branchement (scenes/combat-fx.ts + scenes/combat.ts)
