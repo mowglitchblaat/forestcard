@@ -1879,7 +1879,9 @@ async function jouer(res){
  file.push(res);if(enCours)return;enCours=true;
  while(file.length){const R=file.shift();await verrouPrendre('combat');await chargerMiroir();   // liste des images copiées sur GitHub, relue à chaque combat : OBS ouvert longtemps ne repasse jamais par Supabase pour une image copiée
   if(!TEST&&!DEMO)await Promise.all([chargerVitesse(),chargerOrage()]);journalRecap=R;TOURNOI=R.tournoi||null;if(TOURNOI&&TOURNOI.premiere&&TOURNOI.tableau)await tableauTournoi(TOURNOI.tableau,{actif:TOURNOI.match,ms:6500});/* tournoi : le tableau avant le 1er combat du match */$('#log').innerHTML='';let detoAvant=-1;
-  for(let ix=0;ix<R.journal.length;ix++){const e=R.journal[ix];
+  for(let ix=0;ix<R.journal.length;ix++){let e=R.journal[ix];
+   // le coup d'une créature : la ligne nomme son maître (c), la carte touchée est e.cible (aucune si esquivé ou pris par une créature)
+   if(e.t==='degats'&&e.k==='invocation_action'){if(e.cible==null){maj(e);await wait(400);continue}e={...e,c:e.cible}}
    $('#ban').className=e.t;$('#ban').textContent=e.txt;$('#log').innerHTML+=e.txt+'<br>';$('#log').scrollTop=1e5;
    if(e.t==='debut'||e.t==='prolongation'||e.t==='relais'||e.t==='controle'||e.t==='controle_fin'){chargerZones(e.joueurs);chargerChiffres(e.joueurs)}
    try{allumerEffets(e)}catch(_){}

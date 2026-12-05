@@ -433,7 +433,14 @@ function creatureStrike(c: Combat, s: Side, z: Summon, foe: Side, hit: number): 
     }
   }
   const dealt = n > 0 ? damage(c, s, foe, n) : 0;
-  say(c, { type: 'summonActed', side: id(c, s), uid: z.uid, kind: z.kind, amount: dealt });
+  say(c, {
+    type: 'summonActed',
+    side: id(c, s),
+    uid: z.uid,
+    kind: z.kind,
+    amount: dealt,
+    ...(dealt > 0 ? { struck: true } : {}),
+  });
   // its reflections (passive and effects) come back on the creature
   const back = reflectTotal(foe, dealt);
   if (back > 0) hurt(c, s, z, back);

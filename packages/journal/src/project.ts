@@ -1873,7 +1873,15 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
           e.kind === 'support'
             ? `La créature de ${name(e.side)} le soigne`
             : `La créature de ${name(e.side)} attaque : ${e.amount} dégâts`,
-        o: { c: e.side, k: 'invocation_action', id: e.uid, s: e.kind, n: e.amount },
+        // c: the creature's side (its owner); cible: the fighter its blow reached, if it did
+        o: {
+          c: e.side,
+          k: 'invocation_action',
+          id: e.uid,
+          s: e.kind,
+          n: e.amount,
+          ...(e.struck ? { cible: e.side === 0 ? 1 : 0 } : {}),
+        },
       };
     case 'summonSkipped':
       return {

@@ -940,18 +940,23 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
         if (l.c !== null) await lunge(l.c, COMBAT.lunge.reach * 0.6);
         return;
       case 'degats': {
-        if (!f || l.c === null || l.n === null) return;
+        if (l.c === null || l.n === null) return;
         const k = l.k ?? '';
-        const big = l.n / Math.max(1, l.max[l.c]!) >= 0.2 && !OVER_TIME.has(k);
+        // a creature's blow: its line names its owner (c); the fighter hit is `cible`, and none when
+        // it was dodged or a creature took it (scenes/summons.ts plays the creature's lunge)
+        const at = k === 'invocation_action' ? sideOf(l.raw['cible']) : l.c;
+        const hit = at === null ? undefined : sides[at]?.fighter;
+        if (at === null || !hit) return;
+        const big = l.n / Math.max(1, l.max[at]!) >= 0.2 && !OVER_TIME.has(k);
         const kind = k in MATTERS ? (k as keyof typeof MATTERS) : big ? 'heavy' : 'hit';
-        number(l.c, `−${l.n}`, MATTERS[kind], big);
+        number(at, `−${l.n}`, MATTERS[kind], big);
         if (!OVER_TIME.has(k)) {
-          recoil(l.c, big ? 1.4 : 1);
-          f.card.shake(big ? 12 : 6, 200);
+          recoil(at, big ? 1.4 : 1);
+          hit.card.shake(big ? 12 : 6, 200);
         }
         const acting = ACTS_DAMAGE[k];
-        if (acting) detach(f.statuses.tick(acting));
-        if (k === 'saignement') spurt(l.c);
+        if (acting) detach(hit.statuses.tick(acting));
+        if (k === 'saignement') spurt(at);
         return;
       }
       case 'soin':
@@ -1056,3 +1061,4 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
 }
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const sideOf = (v: unknown): 0 | 1 | null => (v === 0 || v === 1 ? v : null);
