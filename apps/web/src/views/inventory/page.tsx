@@ -536,9 +536,7 @@ function MiniOpening({
             <>
               {/* behind its round door: the inside, lit in the vault's colour */}
               <div aria-hidden className="vault-mini-cut absolute inset-0">
-                <div
-                  className="vault-door-frame absolute overflow-hidden rounded-full bg-background"
-                >
+                <div className="vault-door-frame absolute overflow-hidden rounded-full bg-background">
                   <img
                     src="cadres/coffre-interieur.webp"
                     alt=""
@@ -556,9 +554,7 @@ function MiniOpening({
             </>
           )}
           {/* the round door alone, cut out of the picture, swinging on its hinge */}
-          <div
-            className={`vault-mini-cut absolute inset-0 ${past('swing') ? 'vault-mini-swing' : ''}`}
-          >
+          <div className={`vault-mini-cut absolute inset-0 ${past('swing') ? 'vault-mini-swing' : ''}`}>
             <Door tint={v.teinte} holes={holes} mini />
           </div>
           {phase === 'bolts' && (
