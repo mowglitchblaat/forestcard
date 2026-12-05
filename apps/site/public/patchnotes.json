@@ -1,5 +1,17 @@
 [
   {
+    "date": "2026-12-05",
+    "intro": "Une petite correction d’affichage pour les créatures invoquées.",
+    "groupes": [
+      {
+        "titre": "Animations",
+        "points": [
+          "Quand une créature invoquée frappe, les dégâts, le recul et la secousse s’affichent enfin sur la carte adverse, et non plus sur celle de son propre maître."
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-12-04",
     "intro": "Les cartes peuvent maintenant se transformer en plein combat, et un nouveau terrain s’allume : la Fournaise de Ferrum.",
     "groupes": [
