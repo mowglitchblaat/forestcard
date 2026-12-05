@@ -32,6 +32,7 @@ import {
   GIGA_DRILL,
   GIGA_MS,
   GLOW,
+  MINI_DOOR,
   type Phase,
   PHASES,
   QUICK_MS,
@@ -501,6 +502,7 @@ function MiniOpening({
   const at = PHASES.findIndex(([p]) => p === phase);
   const past = (p: Phase) => at >= PHASES.findIndex(([q]) => q === p);
   const legendary = v.teinte === 'or';
+  const [fl, ft, fs] = MINI_DOOR[v.teinte].frame;
   return (
     <Panel
       title={
@@ -524,33 +526,48 @@ function MiniOpening({
             ))}
           </div>
         )}
-        <div className="relative mx-auto aspect-square w-full max-w-xs">
-          <img
-            src="cadres/coffre-interieur.webp"
-            alt=""
-            draggable={false}
-            className="absolute inset-0 size-full select-none"
-          />
+        <div
+          style={{ '--fl': fl, '--ft': ft, '--fs': fs }}
+          className={`relative mx-auto aspect-square w-full max-w-xs ${phase === 'shake' ? 'vault-open-shake' : ''}`}
+        >
+          {/* the safe itself stays put */}
+          <Door tint={v.teinte} holes={holes} mini />
           {past('swing') && (
             <>
-              <span aria-hidden className="vault-open-beam absolute inset-0 rounded-full" />
-              <span aria-hidden className="vault-open-rays absolute inset-0" />
+              {/* behind its round door: the inside, lit in the vault's colour */}
+              <div aria-hidden className="vault-mini-cut absolute inset-0">
+                <div className="vault-door-frame absolute overflow-hidden rounded-full bg-background">
+                  <img
+                    src="cadres/coffre-interieur.webp"
+                    alt=""
+                    draggable={false}
+                    className="absolute inset-0 size-full scale-150 select-none"
+                  />
+                  <span className="vault-open-rays absolute inset-0" />
+                  <span className="vault-mini-inside absolute inset-0 rounded-full" />
+                </div>
+              </div>
+              <span aria-hidden className="vault-door-frame vault-open-beam absolute rounded-full" />
             </>
           )}
+          {/* the round door alone, cut out of the picture, swinging on its hinge */}
           <div
-            className={`absolute inset-0 ${phase === 'shake' ? 'vault-open-shake' : ''} ${past('swing') ? 'vault-open-swing' : ''}`}
+            className={`vault-mini-cut absolute inset-0 ${past('swing') ? 'vault-mini-swing' : ''}`}
           >
             <Door tint={v.teinte} holes={holes} mini />
-            {phase === 'bolts' &&
-              BOLTS.map((b, i) => (
+          </div>
+          {phase === 'bolts' && (
+            <div className="vault-door-frame absolute">
+              {BOLTS.map((b, i) => (
                 <span
                   key={b.top}
                   aria-hidden
                   style={{ '--i': i, '--dx': b.dx }}
-                  className={`vault-bolt absolute right-0 h-4 w-16 rounded-sm bg-muted-foreground ${b.top}`}
+                  className={`vault-bolt absolute right-0 h-3 w-10 rounded-sm bg-muted-foreground ${b.top}`}
                 />
               ))}
-          </div>
+            </div>
+          )}
         </div>
         {past('cards') && (
           <div className="relative flex flex-wrap justify-center gap-3 p-4">

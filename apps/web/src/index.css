@@ -1603,6 +1603,22 @@
   transform-origin: 6% 50%;
   animation: vault-swing 1.4s cubic-bezier(0.5, 0, 0.2, 1) both;
 }
+/* A mini-vault's opening (views/inventory): only its small round door swings, on its hinge (the left
+   of the door), the safe stays put. vault-mini-cut: the round door cut out of the whole picture
+   (--fl, --ft, --fs as vault-door-frame); the same cut shows the inside once the door is open. */
+@utility vault-mini-cut {
+  clip-path: circle(
+    calc(var(--fs, 1) * 48%) at calc((var(--fl, 0) + var(--fs, 1) / 2) * 100%)
+      calc((var(--ft, 0) + var(--fs, 1) / 2) * 100%)
+  );
+}
+@utility vault-mini-swing {
+  transform-origin: calc(var(--fl, 0) * 100%) calc((var(--ft, 0) + var(--fs, 1) / 2) * 100%);
+  animation: vault-swing 1.4s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+@utility vault-mini-inside {
+  box-shadow: inset 0 0 2.5rem 0.75rem rgb(0 0 0 / 0.85);
+}
 @utility vault-open-beam {
   background: radial-gradient(
     circle at 50% 50%,
