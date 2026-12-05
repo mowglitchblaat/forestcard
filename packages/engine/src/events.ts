@@ -747,6 +747,8 @@ export type DomainEvent =
       uid: number;
       kind: 'offensive' | 'protector' | 'support' | 'larva' | 'taunt';
       amount: number;
+      // struck: its blow reached the other side's fighter (not dodged, not taken by a creature)
+      struck?: true;
     }
   | { type: 'summonSkipped'; side: SideIndex; uid: number; reason: 'frost' | 'stun' }
   // Equipment (mechanics/equipment.ts): an item worn (replaced: one was there; forged: made by a

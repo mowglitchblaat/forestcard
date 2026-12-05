@@ -2336,6 +2336,20 @@ test('invocation offensive : agit au tour suivant, X dégâts par tour pendant X
   assert.equal(lignes(r, e => e.k === 'invocation_fin' && e.r === 'expired').length, 1, 'puis elle disparaît');
 });
 
+test('invocation : le coup d\'une larve touche la carte adverse, jamais la sienne (la ligne nomme la cible)', () => {
+  const r = combat([C('A', 1, SOLIDE), MAG('Ponte', { type: 'invocation', sorte: 'larve', catq: 3, cpv: 8, nbmax: 3 })], [C('B', 1, SOLIDE)], { regles: { maxTours: 16, maxProlong: 0 } });
+  const actions = lignes(r, e => e.k === 'invocation_action' && e.c === 0);
+  assert.ok(actions.length >= 2, 'les larves agissent');
+  for (const e of actions) {
+    const avant = r.journal[r.journal.indexOf(e) - 1];
+    if (e.n > 0) {
+      assert.equal(e.cible, 1, 'la carte touchée est celle de B');
+      assert.ok(e.pv[1] < avant.pv[1], 'B perd des PV');
+      assert.equal(e.pv[0], avant.pv[0], 'A ne perd rien');
+    } else assert.equal(e.cible, undefined, 'esquivé : aucune carte touchée');
+  }
+});
+
 test('invocation protectrice : encaisse les coups de l\'attaque de base jusqu\'à épuisement', () => {
   const r = combat([C('A', 1, SOLIDE), MAG('Gardien', { type: 'invocation', sorte: 'protecteur', val: 25 })], [C('B', 10, SOLIDE)], { regles: { maxTours: 16, maxProlong: 0 } });
   const abs = lignes(r, e => e.k === 'invocation_absorbe' && e.c === 0);
