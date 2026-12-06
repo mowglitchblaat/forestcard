@@ -31,11 +31,23 @@ export const giftKeys = { unread: ['giftNotes'] as const };
 
 // The advent calendar (105-calendrier-avent.sql): today's gift, given at most once a day by the
 // call itself; null when there is none today or it was already received.
+// A surprise pouch's prize (112-calendrier-coffre-pochette.sql, pochette_lots): what it is, how
+// many, its name, and the glow of its tier.
+const PouchPrize = z.looseObject({
+  objet: z.string(),
+  n: Num,
+  nom: z.string(),
+  eclat: z.string(),
+});
+export type PouchPrize = z.infer<typeof PouchPrize>;
+
 const AdventGift = z.looseObject({
   jour: Num,
   gold: Num,
   booster: z.string().nullable().optional(),
   quantite: Num.nullable().optional(),
+  coffre: z.string().nullable().optional(),
+  pochette: PouchPrize.nullable().optional(),
   message: z.string().nullable().optional(),
 });
 export type AdventGift = z.infer<typeof AdventGift>;
