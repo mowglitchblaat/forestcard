@@ -1,5 +1,17 @@
 [
   {
+    "date": "2026-12-06",
+    "intro": "Un petit coup de polish sur l’ouverture des mini-coffres de l’Inventaire.",
+    "groupes": [
+      {
+        "titre": "Animations",
+        "points": [
+          "À l’ouverture d’un mini-coffre, le coffre reste en place et seule sa petite porte ronde pivote sur ses gonds, pour dévoiler un intérieur éclairé aux couleurs du coffre."
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-12-05",
     "intro": "Une petite correction d’affichage pour les créatures invoquées.",
     "groupes": [
