@@ -1,5 +1,24 @@
 [
   {
+    "date": "2026-12-07",
+    "intro": "Le calendrier de l’Avent se fait plus festif, avec sa pochette surprise.",
+    "groupes": [
+      {
+        "titre": "Site",
+        "points": [
+          "Certains jours du calendrier de l’Avent offrent une pochette surprise : chaque joueur y tire son propre lot (gold, foreuses, fragments, booster, coffre… et parfois un gros lot rare).",
+          "Les jours à coffre, la fenêtre du calendrier montre le mini-coffre du jour."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "La pochette tremble puis s’ouvre dans une gerbe d’étincelles et de confettis, et le lot apparaît dans la lueur de sa rareté, avec une pluie de pièces pour le gros lot."
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-12-06",
     "intro": "Un petit coup de polish sur l’ouverture des mini-coffres de l’Inventaire.",
     "groupes": [
