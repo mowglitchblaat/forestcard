@@ -1,6 +1,6 @@
 // The advent calendar's gift of the day, received when the player comes to the site (once a day).
 // A surprise pouch day (pochette) draws a prize for each player: it opens with its own animation,
-// in the glow of the prize's tier.
+// in the glow of the prize's tier. A day can give several (pochettes), each opened on its own.
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
@@ -37,6 +37,7 @@ export function AdventGift() {
   if (!g || !open) return null;
   const n = g.quantite ?? 1;
   const chest = g.coffre ? CHEST_NAMES[g.coffre] : null;
+  const pouches = g.pochettes?.length ? g.pochettes : g.pochette ? [g.pochette] : [];
   return (
     <Dialog open onOpenChange={(o) => !o && setOpen(false)}>
       <DialogContent>
@@ -44,7 +45,13 @@ export function AdventGift() {
           <DialogTitle>🎄 Calendrier de l'Avent · Jour {g.jour}</DialogTitle>
           <DialogDescription>Ton cadeau du jour pour être passé sur le site !</DialogDescription>
         </DialogHeader>
-        {g.pochette && <Pouch prize={g.pochette} />}
+        {pouches.length > 0 && (
+          <div className={`grid gap-6 pb-4 ${pouches.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            {pouches.map((p, i) => (
+              <Pouch key={i} prize={p} />
+            ))}
+          </div>
+        )}
         <div className="flex flex-col items-center gap-2 py-2 text-2xl font-bold">
           {g.gold > 0 && <Gold n={g.gold} sign />}
           {g.booster && <span className="text-lg">{`${n > 1 ? `${n}× ` : ''}${g.booster}`}</span>}

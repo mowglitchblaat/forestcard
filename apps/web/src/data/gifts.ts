@@ -48,6 +48,9 @@ const AdventGift = z.looseObject({
   quantite: Num.nullable().optional(),
   coffre: z.string().nullable().optional(),
   pochette: PouchPrize.nullable().optional(),
+  // several pouches the same day (113-calendrier-pochettes.sql): every prize, the first one also in
+  // pochette
+  pochettes: z.array(PouchPrize).nullable().optional(),
   message: z.string().nullable().optional(),
 });
 export type AdventGift = z.infer<typeof AdventGift>;
