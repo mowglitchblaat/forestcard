@@ -1,13 +1,21 @@
 // Encyclopédie · Équipements (106-arsenal.sql, packages/engine mechanics/equipment.ts): the Arsenal's
 // active items, weapons then protections, each with its image, what it does, and the cards that give
-// it (an equipment effect naming it) or can forge it (the creation forge cards ticked for it).
+// it (an equipment effect naming it) or can forge it (the creation forge cards ticked for it, each
+// with its chance of forging it: forgeChance, data/arsenal.ts).
 
 import { useQuery } from '@tanstack/react-query';
 import { ItemArt, ItemRarityBadge } from '@/components/item-art';
 import { PageSkeleton } from '@/components/skeletons';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { type ArsenalItem, arsenalKeys, fetchArsenal, itemText } from '@/data/arsenal';
+import {
+  type ArsenalItem,
+  arsenalKeys,
+  fetchArsenal,
+  forgeChance,
+  itemText,
+  percent,
+} from '@/data/arsenal';
 import { cardKeys, fetchGameCardsFull, type GameCardFull } from '@/data/cards';
 import { fetchMirror, imageKeys, imageUrl } from '@/data/images';
 
@@ -40,7 +48,8 @@ export function EquipmentPage() {
   if (items.error) throw items.error;
   if (!items.data || !cards.data) return <PageSkeleton />;
   const images = mirror.data ?? new Set<string>();
-  const active = items.data.filter((i) => i.actif);
+  const all = items.data;
+  const active = all.filter((i) => i.actif);
   // the cards ticked in the Arsenal (107-arsenal-forgerons-rarete.sql), published ones only
   const forgersOf = (i: ArsenalItem) =>
     cards.data.filter((k) => i.forgeurs.some((f) => String(f) === String(k.id)));
@@ -58,6 +67,14 @@ export function EquipmentPage() {
           l'ATQ à chaque coup de son porteur ; une protection encaisse des dégâts à sa place. Un
           nouvel objet remplace l'ancien, et une arme vivante absorbe la moitié de leur puissance au
           lieu de les porter.
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Forge de création : à chaque forge, la carte fabrique au hasard, à parts égales, ce
+          qu'elle peut : une magie si la sienne est épuisée, un piège si le sien l'est, un
+          équipement si elle a le droit d'en forger (une chance sur trois, sur deux, ou à coup sûr).
+          Quand c'est un équipement, il est tiré parmi ceux qu'elle peut forger, au poids de leur
+          rareté : le pourcentage affiché à côté de chaque carte est sa chance d'obtenir cet objet.
+          Si plusieurs de ses cartes en jeu sont forgeronnes, leurs objets sont tirés ensemble.
         </p>
       </header>
       {active.length === 0 ? (
@@ -113,7 +130,7 @@ export function EquipmentPage() {
                               <div className="flex flex-wrap gap-1">
                                 {forgers.map((k) => (
                                   <Badge key={k.id} variant="secondary">
-                                    {k.nom}
+                                    {k.nom} · {percent(forgeChance(i, k.id, all))}
                                   </Badge>
                                 ))}
                               </div>

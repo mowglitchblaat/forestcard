@@ -30,7 +30,15 @@ export const ArsenalItem = z.object({
   rarete_id: z
     .union([z.number(), z.string(), z.null()])
     .transform((v) => (v == null || v === '' ? null : Number(v))),
-  raretes: z.object({ nom: z.string(), couleur: z.string().nullable() }).nullable().optional(),
+  raretes: z
+    .object({
+      nom: z.string(),
+      couleur: z.string().nullable(),
+      // its weight in the creation forge's draw (mechanics/forge.ts), given as text ("0.5")
+      poids: z.union([z.number(), z.string(), z.null()]).optional(),
+    })
+    .nullable()
+    .optional(),
   // the passives it gives its wearer (110-arsenal-proprietes.sql): one, or { briques: [...] }
   proprietes: z.unknown().optional(),
 });
@@ -42,7 +50,7 @@ export async function fetchArsenal(): Promise<ArsenalItem[]> {
   const { data, error } = await supabase
     .from('equipements')
     .select(
-      'id,nom,image,emplacement,val,durabilite,description,actif,forgeurs,proprietes,rarete_id,raretes(nom,couleur)',
+      'id,nom,image,emplacement,val,durabilite,description,actif,forgeurs,proprietes,rarete_id,raretes(nom,couleur,poids)',
     )
     .order('emplacement')
     .order('nom');
@@ -113,6 +121,33 @@ export function itemText(
           ? `S'use après ${i.durabilite} attaques`
           : '';
   return [base, ...props].filter(Boolean).join(' · ');
+}
+
+// An item's weight in the creation forge's draw: its rarity's weight, none or invalid: 1 (the same
+// rule as forgeEquipment, packages/engine mechanics/forge.ts).
+export function forgeWeight(i: Pick<ArsenalItem, 'raretes'>): number {
+  const w = Number(i.raretes?.poids);
+  return Number.isFinite(w) && w > 0 ? w : 1;
+}
+
+// The chance that a card's creation forge makes this item, once it forges an equipment: the item's
+// weight over the weights of every active item the card is ticked for (0 when it is not ticked).
+export function forgeChance(
+  item: ArsenalItem,
+  cardId: number | string,
+  all: ArsenalItem[],
+): number {
+  const ticked = (i: ArsenalItem) =>
+    i.actif && i.forgeurs.some((f) => String(f) === String(cardId));
+  if (!ticked(item)) return 0;
+  const total = all.filter(ticked).reduce((n, i) => n + forgeWeight(i), 0);
+  return total > 0 ? forgeWeight(item) / total : 0;
+}
+
+// A chance as a percentage, to the tenth when it is not round ("25 %", "33,3 %").
+export function percent(p: number): string {
+  const v = Math.round(p * 1000) / 10;
+  return `${v.toLocaleString('fr-FR')} %`;
 }
 
 // The cards that have a creation forge, in any slot (a fighter's passive or ultimate, a magic's or a
