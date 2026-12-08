@@ -25,7 +25,7 @@ import type { Side } from '../combat/state.ts';
 import type { EffectData } from '../model/card.ts';
 import { contaminationExtra } from './contamination.ts';
 import { mistTakes } from './mist.ts';
-import { natureTakes } from './nature.ts';
+import { natureExtraTurns, natureTakes } from './nature.ts';
 
 // pending: laid, its loss comes at the start of the card's next turn; lost: ATQ it took.
 export type Curse = { lost: number; turns: number; pending: boolean };
@@ -46,7 +46,7 @@ export function curse(c: Combat, dst: Side, turns: number): void {
   if (natureTakes(c, dst, 'curse')) return;
   if (mistTakes(c, dst, 'curse', (t) => curse(c, t, turns))) return;
   const stacked = dst.status.curses.length > 0;
-  turns = Math.max(1, turns) + contaminationExtra(dst);
+  turns = Math.max(1, turns) + contaminationExtra(dst) + natureExtraTurns(c, dst, 'malediction');
   dst.status.curses.push({ lost: 0, turns, pending: true });
   emit(c, {
     type: 'curseApplied',

@@ -9,10 +9,16 @@
 //     `gel`, `foudre`, `charme`, `malediction`, `fatigue`, `glas`, `execution`, `evite_mort`,
 //     `etourdissement`, `fracture`). The effect is lost, and the event `natureImmune` shows it;
 //   - sensible: % more damage (negative: less, a resistance) by kind: `brulure`, `saignement`,
-//     `poison` on each tick, `attaque` on each strike of the basic attack;
+//     `poison` on each tick, `attaque` on each strike of the basic attack, `critique` on a critical
+//     strike, `explosion` (detonation, missiles), `souffle`, `fracture` (its own fracture),
+//     `contre` (a block's riposte), `tranchant` (the scythe);
 //   - soins: % more heals received (negative: less);
 //   - esquive: points of dodge more (negative: less), within the dodge cap;
 //   - pisteur: points of its target's dodge it ignores;
+//   - bonus: % more damage it deals, by kind (`souffle`);
+//   - tours, niveaux: turns or levels more for a status laid on it (`malediction`, `gel`);
+//   - purification: % of its max HP each purification costs it (its own too);
+//   - controle: points of control chance more for the threads laid on it;
 //   - proie: the nature it hunts (the cycle of rivalries): PREY_BONUS % more on each strike against
 //     a fighter of that nature.
 // Several natures add up. On a strike, the total (sensitivity, prey) is held between DAMAGE_FLOOR and
@@ -50,27 +56,32 @@ export const NATURE_DEFAULTS: Record<string, NatureDef> = {
     proie: 'insecte',
     insensible: ['charme'],
     sensible: { poison: 20 },
+    controle: 15,
   }),
   mort_vivant: def('mort_vivant', 'Mort-vivant', {
     proie: 'senshi',
     insensible: ['malediction', 'execution', 'glas'],
     soins: -30,
+    purification: 5,
   }),
   arme_vivante: def('arme_vivante', 'Arme vivante', { proie: 'chasseur' }),
   dragon: def('dragon', 'Dragon', {
     proie: 'bete',
     insensible: ['brulure'],
     sensible: { critique: 30 },
+    bonus: { souffle: 25 },
+    niveaux: { gel: 1 },
   }),
   insecte: def('insecte', 'Insecte', {
     proie: 'sylvestre',
     insensible: ['poison'],
     sensible: { brulure: 30 },
+    niveaux: { gel: 1 },
   }),
   senshi: def('senshi', 'Senshi', {
     proie: 'objet_anime',
     insensible: ['charme'],
-    sensible: { poison: 30 },
+    sensible: { poison: 30, contre: 20 },
     esquive: 10,
   }),
   golem: def('golem', 'Golem', {
@@ -92,6 +103,7 @@ export const NATURE_DEFAULTS: Record<string, NatureDef> = {
     proie: 'dragon',
     sensible: { saignement: 30 },
     pisteur: 10,
+    tours: { malediction: 1 },
   }),
 };
 
@@ -173,11 +185,26 @@ export const natureSensitivity = (c: Combat, s: Side, kind: string): number =>
 
 const clampPct = (p: number): number => Math.max(DAMAGE_FLOOR, Math.min(DAMAGE_CAP, p));
 
-// The damage of one tick of a status on s (`brulure`, `saignement`, `poison`).
-export function natureTick(c: Combat, s: Side, kind: string, n: number): number {
-  const p = natureSensitivity(c, s, kind);
+// Damage of a kind dealt by src (null: no dealer) to dst: dst's sensitivity, src's bonus.
+export function natureHit(c: Combat, src: Side | null, dst: Side, kind: string, n: number): number {
+  const p = natureSensitivity(c, dst, kind) + (src ? total(c, src, (d) => (d.bonus || {})[kind]) : 0);
   return p ? Math.max(0, round((n * (100 + clampPct(p))) / 100)) : n;
 }
+
+// The damage of one tick of a status on s (`brulure`, `saignement`, `poison`).
+export const natureTick = (c: Combat, s: Side, kind: string, n: number): number =>
+  natureHit(c, null, s, kind, n);
+
+// Turns or levels more for a status laid on s (its database key: `malediction`, `gel`).
+export const natureExtraTurns = (c: Combat, s: Side, status: string): number =>
+  Math.max(0, total(c, s, (d) => (d.tours || {})[status]));
+export const natureExtraLevels = (c: Combat, s: Side, status: string): number =>
+  Math.max(0, total(c, s, (d) => (d.niveaux || {})[status]));
+
+// What a purification costs s (% of its max HP, rounded), and the control points its threads give.
+export const naturePurificationCost = (c: Combat, s: Side): number =>
+  Math.max(0, round((s.maxHp * total(c, s, (d) => d.purification)) / 100));
+export const natureControl = (c: Combat, s: Side): number => total(c, s, (d) => d.controle);
 
 // A heal received by s.
 export function natureHeal(c: Combat, s: Side, n: number): number {
@@ -199,7 +226,10 @@ function preys(c: Combat, a: Side, d: Side): number {
 export const natureStrike: StrikeStep = (c: Combat, { a, d }, st: Strike) => {
   if (st.n <= 0) return undefined;
   const prey = preys(c, a, d);
-  const p = natureSensitivity(c, d, 'attaque') + prey * PREY_BONUS;
+  const p =
+    natureSensitivity(c, d, 'attaque') +
+    (st.crit ? natureSensitivity(c, d, 'critique') : 0) +
+    prey * PREY_BONUS;
   if (!p) return undefined;
   st.n = Math.max(0, round((st.n * (100 + clampPct(p))) / 100));
   return undefined;

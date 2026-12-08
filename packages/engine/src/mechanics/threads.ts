@@ -27,6 +27,7 @@ import type { Side } from '../combat/state.ts';
 import type { ControlEndReason } from '../events.ts';
 import type { Card, EffectData, Num } from '../model/card.ts';
 import { terrainControl } from './terrain.ts';
+import { natureControl } from './nature.ts';
 
 // Its part of a card's status (combat/state.ts): the threads it carries, and the control chance of
 // the last laying.
@@ -86,7 +87,7 @@ export function layThreads(c: Combat, d: Side, count: number, pct: number, draw 
   if (!canControl(c, d)) return;
   const chance = Math.min(
     100,
-    pct + c.levels.filsPas * (st.threads - of) + terrainControl(c, d), // the grand theatre
+    pct + c.levels.filsPas * (st.threads - of) + terrainControl(c, d) + natureControl(c, d), // the grand theatre, its natures
   );
   if (roll(c, chance)) c.pendingControl = d;
 }

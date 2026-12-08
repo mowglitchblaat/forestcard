@@ -190,7 +190,8 @@ export type DamageCause =
   | 'venom' // a virulent injection on a level III poison (mechanics/venom.ts)
   | 'overload' // an overload: the card electrocutes itself (mechanics/overload.ts)
   | 'willBreak' // a will break (mechanics/curse.ts)
-  | 'knell'; // the knell takes the card
+  | 'knell' // the knell takes the card
+  | 'purification'; // a purification hurts its nature (mechanics/nature.ts)
 
 export type CannotAttackReason =
   | 'mouthFull'

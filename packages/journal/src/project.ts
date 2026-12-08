@@ -1097,6 +1097,12 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
           };
         case 'gag':
           return { t: 'degats', txt: `${name(c)} subit ${n} dégâts (gag)`, o: { c, n, k: 'gag' } };
+        case 'purification':
+          return {
+            t: 'degats',
+            txt: `${name(c)} subit ${n} dégâts : la purification le blesse`,
+            o: { c, n, k: 'purification' },
+          };
         case 'storm':
           return {
             t: 'degats',

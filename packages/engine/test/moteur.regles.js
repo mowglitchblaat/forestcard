@@ -2934,3 +2934,26 @@ test('évite la mort ne purifie plus (décembre 2026) : le poison reste', () => 
   assert.ok(r.journal.slice(0, i).some(e => e.k === 'poison'), 'empoisonnée avant');
   assert.ok(r.journal.slice(i).some(e => e.t === 'degats' && e.k === 'poison' && e.c === 1), 'le poison continue après');
 });
+
+test('nature Dragon : ses souffles font +25 %', () => {
+  const souffle = (natures) => {
+    const r = combat([C('a', 10, SOLIDE, { natures }), MAG('Souffle', { type: 'souffle', val: 100 })], [C('b', 1, SOLIDE)], { regles: { maxTours: 1, maxProlong: 0 } });
+    return lignes(r, e => e.t === 'degats' && e.c === 1 && /souffle/i.test(e.txt)).map(e => e.n)[0];
+  };
+  assert.equal(souffle([]), 100);
+  assert.equal(souffle(['dragon']), 125);
+});
+
+test('nature Mort-vivant : toute purification le blesse (5 % de ses PV max), la sienne comprise', () => {
+  const r = combat([C('A', 1, SOLIDE, { passif: { type: 'poison', chance: 100, niveau: 1, tours: 5 } })], [C('B', 1, 1000, { natures: ['mort_vivant'], passif: { type: 'purification', every: 1 } })], { regles: { maxTours: 2, maxProlong: 0 } });
+  const blesse = lignes(r, e => e.k === 'purification' && e.t === 'degats' && e.c === 1);
+  assert.ok(blesse.length >= 1);
+  assert.equal(blesse[0].n, 50);
+});
+
+test('nature Chasseur : la malédiction dure 1 tour de plus', () => {
+  const maudit = (natures) => combat([C('a', 5, SOLIDE, { passif: { type: 'malediction', chance: 100, val: 3, tours: 2 } })], [C('b', 1, SOLIDE, { natures })], { regles: { maxTours: 1, maxProlong: 0 } });
+  const tours = (r) => lignes(r, e => e.c === 1 && /maudit/i.test(e.txt || '')).map(e => e.txt)[0] || '';
+  assert.match(tours(maudit([])), /2 tours/);
+  assert.match(tours(maudit(['chasseur'])), /3 tours/);
+});

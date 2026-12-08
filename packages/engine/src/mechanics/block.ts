@@ -24,6 +24,7 @@ import type { EffectData } from '../model/card.ts';
 import { ELEMENTS, elementStatus } from './breath.ts';
 import { shieldShot } from './earth.ts';
 import { guarded } from './guard.ts';
+import { natureHit } from './nature.ts';
 
 // What a block sends back to the attacker, once (bloque_attaque's `riposte` option).
 export type BlockRiposte = {
@@ -68,7 +69,7 @@ export function riposte(c: Combat, d: Side, a: Side, n: number, r: BlockRiposte 
   emit(c, { type: 'blockRiposte', side: id(c, d), target: id(c, a), kind: r.kind });
   if (r.kind === 'renvoi') {
     if (n <= 0 || r.pct <= 0) return;
-    const back = damage(c, d, a, (n * r.pct) / 100);
+    const back = damage(c, d, a, natureHit(c, d, a, 'contre', (n * r.pct) / 100));
     if (back > 0)
       emit(c, { type: 'damaged', side: id(c, a), amount: back, cause: 'reflect', from: id(c, d) });
     return;

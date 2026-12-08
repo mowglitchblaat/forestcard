@@ -26,7 +26,7 @@ import { contaminationExtra } from './contamination.ts';
 import { putOutBlaze } from './blaze.ts';
 import { mistTakes } from './mist.ts';
 import { livingWeaponTakes } from './living-weapon.ts';
-import { natureTakes } from './nature.ts';
+import { natureExtraLevels, natureTakes } from './nature.ts';
 
 // `boost`: % of the table's values (100; more in a swallower, mechanics/swallow.ts).
 export type Frost = { level: number; boost: number; turns: number };
@@ -63,6 +63,7 @@ export function freeze(c: Combat, d: Side, turns: number, levels = 1, boost = 10
   if (livingWeaponTakes(c, d, 'frost')) return;
   if (natureTakes(c, d, 'frost')) return;
   if (mistTakes(c, d, 'frost', (t) => freeze(c, t, turns, levels, boost))) return;
+  levels += natureExtraLevels(c, d, 'gel'); // a cold-blooded nature freezes faster (mechanics/nature.ts)
   // ice on a blaze: the blaze is put out, the ice is spent doing it (mechanics/blaze.ts)
   if (putOutBlaze(c, d, 'ice')) return;
   // ice on fire: the burn is put out, the ice is spent doing it

@@ -5,7 +5,8 @@
 // passive (every X turns, X times at most, only when there is something to remove), a
 // transcendence (its hits purify, its levels purify), a revive (silently), an avoid-death.
 
-import { emit, id, raw, type Combat } from '../combat/combat.ts';
+import { emit, id, opponent, raw, type Combat } from '../combat/combat.ts';
+import { damage } from '../combat/damage.ts';
 import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
 import type { Flow } from '../combat/flow.ts';
 import type { Side, Status } from '../combat/state.ts';
@@ -13,6 +14,7 @@ import type { DispelledStatus } from '../events.ts';
 import { atqLostToCurses } from './curse.ts';
 import { knellPurified } from './knell.ts';
 import { liftLightning } from './lightning.ts';
+import { naturePurificationCost } from './nature.ts';
 
 export type ScheduledPurification = { target: Side; every: number; left: number; counter: number };
 
@@ -104,6 +106,12 @@ export function purify(c: Combat, t: Side, silent?: boolean): void {
   }
   if (!silent)
     removed.forEach((status) => emit(c, { type: 'statusDispelled', side: id(c, t), status }));
+  // A nature that purification hurts (the Mort-vivant, mechanics/nature.ts), its own included.
+  const cost = t.hp > 0 ? naturePurificationCost(c, t) : 0;
+  if (cost > 0) {
+    const n = damage(c, opponent(c, t), t, cost);
+    emit(c, { type: 'damaged', side: id(c, t), amount: n, cause: 'purification' });
+  }
 }
 
 // End of its turn: the purifications an effect scheduled.

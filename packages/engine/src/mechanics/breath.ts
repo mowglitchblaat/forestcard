@@ -12,6 +12,7 @@ import type { EffectData } from '../model/card.ts';
 import { blockedShot, reduce, riposte } from './block.ts';
 import { dodges } from './dodge.ts';
 import { reflect } from './reflect.ts';
+import { natureHit } from './nature.ts';
 
 // The statuses a breath or a missile can lay, as the effect that lays it (and the draw of `aleatoire`).
 export const ELEMENTS = ['brulure', 'gel', 'malediction', 'poison', 'saignement', 'fatigue'];
@@ -61,7 +62,7 @@ export function breathEffect({ c, e, o, x, fromMagic, returning }: EffectContext
       if (o.hp <= 0) return;
     }
     if (+raw(e.val) > 0 && !blocked) {
-      const n = damage(c, o, x, reduce(c, x, +raw(e.val)));
+      const n = damage(c, o, x, natureHit(c, o, x, 'souffle', reduce(c, x, +raw(e.val))));
       emit(c, { type: 'damaged', side: id(c, x), amount: n, cause: 'breath' });
       reflect(c, x, o, n); // the reflect only sends back damage
     }

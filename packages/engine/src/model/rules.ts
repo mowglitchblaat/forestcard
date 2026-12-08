@@ -45,6 +45,11 @@ export type NatureDef = {
   soins?: Num; // % more heals received
   esquive?: Num; // dodge points
   pisteur?: Num; // dodge points of its target it ignores
+  bonus?: Record<string, Num> | null; // % more damage it deals, by kind (souffle…)
+  tours?: Record<string, Num> | null; // turns more for a status laid on it (malediction…)
+  niveaux?: Record<string, Num> | null; // levels more for a status laid on it (gel…)
+  purification?: Num; // % of its max HP each purification costs it
+  controle?: Num; // points of control chance more for the threads laid on it
 };
 
 export type ArsenalItem = {

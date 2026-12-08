@@ -16,7 +16,7 @@ import { addLevels, at, levelOf } from '../model/levels.ts';
 import { contaminationExtra } from './contamination.ts';
 import { shatter } from './frost.ts';
 import { mistTakes } from './mist.ts';
-import { natureTakes } from './nature.ts';
+import { natureHit, natureTakes } from './nature.ts';
 
 export type Fracture = { level: number; turns: number };
 
@@ -64,7 +64,8 @@ export function fracture(c: Combat, d: Side, level: number, turns: number): void
 export function selfFracture(c: Combat, { a, d, ia }: Attack): Flow {
   const f = a.status.fractures[0];
   if (f && roll(c, fractureChance(c, f))) {
-    const n = damage(c, d, a, round((Math.max(0, a.atq) * fractureAtqPct(c, f)) / 100));
+    const own = round((Math.max(0, a.atq) * fractureAtqPct(c, f)) / 100);
+    const n = damage(c, d, a, natureHit(c, null, a, 'fracture', own));
     emit(c, { type: 'damaged', side: ia, amount: n, cause: 'selfFracture' });
   }
   if (over(c)) return 'stop';

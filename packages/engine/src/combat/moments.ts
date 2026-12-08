@@ -149,13 +149,13 @@ const STRIKE: StrikeStep[] = [
   summonBoostStrike, // a sacrificed creature's power, on this strike
   weaponStrike, // its weapon (mechanics/equipment.ts)
   terrainStrike, // the terrain favours this card: more damage
-  natureStrike, // the target's natures, the attacker's prey (mechanics/nature.ts)
   dischargeStrike, // the charged attack of an accumulator
   headshotStrike, // a headshot (a critical hit) comes before the block and the reductions
   criticalStrike, // else the critical chance; the updraft
   lightningStrike, // a lightning mark (level I) amplifies the next strike taken
   scytheStrike, // a scythe: more on a target that lost HP
   laserStrike, // a laser: more on a target with its HP
+  natureStrike, // the target's natures (a critical strike too), the attacker's prey (mechanics/nature.ts)
   charmedStrike, // a charmed card holds back: 0 to 65 % of its strike (mechanics/charm.ts)
   summonGuardStrike, // a protector creature takes the strike first (mechanics/summon.ts)
   armourStrike, // then its protection (mechanics/equipment.ts)
