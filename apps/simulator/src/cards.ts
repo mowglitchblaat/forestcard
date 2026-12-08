@@ -33,6 +33,7 @@ export function loadCards(file: string): CardPools {
       passif: c['passif'] as SimCard['passif'],
       ultime: c['ultime'] as SimCard['ultime'],
       effet: c['effet'] as SimCard['effet'],
+      natures: Array.isArray(c['natures']) ? (c['natures'] as unknown[]) : null,
       image: v.image_path || null,
       imageCombat: v.image_combat || null,
     };

@@ -2932,6 +2932,12 @@ test('nature Arme vivante : les coups critiques lui font +20 %', () => {
   assert.equal(perdu(['arme_vivante']), Math.round(perdu([]) * 1.2));
 });
 
+test('nature Démon : se soigne de 10 % des dégâts de ses attaques', () => {
+  const soins = (natures) => lignes(combat([C('A', 100, 1000, { natures })], [C('B', 50, 100000)], { regles: { maxTours: 2, maxProlong: 0 } }), e => e.t === 'soin' && e.c === 0).length;
+  assert.equal(soins([]), 0);
+  assert.ok(soins(['demon']) >= 1);
+});
+
 test('évite la mort ne purifie plus (décembre 2026) : le poison reste', () => {
   const poison = { type: 'poison', chance: 100, niveau: 1, tours: 9 };
   const r = combat([C('A', 150, SOLIDE, { passif: poison })], [C('B', 1, 200, { passif: { type: 'evite_mort' } })], { regles: { maxTours: 5, maxProlong: 0 } });

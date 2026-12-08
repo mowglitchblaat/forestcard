@@ -152,6 +152,8 @@ export function natureLines(n: Pick<Nature, 'cle' | 'regles'>): NatureLines {
   for (const p of passifs)
     if (p['type'] === 'poison')
       forces.push(`Venin : ${num(p['chance'])} % de chances d'empoisonner à l'attaque`);
+    else if (p['type'] === 'vol_pct_atq')
+      forces.push(`Vol de vie : se soigne de ${num(p['pctatq'])} % des dégâts de ses attaques`);
     else if (typeof p['type'] === 'string') forces.push(`Passif donné : ${p['type']}`);
   if (n.cle === 'arme_vivante') {
     forces.push(

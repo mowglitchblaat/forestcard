@@ -72,7 +72,7 @@ Règle d'équilibre : autant d'avantages que de défauts, environ 2 pour 2. Le s
 | 🪨 Golem | insensible à la fatigue ; −10 % de dégâts de l'attaque de base | fracture +30 % ; lenteur : son ultime se recharge 1 tour plus tard (pas d'esquive en moins : il n'en a pas de base, ça annulerait les cartes et terrains d'esquive) |
 | 🎭 Objet animé (marionnettes, poupées, statues, armures hantées…) | ne peut pas être charmé ; saignement −50 % par tic (pas une immunité) | coups tranchants +25 % (Cisaillement, Fauche, Tranchant) ; foudre +20 % (surcharge) |
 | 🌿 Esprit sylvestre | soins reçus +20 % (sa DA a déjà beaucoup de régénération) | brûlure +30 % par tic |
-| 😈 Démon | insensible à la brûlure ; vol de vie +20 % | toute purification lui coûte 5 % de ses PV max ; foudre +20 % |
+| 😈 Démon | insensible à la brûlure ; vol de vie : se soigne de 10 % des dégâts de ses attaques (remplace le « vol de vie +20 % » du début, qui ne faisait rien aux démons sans vol de vie) | toute purification lui coûte 5 % de ses PV max ; foudre +20 % |
 | 👼 Céleste | insensible au Glas ; soins reçus +15 % | poison +20 % par tic ; saignement +20 % par tic |
 | 🏹 Chasseur (tout personnage qui traque les monstres, pas seulement la collection) | pisteur : ignore 10 points d'esquive de sa cible ; préparé : pièges adverses −20 % | humain : saignement +30 % par tic ; proie des ténèbres : la malédiction dure 1 tour de plus sur lui |
 

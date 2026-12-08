@@ -81,7 +81,7 @@ export const NATURE_DEFAULTS: Record<string, NatureDef> = {
     proie: 'celeste',
     insensible: ['brulure'],
     sensible: { foudre: 20 },
-    bonus: { vol_de_vie: 20 },
+    passifs: [{ type: 'vol_pct_atq', chance: 100, pctatq: 10 }],
     purification: 5,
   }),
   celeste: def('celeste', 'Céleste', {
