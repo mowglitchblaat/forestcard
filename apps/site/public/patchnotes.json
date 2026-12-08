@@ -1,5 +1,24 @@
 [
   {
+    "date": "2026-12-08",
+    "intro": "Plus de surprises dans le calendrier de l’Avent, et les chances de forge enfin visibles.",
+    "groupes": [
+      {
+        "titre": "Site",
+        "points": [
+          "Certains jours du calendrier de l’Avent peuvent maintenant offrir plusieurs pochettes surprises d’un coup : chacune tire son propre lot et s’ouvre à côté des autres."
+        ]
+      },
+      {
+        "titre": "Collection et deck",
+        "points": [
+          "La page Équipements de l’encyclopédie affiche, à côté de chaque carte forgeronne, sa chance d’obtenir chaque objet quand elle forge un équipement.",
+          "Elle explique aussi comment la forge choisit entre une magie, un piège et un équipement."
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-12-07",
     "intro": "Le calendrier de l’Avent se fait plus festif, avec sa pochette surprise.",
     "groupes": [
