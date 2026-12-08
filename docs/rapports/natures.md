@@ -53,7 +53,8 @@ Une **nature** est l'identité d'un combattant : Machine, Bête, Mort-vivant… 
 Le passif `arme_vivante` devient une nature :
 - ses insensibilités (saignement, poison, gel, marque de foudre) deviennent des règles ordinaires de la nature ;
 - ses règles de forge (forge double à 50 %, 6 forges au lieu de 3, forgée par la brûlure, pas d'équipement mais 50 % de leur puissance absorbée) restent une **règle spéciale** ;
-- les cartes actuelles passent automatiquement du passif à la nature, et les combats doivent rester identiques à seed égale.
+- les cartes actuelles passent automatiquement du passif à la nature, et les combats doivent rester identiques à seed égale ;
+- ses faiblesses (ajoutées le 8 décembre au soir : elle n'en avait aucune) : **fracture +30 %** (la lame se brise) et **coups critiques reçus +20 %** (le coup sur le point faible).
 
 ## Changement de règle lié
 
@@ -94,6 +95,8 @@ Chaque nature a **une proie** (+10 % de dégâts contre elle, réglable) et **un
 11. Objet animé > Arme vivante (l'armure hantée s'empare de l'arme)
 12. Arme vivante > Chasseur (l'arme maudite se retourne contre celui qui la manie)
 13. Chasseur > Dragon (le tueur de dragons)
+
+Sur le site, l'encyclopédie (Natures) montre ce cycle en roue animée : une flèche va de chaque chasseur à sa proie ; survoler une nature éclaire ce qu'elle chasse (vert), qui la chasse (rouge), et liste ses bourreaux et les cartes qui lui résistent.
 
 Ajouter une nature : dans l'admin, « Insérer dans le cycle après… » refait les deux liens (un seul lien existant change) ; une vue montre la roue entière et signale une nature sans proie ou sans prédateur. Une nature peut aussi rester hors du cycle.
 

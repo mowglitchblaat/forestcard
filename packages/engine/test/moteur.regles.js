@@ -2926,6 +2926,12 @@ test('nature Arme vivante : la clé seule suffit, comme le passif (même texte q
   assert.ok(lignes(r, e => e.k === 'arme_immunite' && e.c === 1).length >= 1);
 });
 
+test('nature Arme vivante : les coups critiques lui font +20 %', () => {
+  const pv = (natures) => combat([C('A', 100, SOLIDE, { passif: { type: 'critique', chance: 100 } })], [C('B', 0, 100000, { natures })], { regles: { maxTours: 1, maxProlong: 0 } }).journal.at(-1).pv[1];
+  const perdu = (n) => 100000 - pv(n);
+  assert.equal(perdu(['arme_vivante']), Math.round(perdu([]) * 1.2));
+});
+
 test('évite la mort ne purifie plus (décembre 2026) : le poison reste', () => {
   const poison = { type: 'poison', chance: 100, niveau: 1, tours: 9 };
   const r = combat([C('A', 150, SOLIDE, { passif: poison })], [C('B', 1, 200, { passif: { type: 'evite_mort' } })], { regles: { maxTours: 5, maxProlong: 0 } });

@@ -1,6 +1,7 @@
 // Encyclopédie · Natures (114-natures.sql, packages/engine mechanics/nature.ts): each nature with its
 // icon, its strengths and weaknesses (data/natures.ts, natureLines), its place in the cycle of
-// rivalries (the nature it hunts, the one that hunts it) and the published cards that have it.
+// rivalries (the nature it hunts, the one that hunts it) and the published cards that have it. On top,
+// the cycle as an animated wheel (nature-cycle.tsx).
 
 import { useQuery } from '@tanstack/react-query';
 import { PageSkeleton } from '@/components/skeletons';
@@ -9,6 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { cardKeys, fetchGameCardsFull } from '@/data/cards';
 import { fetchMirror, imageKeys } from '@/data/images';
 import { fetchNatures, natureIcon, natureKeys, natureLines } from '@/data/natures';
+import { NatureCycle } from './nature-cycle';
 
 export function NaturesPage() {
   const natures = useQuery({ queryKey: natureKeys.all, queryFn: fetchNatures });
@@ -41,6 +43,11 @@ export function NaturesPage() {
           contre une nature) ou résistent à une nature.
         </p>
       </header>
+      <Card>
+        <CardContent>
+          <NatureCycle natures={list} cards={cards.data} images={images} />
+        </CardContent>
+      </Card>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {list.map((n) => {
           const { forces, faiblesses } = natureLines(n);
