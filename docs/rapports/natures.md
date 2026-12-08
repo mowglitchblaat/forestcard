@@ -2,6 +2,14 @@
 
 Décisions prises avec l'auteur le 8 décembre 2026. Ce n'est pas encore codé : ce document sert de point de départ au chantier. Les points marqués **[à trancher]** restent ouverts.
 
+## Règles communes (validées le 8 décembre 2026)
+
+- Un effet qui ne peut pas toucher une carte (magie « évite la mort » sur une Machine…) est **perdu** ; la pastille s'illumine avec « Insensible ».
+- Une carte qui gagne une immunité en cours de combat (transformation) perd **tout de suite** le statut concerné.
+- Un échange ou un partage de statuts ne donne jamais à une carte un statut auquel elle est insensible ; copier un passif ne copie pas la nature.
+- Deux natures qui se contredisent s'additionnent (sensible au feu +30 % et résistante au feu −20 % : +10 %).
+- Les créatures invoquées peuvent avoir une nature (réglée sur la créature).
+
 ## Le principe
 
 Une **nature** est l'identité d'un combattant : Machine, Bête, Mort-vivant… C'est un petit lot de règles qui s'applique tout seul en combat, sans occuper de place de passif.
@@ -27,17 +35,17 @@ Une **nature** est l'identité d'un combattant : Machine, Bête, Mort-vivant… 
 - Insensible au **saignement** et au **poison**.
 - **Ne peut pas bénéficier d'« évite la mort »**, quelle qu'en soit la source.
 - La **réanimation** et la **Reconstruction** restent possibles : une machine, ça se répare.
-- **Sensible aux explosions** : +X % de dégâts de la détonation, des missiles et des coups détonants. **[à trancher]** : la valeur, et la liste exacte des explosions.
+- **Sensible aux explosions** : +30 % de dégâts de la détonation, des missiles et des coups détonants de l'attaque de base (liste complète).
 
 ### 🐺 Bête
 - **Ne peut pas être charmée.**
-- **Sensible aux fils** : +X points de chance de prise de contrôle quand on lui pose des fils.
-- **Rage naturelle** : sous 30 % de ses PV, elle entre en rage I pendant 2 tours, une fois par combat, suivie de sa fatigue comme toute rage (seuil et durée réglables).
+- **Sensible aux fils** : +15 points de chance de prise de contrôle quand on lui pose des fils.
+- **Rage naturelle** : la première fois que ses PV passent sous 30 %, elle entre en rage I pendant 2 tours, suivie de sa fatigue comme toute rage (seuil et durée réglables). Déjà en rage à ce moment-là : la rage naturelle prolonge la rage en cours au lieu de s'y ajouter.
 
 ### 💀 Mort-vivant
 - **Ne peut pas être maudit.**
-- **La purification adverse lui inflige des dégâts** ; sa propre purification est sans effet sur lui. **[à trancher]** : la valeur des dégâts.
-- **Ne peut pas être exécuté ni recevoir le Glas.** **[à trancher]** : les marques d'exécution sont-elles posées quand même (sans jamais exécuter), ou pas du tout ?
+- **Toute purification lui inflige 5 % de ses PV max**, qu'elle vienne de l'adversaire ou de lui-même (c'est pour cela qu'« évite la mort » ne purifie plus). 5 % et non plus : la Transcendance purifie à chaque coup.
+- **Ne peut pas être exécuté ni recevoir le Glas.** Les marques d'exécution ne sont pas posées du tout.
 
 ### ⚙️ Arme vivante
 Le passif `arme_vivante` devient une nature :
