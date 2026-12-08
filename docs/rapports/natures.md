@@ -15,7 +15,7 @@ Décisions prises avec l'auteur le 8 décembre 2026. Ce n'est pas encore codé :
 Une **nature** est l'identité d'un combattant : Machine, Bête, Mort-vivant… C'est un petit lot de règles qui s'applique tout seul en combat, sans occuper de place de passif.
 
 - Les natures sont **créées par l'auteur dans l'admin** (onglet Natures, comme l'Arsenal) : nom, icône, couleur, règles choisies dans des menus. Une nouvelle nature ne demande pas de code.
-- Une carte a **au plus 2 natures** (par exemple Bête + Sylvain).
+- Une carte a **au plus 3 natures** (la place de trois pastilles dans l'encoche), réglable dans l'admin.
 - Une collection mélange les natures (Horreurs & Chasseurs en contient beaucoup) : la nature se règle **carte par carte**, jamais par collection.
 - La transformation peut changer de nature ; les créatures invoquées peuvent en avoir une ; une marionnette (fils) garde la sienne.
 
@@ -57,18 +57,20 @@ Le passif `arme_vivante` devient une nature :
 
 **« Évite la mort » ne purifie plus**, pour toutes les cartes (sinon un mort-vivant se blesserait en se sauvant). À annoncer dans les patch notes.
 
-## Natures proposées, à valider
+## Natures proposées (revues le 8 décembre 2026)
 
-- **🐉 Dragon** : insensible à la brûlure ; ses souffles font +X % ; sang froid (le gel pose un niveau de plus) ; écaille manquante (critiques et Headshot +X % contre lui).
-- **🐛 Insecte** : insensible au poison ; sensible au feu.
-- **🥷 Ninja** : +X % d'esquive ; sensible aux attaques qui ne visent pas (souffle, missiles).
-- **⚔️ Samouraï** : ne peut pas être charmé ; résiste à la fatigue ; sensible au poison.
-- **🪨 Golem** : ne saigne pas ; sensible à la fracture.
-- **🎭 Objet animé** (marionnettes, poupées, statues, armures hantées) : insensible au charme et au saignement ; sensible au Tranchant et au feu.
-- **🌿 Nature de la forêt** : soins reçus augmentés ; sensible au feu. **[à trancher]** : le nom (« Esprit sylvestre » écarté ; pistes : Sylvain, Végétal, Enraciné, Flore).
-- Pas de **Spectre** : les Dimensions auront leur propre DA, en miroir et en reflet.
+Règle d'équilibre : autant d'avantages que de défauts, environ 2 pour 2. Le saignement ne doit pas devenir inutile (seules Machine et Arme vivante y sont insensibles), ni la brûlure trop forte (seuls Insecte et Esprit sylvestre y sont sensibles).
 
-Règle d'équilibre : **autant d'avantages que de défauts** par nature, environ 2 pour 2.
+| Nature | Forces | Faiblesses |
+|---|---|---|
+| 🐉 Dragon | insensible à la brûlure ; souffles +25 % | gel : un niveau de plus à la pose ; critiques et Headshot +30 % |
+| 🐛 Insecte | insensible au poison ; 15 % de chances d'empoisonner à l'attaque | brûlure +30 % par tic ; gel : un niveau de plus à la pose |
+| 🥷 Shinobi (ninja et samouraï réunis) | +10 points d'esquive (plafond d'esquive inchangé) ; ne peut pas être charmé | poison +30 % par tic |
+| 🪨 Golem | insensible à la fatigue ; −10 % de dégâts de l'attaque de base | fracture +30 % |
+| 🎭 Objet animé (marionnettes, poupées, statues, armures hantées…) | ne peut pas être charmé ; saignement −50 % par tic (pas une immunité) | coups tranchants +25 % (Cisaillement, Fauche, Tranchant) |
+| 🌿 Esprit sylvestre | soins reçus +20 % | brûlure +30 % par tic |
+
+Pas de **Spectre** : les Dimensions auront leur propre DA, en miroir et en reflet.
 
 ## Bourreaux et résistances
 
@@ -96,9 +98,15 @@ Dans l'encyclopédie, chaque nature affiche ses règles, **qui la chasse** et **
 
 - Dessinée **par le code par-dessus la carte**, jamais dans l'image : rien à refaire si la nature change, et elle suit la transformation.
 - Un médaillon rond : anneau de la couleur de la nature, icône au centre (PNG carré à fond transparent d'environ 128 px, ou emoji en attendant), réglés dans l'admin.
-- **Place** : dans l'encoche du cadre, en haut au centre, pour toutes les raretés. **GGEZ** : sur le dessin, en haut à droite, à l'écart du cadre et du mot GGEZ (essai validé : centre de la pastille à environ 85 % de la largeur et 12 % de la hauteur de la carte). Avec deux natures, les pastilles se placent côte à côte.
+- **Place** : dans l'encoche du cadre, en haut au centre, pour toutes les raretés. **GGEZ** : sur le dessin, en haut à droite, à l'écart du cadre et du mot GGEZ (essai validé : centre de la pastille à environ 85 % de la largeur et 12 % de la hauteur de la carte). Avec plusieurs natures, les pastilles se placent côte à côte (3 au plus).
 - Site : un clic montre le nom de la nature et ses règles ; filtre par nature dans la collection.
 - Combat : quand la nature bloque quelque chose, la pastille s'illumine avec « Insensible ». À vérifier : les ceintures ne doivent pas la recouvrir.
+
+## Saisie des natures sur les cartes
+
+- Pré-remplissage : Claude propose une nature pour chacun des combattants (nom, collection, texte), l'auteur corrige le tableau en une fois, puis tout est appliqué dans la base.
+- Admin : attribution en masse (filtrer, cocher plusieurs cartes, « Ajouter la nature… » / « Retirer la nature… ») et filtre « Sans nature ».
+- L'arme vivante passe en nature automatiquement.
 
 ## Découpage prévu
 
