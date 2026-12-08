@@ -22,7 +22,7 @@ import { transformOnLethal } from '../mechanics/transformation.ts';
 import { emit, id, round, type Combat } from './combat.ts';
 import type { Side } from './state.ts';
 import { scan } from './traps.ts';
-import { natureHeal } from '../mechanics/nature.ts';
+import { natureHeal, natureHit } from '../mechanics/nature.ts';
 
 export function heal(c: Combat, s: Side, n: number): void {
   if (s.hp <= 0) return;
@@ -45,6 +45,7 @@ export function heal(c: Combat, s: Side, n: number): void {
 // `damaged` event, whose flush plays what this function deferred.
 export function damage(c: Combat, src: Side, dst: Side, n: number): number {
   n = Math.max(0, round(weakened(dst, n))); // a weak card takes more (mechanics/contamination.ts)
+  if (c.source === 'piege') n = natureHit(c, src, dst, 'piege', n); // a trap (mechanics/nature.ts)
   if (dst.hp <= 0) return 0; // already down: no new damage, no avoid-death replayed
   let after: (() => void) | null = null;
   let trapRevive: TrapRevive | null = null;

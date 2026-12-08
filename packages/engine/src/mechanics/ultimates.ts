@@ -12,6 +12,7 @@ import type { Side } from '../combat/state.ts';
 import { scan } from '../combat/traps.ts';
 import { inhibited } from './rooting.ts';
 import { counterUltimate, stateReady, ultimateEffect } from './ultimate-modes.ts';
+import { natureUltimateDelay } from './nature.ts';
 
 // 2. The ultimates that can fire do, in the order the card holds them.
 export function ultimate(c: Combat, s: Side): Flow {
@@ -20,12 +21,14 @@ export function ultimate(c: Combat, s: Side): Flow {
     const u = slot.effect;
     if (!u || !u.type) continue;
     if (raw(u.utilisations) > 0 && slot.uses >= raw(u.utilisations)) continue;
-    if (c.round - slot.lastRound < (u.delai_tours || 0)) continue;
+    const slow = natureUltimateDelay(c, s); // a slow nature (mechanics/nature.ts)
+    if (slot.uses > 0 && c.round - slot.lastRound < (u.delai_tours || 0) + slow) continue;
+    if (!slot.uses && c.round - slot.lastRound < (u.delai_tours || 0)) continue;
     // State triggers: checked at the start of its turn (mechanics/triggers.ts for the events).
     const state = stateReady(c, s, slot);
     if (
       !(
-        (u.apres_tours && c.round >= u.apres_tours) ||
+        (u.apres_tours && c.round >= u.apres_tours + slow) ||
         (u.sur_carte && s.cardActivated) ||
         slot.triggered ||
         state

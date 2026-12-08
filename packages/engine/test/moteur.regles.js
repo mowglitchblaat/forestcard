@@ -2957,3 +2957,27 @@ test('nature Chasseur : la malédiction dure 1 tour de plus', () => {
   assert.match(tours(maudit([])), /2 tours/);
   assert.match(tours(maudit(['chasseur'])), /3 tours/);
 });
+
+test('nature Insecte : 15 % de chances d\'empoisonner à l\'attaque (passif donné par la nature)', () => {
+  let poisons = 0;
+  for (let seed = 1; seed <= 30; seed++) {
+    const r = combat([C('A', 1, SOLIDE, { natures: ['insecte'] })], [C('B', 1, SOLIDE)], { seed, regles: { maxTours: 4, maxProlong: 0 } });
+    poisons += lignes(r, e => e.k === 'poison' && e.t === 'statut' && e.c === 1).length;
+  }
+  assert.ok(poisons > 0 && poisons < 60, `${poisons} poisons sur 120 attaques`);
+});
+
+test('nature Bête : rage naturelle sous 30 % de PV, une seule fois', () => {
+  const r = combat([C('A', 40, SOLIDE)], [C('B', 5, 100, { natures: ['bete'] })], { regles: { maxTours: 3, maxProlong: 0 } });
+  const rages = lignes(r, e => e.c === 1 && /rage/i.test(e.txt || '') && e.t !== 'degats');
+  assert.ok(rages.length >= 1, 'enragée');
+  const r2 = combat([C('A', 1, SOLIDE)], [C('B', 5, 100, { natures: ['bete'] })], { regles: { maxTours: 3, maxProlong: 0 } });
+  assert.equal(lignes(r2, e => e.c === 1 && /rage/i.test(e.txt || '')).length, 0, 'pas sous le seuil : pas de rage');
+});
+
+test('nature Golem : son ultime part un tour plus tard (lenteur)', () => {
+  const ult = { type: 'degats', val: 500, apres_tours: 2, utilisations: 1 };
+  const pv = (natures) => combat([C('A', 0, SOLIDE, { natures, ultime: ult })], [C('B', 0, 100000)], { regles: { maxTours: 2, maxProlong: 0 } }).journal.at(-1).pv[1];
+  assert.equal(pv([]), 100000 - 500, 'au tour 2');
+  assert.equal(pv(['golem']), 100000, 'pas encore au tour 2');
+});

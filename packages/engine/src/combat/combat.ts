@@ -24,6 +24,7 @@ import type { Terrain } from '../mechanics/terrain.ts';
 import { puppetFell, type Control, type ControlHost } from '../mechanics/threads.ts';
 import { statusBadges } from './badges.ts';
 import { NO_MAGIC, NO_TRAP, newStatus, normalizePassives, type Side } from './state.ts';
+import { naturePassives } from '../mechanics/nature.ts';
 
 // trap: a revive trap ("owner dies") still to reveal; it may be countered before the card reforms
 export type PendingRevive = { side: Side; pct: Num; trap: TrapRevive | null };
@@ -121,7 +122,8 @@ export function newSide(c: Combat, player: Player, exclude?: Card[], current?: C
   const fighter = draw(c, player.deck, 'combattant', exclude, current);
   // The only text the engine produces: an invalid input, same message as the legacy engine.
   if (!fighter) throw new Error(player.pseudo + " n'a aucun combattant dans son deck");
-  const passives = normalizePassives(fighter.passif);
+  // its natures may give it passives (mechanics/nature.ts), after its own
+  const passives = [...normalizePassives(fighter.passif), ...naturePassives(c, fighter)];
   return {
     pseudo: player.pseudo,
     deck: player.deck,

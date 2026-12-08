@@ -1,7 +1,7 @@
 // Combat rules. Keys stay in French: the edge function passes them and the result echoes them
 // (`regles`), so they are part of the contract.
 
-import type { Card, Num } from './card.ts';
+import type { Card, EffectData, Num } from './card.ts';
 import type { StatusLevels } from './levels.ts';
 
 export type Rules = {
@@ -50,6 +50,9 @@ export type NatureDef = {
   niveaux?: Record<string, Num> | null; // levels more for a status laid on it (gel…)
   purification?: Num; // % of its max HP each purification costs it
   controle?: Num; // points of control chance more for the threads laid on it
+  passifs?: EffectData[] | null; // passives it gives its fighter (the Insecte's venom)
+  ultime?: Num; // rounds more before its ultimates fire, and between two uses (the Golem's slowness)
+  rage?: { seuil?: Num; ragev?: Num; u?: string; ragetours?: Num } | null; // its natural rage
 };
 
 export type ArsenalItem = {

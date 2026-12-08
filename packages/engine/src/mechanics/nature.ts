@@ -11,7 +11,8 @@
 //   - sensible: % more damage (negative: less, a resistance) by kind: `brulure`, `saignement`,
 //     `poison` on each tick, `attaque` on each strike of the basic attack, `critique` on a critical
 //     strike, `explosion` (detonation, missiles), `souffle`, `fracture` (its own fracture),
-//     `contre` (a block's riposte), `tranchant` (the scythe);
+//     `contre` (a block's riposte), `tranchant` (the scythe), `foudre` (a bolt, a lightning mark's
+//     strike), `piege` (any damage while a trap acts);
 //   - soins: % more heals received (negative: less);
 //   - esquive: points of dodge more (negative: less), within the dodge cap;
 //   - pisteur: points of its target's dodge it ignores;
@@ -19,6 +20,10 @@
 //   - tours, niveaux: turns or levels more for a status laid on it (`malediction`, `gel`);
 //   - purification: % of its max HP each purification costs it (its own too);
 //   - controle: points of control chance more for the threads laid on it;
+//   - passifs: passives it gives its fighter (the Insecte's venom), after the card's own;
+//   - rage: its natural rage: the first time its HP fall under `seuil` % (30), at the start of its
+//     turn, a rage (`ragev`, `u`, `ragetours`: 20 %, 2 turns) followed by its fatigue;
+//   - ultime: rounds more before its ultimates fire (apres_tours) and between two uses (the Golem);
 //   - proie: the nature it hunts (the cycle of rivalries): PREY_BONUS % more on each strike against
 //     a fighter of that nature.
 // Several natures add up. On a strike, the total (sensitivity, prey) is held between DAMAGE_FLOOR and
@@ -31,7 +36,9 @@ import type { Strike, StrikeStep } from '../combat/attack.ts';
 import { emit, id, opponent, round, type Combat } from '../combat/combat.ts';
 import type { Side } from '../combat/state.ts';
 import type { NatureImmunity } from '../events.ts';
-import type { Num } from '../model/card.ts';
+import { applyEffect } from '../combat/effects.ts';
+import type { Flow } from '../combat/flow.ts';
+import type { Card, EffectData, Num } from '../model/card.ts';
 import type { NatureDef } from '../model/rules.ts';
 
 export const NATURE_MAX = 3;
@@ -57,6 +64,7 @@ export const NATURE_DEFAULTS: Record<string, NatureDef> = {
     insensible: ['charme'],
     sensible: { poison: 20 },
     controle: 15,
+    rage: { seuil: 30, ragev: 20, u: 'pct', ragetours: 2 },
   }),
   mort_vivant: def('mort_vivant', 'Mort-vivant', {
     proie: 'senshi',
@@ -77,6 +85,7 @@ export const NATURE_DEFAULTS: Record<string, NatureDef> = {
     insensible: ['poison'],
     sensible: { brulure: 30 },
     niveaux: { gel: 1 },
+    passifs: [{ type: 'poison', chance: 15, niveau: 1, tours: 3 }],
   }),
   senshi: def('senshi', 'Senshi', {
     proie: 'objet_anime',
@@ -88,6 +97,7 @@ export const NATURE_DEFAULTS: Record<string, NatureDef> = {
     proie: 'machine',
     insensible: ['fatigue'],
     sensible: { attaque: -10, fracture: 30 },
+    ultime: 1,
   }),
   objet_anime: def('objet_anime', 'Objet animé', {
     proie: 'arme_vivante',
@@ -101,7 +111,7 @@ export const NATURE_DEFAULTS: Record<string, NatureDef> = {
   }),
   chasseur: def('chasseur', 'Chasseur', {
     proie: 'dragon',
-    sensible: { saignement: 30 },
+    sensible: { saignement: 30, piege: -20 },
     pisteur: 10,
     tours: { malediction: 1 },
   }),
@@ -118,15 +128,42 @@ export function natureDef(c: Combat, key: string): NatureDef | null {
   return own || NATURE_DEFAULTS[key] || null;
 }
 
-// A fighter's natures (their keys), the living weapon included.
-export function naturesOf(s: Side): string[] {
-  const keys = Array.isArray(s.fighter.natures)
-    ? s.fighter.natures.filter((k): k is string => typeof k === 'string' && k !== '')
+// A card's own natures (their keys), at most NATURE_MAX.
+export function cardNatures(card: Card): string[] {
+  const keys = Array.isArray(card.natures)
+    ? card.natures.filter((k): k is string => typeof k === 'string' && k !== '')
     : [];
-  const out = [...new Set(keys)].slice(0, NATURE_MAX);
+  return [...new Set(keys)].slice(0, NATURE_MAX);
+}
+
+// A fighter's natures, the living weapon included (its passive counts as the nature).
+export function naturesOf(s: Side): string[] {
+  const out = cardNatures(s.fighter);
   if (!out.includes('arme_vivante') && s.passives.some((p) => p.type === 'arme_vivante'))
     out.push('arme_vivante');
   return out;
+}
+
+// The passives a fighter's natures give it (combat/combat.ts, newSide).
+export function naturePassives(c: Combat, card: Card): EffectData[] {
+  return cardNatures(card).flatMap((k) => {
+    const d = natureDef(c, k);
+    return d && Array.isArray(d.passifs) ? d.passifs.map((p) => ({ ...p })) : [];
+  });
+}
+
+// Its natural rage, at the start of its turn: once, the first time its HP are under the threshold.
+const raged = new WeakSet<Side>();
+export function natureRageAtStart(c: Combat, s: Side): Flow {
+  if (s.hp <= 0 || raged.has(s)) return undefined;
+  const d = defsOf(c, s).find((x) => x.rage);
+  if (!d || !d.rage) return undefined;
+  const seuil = num(d.rage.seuil) || 30;
+  if (s.hp * 100 >= s.maxHp * seuil) return undefined;
+  raged.add(s);
+  const r = d.rage;
+  applyEffect(c, { type: 'rage', ragev: num(r.ragev) || 20, u: r.u || 'pct', ragetours: num(r.ragetours) || 2 }, s, s);
+  return undefined;
 }
 
 export const hasNature = (s: Side, key: string): boolean => naturesOf(s).includes(key);
@@ -205,6 +242,8 @@ export const natureExtraLevels = (c: Combat, s: Side, status: string): number =>
 export const naturePurificationCost = (c: Combat, s: Side): number =>
   Math.max(0, round((s.maxHp * total(c, s, (d) => d.purification)) / 100));
 export const natureControl = (c: Combat, s: Side): number => total(c, s, (d) => d.controle);
+export const natureUltimateDelay = (c: Combat, s: Side): number =>
+  Math.max(0, total(c, s, (d) => d.ultime));
 
 // A heal received by s.
 export function natureHeal(c: Combat, s: Side, n: number): number {
