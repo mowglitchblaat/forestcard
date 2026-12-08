@@ -88,7 +88,10 @@ const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFi
 // A line's kind, folded to ASCII: the journal writes the burn 'brûlure' on a damage line and 'brulure'
 // on a status line (legacy), and the same letter may come composed (û) or decomposed (u + accent).
 // Folded, both read 'brulure', whatever the form: the scene's keys are plain ASCII.
-const kind = (v: unknown): string | null => text(v)?.normalize('NFD').replace(/[̀-ͯ]/g, '') ?? null;
+const kind = (v: unknown): string | null =>
+  text(v)
+    ?.normalize('NFD')
+    .replace(/[̀-ͯ]/g, '') ?? null;
 const side = (v: unknown): 0 | 1 | null => (v === 0 || v === 1 ? v : null);
 const pair = (v: unknown): Pair | null => {
   if (!Array.isArray(v) || v.length !== 2) return null;

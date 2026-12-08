@@ -19,8 +19,7 @@ const CARD_W = (CARD_H * 2) / 3;
 
 type Badges = { fighter: string; root: Container; icons: Map<string, Sprite> };
 
-const isGgez = (rarity: string | null): boolean =>
-  !!rarity && rarity.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes('ggez');
+const isGgez = (rarity: string | null): boolean => !!rarity && /ggez/i.test(rarity);
 
 export class CombatNatures {
   private readonly root = new Container({ label: 'natures' });
