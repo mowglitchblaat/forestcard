@@ -60,7 +60,12 @@ export function bleed(c: Combat, dst: Side, level: number, turns: number): void 
 }
 
 export function tickBleed(c: Combat, s: Side, bleedStatus: Bleed): void {
-  const n = damage(c, opponent(c, s), s, natureTick(c, s, 'saignement', bleedAmount(c, s, bleedStatus)));
+  const n = damage(
+    c,
+    opponent(c, s),
+    s,
+    natureTick(c, s, 'saignement', bleedAmount(c, s, bleedStatus)),
+  );
   emit(c, { type: 'damaged', side: id(c, s), amount: n, cause: 'bleed' });
   statusDamageMarks(c, s, 'saignement');
   if (!s.status.bleeds.includes(bleedStatus) || s.hp <= 0) return;

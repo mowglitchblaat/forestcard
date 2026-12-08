@@ -163,7 +163,12 @@ export function natureRageAtStart(c: Combat, s: Side): Flow {
   if (s.hp * 100 >= s.maxHp * seuil) return undefined;
   raged.add(s);
   const r = d.rage;
-  applyEffect(c, { type: 'rage', ragev: num(r.ragev) || 20, u: r.u || 'pct', ragetours: num(r.ragetours) || 2 }, s, s);
+  applyEffect(
+    c,
+    { type: 'rage', ragev: num(r.ragev) || 20, u: r.u || 'pct', ragetours: num(r.ragetours) || 2 },
+    s,
+    s,
+  );
   return undefined;
 }
 
@@ -237,16 +242,25 @@ export const natureTick = (c: Combat, s: Side, kind: string, n: number): number 
 
 // Turns or levels more for a status laid on s (its database key: `malediction`, `gel`).
 export const natureExtraTurns = (c: Combat, s: Side, status: string): number =>
-  Math.max(0, total(c, s, (d) => (d.tours || {})[status]));
+  Math.max(
+    0,
+    total(c, s, (d) => (d.tours || {})[status]),
+  );
 export const natureExtraLevels = (c: Combat, s: Side, status: string): number =>
-  Math.max(0, total(c, s, (d) => (d.niveaux || {})[status]));
+  Math.max(
+    0,
+    total(c, s, (d) => (d.niveaux || {})[status]),
+  );
 
 // What a purification costs s (% of its max HP, rounded), and the control points its threads give.
 export const naturePurificationCost = (c: Combat, s: Side): number =>
   Math.max(0, round((s.maxHp * total(c, s, (d) => d.purification)) / 100));
 export const natureControl = (c: Combat, s: Side): number => total(c, s, (d) => d.controle);
 export const natureUltimateDelay = (c: Combat, s: Side): number =>
-  Math.max(0, total(c, s, (d) => d.ultime));
+  Math.max(
+    0,
+    total(c, s, (d) => d.ultime),
+  );
 
 // A heal received by s.
 export function natureHeal(c: Combat, s: Side, n: number): number {

@@ -33,7 +33,10 @@ export function stormBolt(c: Combat, s: Side, chance: number, degats: number): F
   }
   if (target.hp > 0) {
     emit(c, { type: 'stormStruck', side: id(c, target) });
-    const n = Math.min(target.hp, natureHit(c, null, target, 'foudre', Math.max(0, Math.round(degats))));
+    const n = Math.min(
+      target.hp,
+      natureHit(c, null, target, 'foudre', Math.max(0, Math.round(degats))),
+    );
     target.hp -= n;
     emit(c, { type: 'damaged', side: id(c, target), amount: n, cause: 'storm' });
     if (target.hp > 0) markLightning(c, opponent(c, target), target, true);
