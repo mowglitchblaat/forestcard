@@ -16,6 +16,7 @@ import { contaminationExtra } from './contamination.ts';
 import { statusDamageMarks } from './execution.ts';
 import { mistTakes } from './mist.ts';
 import { livingWeaponTakes } from './living-weapon.ts';
+import { natureTakes, natureTick } from './nature.ts';
 
 export type Bleed = { level: number; turns: number };
 
@@ -35,6 +36,7 @@ export const bleedAmount = (c: Combat, s: Side, b: Bleed): number =>
 
 export function bleed(c: Combat, dst: Side, level: number, turns: number): void {
   if (livingWeaponTakes(c, dst, 'bleed')) return;
+  if (natureTakes(c, dst, 'bleed')) return;
   if (mistTakes(c, dst, 'bleed', (t) => bleed(c, t, level, turns))) return;
   turns += contaminationExtra(dst);
   let current = dst.status.bleeds[0];
@@ -58,7 +60,7 @@ export function bleed(c: Combat, dst: Side, level: number, turns: number): void 
 }
 
 export function tickBleed(c: Combat, s: Side, bleedStatus: Bleed): void {
-  const n = damage(c, opponent(c, s), s, bleedAmount(c, s, bleedStatus));
+  const n = damage(c, opponent(c, s), s, natureTick(c, s, 'saignement', bleedAmount(c, s, bleedStatus)));
   emit(c, { type: 'damaged', side: id(c, s), amount: n, cause: 'bleed' });
   statusDamageMarks(c, s, 'saignement');
   if (!s.status.bleeds.includes(bleedStatus) || s.hp <= 0) return;

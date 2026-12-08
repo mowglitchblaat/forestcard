@@ -93,6 +93,7 @@ import { discharge, dischargeStrike, overloadEnd } from '../mechanics/overload.t
 import { gagEnd, gagHammer } from '../mechanics/gag.ts';
 import { charmedStrike, charmEnd } from '../mechanics/charm.ts';
 import { skinContact, skinsEnd } from '../mechanics/skin.ts';
+import { natureStrike } from '../mechanics/nature.ts';
 
 type TurnStep = Step<Side>;
 
@@ -148,6 +149,7 @@ const STRIKE: StrikeStep[] = [
   summonBoostStrike, // a sacrificed creature's power, on this strike
   weaponStrike, // its weapon (mechanics/equipment.ts)
   terrainStrike, // the terrain favours this card: more damage
+  natureStrike, // the target's natures, the attacker's prey (mechanics/nature.ts)
   dischargeStrike, // the charged attack of an accumulator
   headshotStrike, // a headshot (a critical hit) comes before the block and the reductions
   criticalStrike, // else the critical chance; the updraft

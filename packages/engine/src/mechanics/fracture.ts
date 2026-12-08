@@ -16,6 +16,7 @@ import { addLevels, at, levelOf } from '../model/levels.ts';
 import { contaminationExtra } from './contamination.ts';
 import { shatter } from './frost.ts';
 import { mistTakes } from './mist.ts';
+import { natureTakes } from './nature.ts';
 
 export type Fracture = { level: number; turns: number };
 
@@ -30,6 +31,7 @@ export const fractureChance = (c: Combat, f: Fracture): number =>
 export const fractureAtqPct = (c: Combat, f: Fracture): number => at(c.levels.fractureAtq, f.level);
 
 export function fracture(c: Combat, d: Side, level: number, turns: number): void {
+  if (natureTakes(c, d, 'fracture')) return;
   if (mistTakes(c, d, 'fracture', (t) => fracture(c, t, level, turns))) return;
   if (d.status.solidTurns > 0) {
     d.status.solidTurns = 0;

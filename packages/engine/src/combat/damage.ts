@@ -22,11 +22,13 @@ import { transformOnLethal } from '../mechanics/transformation.ts';
 import { emit, id, round, type Combat } from './combat.ts';
 import type { Side } from './state.ts';
 import { scan } from './traps.ts';
+import { natureHeal } from '../mechanics/nature.ts';
 
 export function heal(c: Combat, s: Side, n: number): void {
   if (s.hp <= 0) return;
   const reduction = healReduction(c, s);
   if (reduction) n = round((n * (100 - reduction)) / 100);
+  n = natureHeal(c, s, n); // its natures heal it more, or less (mechanics/nature.ts)
   // parasitic links, both ways: a share of the heal goes to the other card (mechanics/parasite.ts)
   const parts = sharedParts(c, s, n);
   n = Math.min(n - parts.reduce((q, z) => q + z.amount, 0), s.maxHp - s.hp);

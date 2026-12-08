@@ -1,0 +1,206 @@
+// Natures (December 2026, docs/rapports/natures.md): the identity of a fighter (Machine, Bête,
+// Mort-vivant…), a small set of rules that apply by themselves in combat. A fighter has up to
+// NATURE_MAX natures (card `natures`: their keys). The author creates them in the admin
+// (rules.natures, the catalogue); NATURE_DEFAULTS gives the game's first eleven when the catalogue
+// does not name them. A card without a nature is unchanged: no step here draws a random number.
+//
+// A nature's rules (keys stay in French: they come from the database):
+//   - insensible: the statuses and effects never laid on it (`saignement`, `poison`, `brulure`,
+//     `gel`, `foudre`, `charme`, `malediction`, `fatigue`, `glas`, `execution`, `evite_mort`,
+//     `etourdissement`, `fracture`). The effect is lost, and the event `natureImmune` shows it;
+//   - sensible: % more damage (negative: less, a resistance) by kind: `brulure`, `saignement`,
+//     `poison` on each tick, `attaque` on each strike of the basic attack;
+//   - soins: % more heals received (negative: less);
+//   - esquive: points of dodge more (negative: less), within the dodge cap;
+//   - pisteur: points of its target's dodge it ignores;
+//   - proie: the nature it hunts (the cycle of rivalries): PREY_BONUS % more on each strike against
+//     a fighter of that nature.
+// Several natures add up. On a strike, the total (sensitivity, prey) is held between DAMAGE_FLOOR and
+// DAMAGE_CAP.
+//
+// The living weapon (arme_vivante) is a nature too: a card with its passive counts as having it. Its
+// immunities and its forge stay its own rule (mechanics/living-weapon.ts, mechanics/forge.ts).
+
+import type { Strike, StrikeStep } from '../combat/attack.ts';
+import { emit, id, opponent, round, type Combat } from '../combat/combat.ts';
+import type { Side } from '../combat/state.ts';
+import type { NatureImmunity } from '../events.ts';
+import type { Num } from '../model/card.ts';
+import type { NatureDef } from '../model/rules.ts';
+
+export const NATURE_MAX = 3;
+export const PREY_BONUS = 10;
+export const DAMAGE_CAP = 100;
+export const DAMAGE_FLOOR = -75;
+
+const def = (cle: string, nom: string, x: Omit<NatureDef, 'cle' | 'nom'>): NatureDef => ({
+  cle,
+  nom,
+  ...x,
+});
+
+// The first eleven natures, as decided with the author on 8 December 2026.
+export const NATURE_DEFAULTS: Record<string, NatureDef> = {
+  machine: def('machine', 'Machine', {
+    proie: 'mort_vivant',
+    insensible: ['saignement', 'poison', 'evite_mort'],
+    sensible: { explosion: 30 },
+  }),
+  bete: def('bete', 'Bête', {
+    proie: 'insecte',
+    insensible: ['charme'],
+    sensible: { poison: 20 },
+  }),
+  mort_vivant: def('mort_vivant', 'Mort-vivant', {
+    proie: 'senshi',
+    insensible: ['malediction', 'execution', 'glas'],
+    soins: -30,
+  }),
+  arme_vivante: def('arme_vivante', 'Arme vivante', { proie: 'chasseur' }),
+  dragon: def('dragon', 'Dragon', {
+    proie: 'bete',
+    insensible: ['brulure'],
+    sensible: { critique: 30 },
+  }),
+  insecte: def('insecte', 'Insecte', {
+    proie: 'sylvestre',
+    insensible: ['poison'],
+    sensible: { brulure: 30 },
+  }),
+  senshi: def('senshi', 'Senshi', {
+    proie: 'objet_anime',
+    insensible: ['charme'],
+    sensible: { poison: 30 },
+    esquive: 10,
+  }),
+  golem: def('golem', 'Golem', {
+    proie: 'machine',
+    insensible: ['fatigue'],
+    sensible: { attaque: -10, fracture: 30 },
+  }),
+  objet_anime: def('objet_anime', 'Objet animé', {
+    proie: 'arme_vivante',
+    insensible: ['charme'],
+    sensible: { saignement: -50, tranchant: 25, foudre: 20 },
+  }),
+  sylvestre: def('sylvestre', 'Esprit sylvestre', {
+    proie: 'golem',
+    soins: 20,
+    sensible: { brulure: 30 },
+  }),
+  chasseur: def('chasseur', 'Chasseur', {
+    proie: 'dragon',
+    sensible: { saignement: 30 },
+    pisteur: 10,
+  }),
+};
+
+const num = (v: Num): number => {
+  const n = +(v as number);
+  return Number.isFinite(n) ? n : 0;
+};
+
+// A nature's rules: the catalogue's, else the default ones.
+export function natureDef(c: Combat, key: string): NatureDef | null {
+  const own = (c.rules.natures || []).find((n) => n && n.cle === key);
+  return own || NATURE_DEFAULTS[key] || null;
+}
+
+// A fighter's natures (their keys), the living weapon included.
+export function naturesOf(s: Side): string[] {
+  const keys = Array.isArray(s.fighter.natures)
+    ? s.fighter.natures.filter((k): k is string => typeof k === 'string' && k !== '')
+    : [];
+  const out = [...new Set(keys)].slice(0, NATURE_MAX);
+  if (!out.includes('arme_vivante') && s.passives.some((p) => p.type === 'arme_vivante'))
+    out.push('arme_vivante');
+  return out;
+}
+
+export const hasNature = (s: Side, key: string): boolean => naturesOf(s).includes(key);
+
+const defsOf = (c: Combat, s: Side): NatureDef[] =>
+  naturesOf(s)
+    .map((k) => natureDef(c, k))
+    .filter((d): d is NatureDef => !!d);
+
+// The nature that makes s immune to `what` (the database key), or null.
+function immunityOf(c: Combat, s: Side, what: string): NatureDef | null {
+  return defsOf(c, s).find((d) => (d.insensible || []).includes(what)) || null;
+}
+
+// The event's name of each immunity, by its database key.
+const IMMUNITY: Record<string, NatureImmunity> = {
+  saignement: 'bleed',
+  poison: 'poison',
+  brulure: 'burn',
+  gel: 'frost',
+  foudre: 'lightning',
+  charme: 'charm',
+  malediction: 'curse',
+  fatigue: 'fatigue',
+  glas: 'knell',
+  execution: 'execution',
+  evite_mort: 'avoidDeath',
+  etourdissement: 'stun',
+  fracture: 'fracture',
+};
+const KEY_OF = Object.fromEntries(Object.entries(IMMUNITY).map(([k, v]) => [v, k])) as Record<
+  NatureImmunity,
+  string
+>;
+
+// Before a status or an effect reaches s: true when one of its natures is immune to it (then it is
+// lost, and the event shows it). Checked before the mist: an immune card never spends its mist.
+export function natureTakes(c: Combat, s: Side, what: NatureImmunity): boolean {
+  if (s.hp <= 0 && what !== 'avoidDeath') return false;
+  const d = immunityOf(c, s, KEY_OF[what]);
+  if (!d) return false;
+  emit(c, { type: 'natureImmune', side: id(c, s), nature: d.cle, name: d.nom || d.cle, what });
+  return true;
+}
+
+// Without an event (a check that shows nothing).
+export const natureImmune = (c: Combat, s: Side, what: NatureImmunity): boolean =>
+  !!immunityOf(c, s, KEY_OF[what]);
+
+// The sum of a value over s's natures.
+const total = (c: Combat, s: Side, pick: (d: NatureDef) => Num): number =>
+  defsOf(c, s).reduce((q, d) => q + num(pick(d)), 0);
+
+export const natureSensitivity = (c: Combat, s: Side, kind: string): number =>
+  total(c, s, (d) => (d.sensible || {})[kind]);
+
+const clampPct = (p: number): number => Math.max(DAMAGE_FLOOR, Math.min(DAMAGE_CAP, p));
+
+// The damage of one tick of a status on s (`brulure`, `saignement`, `poison`).
+export function natureTick(c: Combat, s: Side, kind: string, n: number): number {
+  const p = natureSensitivity(c, s, kind);
+  return p ? Math.max(0, round((n * (100 + clampPct(p))) / 100)) : n;
+}
+
+// A heal received by s.
+export function natureHeal(c: Combat, s: Side, n: number): number {
+  const p = total(c, s, (d) => d.soins);
+  return p ? Math.max(0, round((n * (100 + clampPct(p))) / 100)) : n;
+}
+
+// The dodge points of s's natures, less those its opponent's natures ignore (the hunter's tracking).
+export const natureDodge = (c: Combat, s: Side): number =>
+  total(c, s, (d) => d.esquive) - total(c, opponent(c, s), (d) => d.pisteur);
+
+// How many of a's natures hunt one of d's natures (the cycle of rivalries).
+function preys(c: Combat, a: Side, d: Side): number {
+  const theirs = naturesOf(d);
+  return defsOf(c, a).filter((x) => !!x.proie && theirs.includes(x.proie)).length;
+}
+
+// Each strike of the basic attack: the target's sensitivity to it and the attacker's prey bonus.
+export const natureStrike: StrikeStep = (c: Combat, { a, d }, st: Strike) => {
+  if (st.n <= 0) return undefined;
+  const prey = preys(c, a, d);
+  const p = natureSensitivity(c, d, 'attaque') + prey * PREY_BONUS;
+  if (!p) return undefined;
+  st.n = Math.max(0, round((st.n * (100 + clampPct(p))) / 100));
+  return undefined;
+};

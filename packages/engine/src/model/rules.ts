@@ -1,7 +1,7 @@
 // Combat rules. Keys stay in French: the edge function passes them and the result echoes them
 // (`regles`), so they are part of the contract.
 
-import type { Card } from './card.ts';
+import type { Card, Num } from './card.ts';
 import type { StatusLevels } from './levels.ts';
 
 export type Rules = {
@@ -30,6 +30,21 @@ export type Rules = {
   // equipment effect naming one (`objet`) takes its values from here (mechanics/equipment.ts); the
   // creation forge draws among the active ones. Absent: the effect's own values.
   arsenal?: ArsenalItem[];
+  // The natures' catalogue (mechanics/nature.ts): each nature created in the admin, with its rules.
+  // A nature it does not name takes its default rules (NATURE_DEFAULTS).
+  natures?: NatureDef[];
+};
+
+// A nature of the catalogue (mechanics/nature.ts, its rules).
+export type NatureDef = {
+  cle: string;
+  nom?: string | null;
+  proie?: string | null; // the nature it hunts (the cycle of rivalries)
+  insensible?: string[] | null;
+  sensible?: Record<string, Num> | null; // % more damage by kind (negative: a resistance)
+  soins?: Num; // % more heals received
+  esquive?: Num; // dodge points
+  pisteur?: Num; // dodge points of its target it ignores
 };
 
 export type ArsenalItem = {

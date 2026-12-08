@@ -10,6 +10,7 @@ import type { Side } from '../combat/state.ts';
 import { frostDodgeMalus } from './frost.ts';
 import { gagOnDodge } from './gag.ts';
 import { terrainDodge } from './terrain.ts';
+import { natureDodge } from './nature.ts';
 
 // Its part of a card's status (combat/state.ts).
 export type DodgeState = {
@@ -23,7 +24,8 @@ const dodgeChance = (c: Combat, d: Side): number =>
     c.rules.plafondEsquive,
     d.passives.filter((p) => p.type === 'esquive').reduce((q, p) => q + (p.chance || 0), 0) +
       d.status.dodgeBonus +
-      terrainDodge(c, d) - // the sakura garden (mechanics/terrain.ts)
+      terrainDodge(c, d) + // the sakura garden (mechanics/terrain.ts)
+      natureDodge(c, d) - // its natures, and its hunter's tracking (mechanics/nature.ts)
       frostDodgeMalus(c, d), // a frozen card dodges less
   );
 

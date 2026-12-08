@@ -17,6 +17,7 @@ import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
 import type { Side } from '../combat/state.ts';
 import { scan } from '../combat/traps.ts';
 import type { EffectData } from '../model/card.ts';
+import { natureImmune, natureTakes } from './nature.ts';
 import { purify } from './purification.ts';
 
 // Its part of a card's status (combat/state.ts).
@@ -65,8 +66,11 @@ export function avoidDeath(c: Combat, dst: Side): (() => void) | null {
       ? magicEffect
       : (magicEffect.briques || []).find((b) => (b as EffectData).type === 'mort_evitee') || null
     : null;
+  // A nature without avoid-death (the Machine, mechanics/nature.ts): every source is lost.
+  const barred = natureImmune(c, dst, 'avoidDeath');
   if (
     avoid &&
+    !barred &&
     !dst.status.magicAvoidDeathUsed &&
     (avoid.cond === 'aucune' ||
       (avoid.cond === 'pv_max'
@@ -79,7 +83,7 @@ export function avoidDeath(c: Combat, dst: Side): (() => void) | null {
       purify(c, dst);
     };
   }
-  if (dst.status.avoidDeathCharges > 0) {
+  if (dst.status.avoidDeathCharges > 0 && !barred) {
     dst.status.avoidDeathCharges--;
     return () => {
       emit(c, { type: 'deathAvoided', side: id(c, dst), source: 'passive' });
@@ -91,7 +95,7 @@ export function avoidDeath(c: Combat, dst: Side): (() => void) | null {
   // Killed while its trap resolved (a counter-trap's missiles): the trap saves nothing, its held
   // lines still show after the damage line (combat/damage.ts).
   if (dst.hp <= 0) return () => releaseNow(c, captured);
-  if (dst.status.avoidDeathCharges > 0) {
+  if (dst.status.avoidDeathCharges > 0 && !barred) {
     dst.status.avoidDeathCharges--;
     return () => {
       releaseNow(c, captured);
@@ -100,6 +104,11 @@ export function avoidDeath(c: Combat, dst: Side): (() => void) | null {
     };
   }
   releaseAsTheyWere(c, captured);
+  // Barred by its nature: what would have saved it is lost, and shows it.
+  if (barred && (avoid || dst.status.avoidDeathCharges > 0)) {
+    dst.status.avoidDeathCharges = 0;
+    natureTakes(c, dst, 'avoidDeath');
+  }
   return null;
 }
 

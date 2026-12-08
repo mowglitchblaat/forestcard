@@ -24,6 +24,7 @@ import type { Side } from '../combat/state.ts';
 import type { EffectData } from '../model/card.ts';
 import { contaminationExtra } from './contamination.ts';
 import { mistTakes } from './mist.ts';
+import { natureTakes } from './nature.ts';
 
 // The highest share of its damage a charmed card still deals, in %.
 export const CHARM_MAX = 65;
@@ -37,6 +38,7 @@ export const charmState = (): CharmState => ({ charm: null });
 const turnsOf = (e: EffectData): number => Math.max(1, parseInt(String(e.tours), 10) || 2);
 
 export function charm(c: Combat, d: Side, turnsIn: number): void {
+  if (natureTakes(c, d, 'charm')) return;
   if (mistTakes(c, d, 'charm', (t) => charm(c, t, turnsIn))) return;
   const turns = turnsIn + contaminationExtra(d);
   const now = d.status.charm;

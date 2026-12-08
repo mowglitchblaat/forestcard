@@ -27,6 +27,7 @@ import { thaw } from './frost.ts';
 import { mistTakes } from './mist.ts';
 import { livingWeaponTakes } from './living-weapon.ts';
 import { leechTick } from './venom.ts';
+import { natureTakes, natureTick } from './nature.ts';
 
 // kind is the legacy label, printed as is in the journal: 'poison' or 'brûlure'.
 export type DamageOverTime = { kind: string; level: number; turns: number };
@@ -58,6 +59,7 @@ export function damageOverTime(
   turns: number,
 ): void {
   if (livingWeaponTakes(c, M, isPoison(kind) ? 'poison' : 'burn')) return;
+  if (natureTakes(c, M, isPoison(kind) ? 'poison' : 'burn')) return;
   if (
     mistTakes(c, M, isPoison(kind) ? 'poison' : 'burn', (t) =>
       damageOverTime(c, t, kind, level, turns),
@@ -95,7 +97,8 @@ export function damageOverTime(
 }
 
 export function tickDot(c: Combat, s: Side, dot: DamageOverTime): void {
-  const n = damage(c, opponent(c, s), s, dotAmount(c, s, dot));
+  const kind = isPoison(dot.kind) ? 'poison' : 'brulure';
+  const n = damage(c, opponent(c, s), s, natureTick(c, s, kind, dotAmount(c, s, dot)));
   emit(c, {
     type: 'damaged',
     side: id(c, s),

@@ -98,6 +98,22 @@ export type ScalingKind = 'fauche' | 'laser';
 // A status a living weapon is immune to (mechanics/living-weapon.ts).
 export type LivingWeaponImmunity = 'bleed' | 'poison' | 'frost' | 'lightning';
 
+// What a fighter's nature keeps off it (mechanics/nature.ts).
+export type NatureImmunity =
+  | 'bleed'
+  | 'poison'
+  | 'burn'
+  | 'frost'
+  | 'lightning'
+  | 'charm'
+  | 'curse'
+  | 'fatigue'
+  | 'knell'
+  | 'execution'
+  | 'avoidDeath'
+  | 'stun'
+  | 'fracture';
+
 // A status removed by a purification, or moved away by a swallow (legacy keys, shown as such).
 export type DispelledStatus =
   | 'poison'
@@ -384,6 +400,8 @@ export type DomainEvent =
   // (forged: false, it is at its forge max: the burn does nothing).
   | { type: 'livingWeaponImmune'; side: SideIndex; status: LivingWeaponImmunity }
   | { type: 'livingWeaponBurned'; side: SideIndex; forged: boolean }
+  // A fighter's nature keeps a status or an effect off it: lost (mechanics/nature.ts).
+  | { type: 'natureImmune'; side: SideIndex; nature: string; name: string; what: NatureImmunity }
   // Scythe and laser (mechanics/scaling-strikes.ts): side strikes target; bonus: damage added; pct:
   // the target's missing HP (scythe) or HP left (laser), in % of its max HP; active: the effect (a
   // strike apart), else a strike of an attack.

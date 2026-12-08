@@ -10,6 +10,7 @@ import type {
   CombatView,
   DomainEvent,
   LivingWeaponImmunity,
+  NatureImmunity,
   MistedStatus,
   ProgrammedDraw,
   ProgrammedTrigger,
@@ -220,6 +221,22 @@ const LIVING_WEAPON_ART: Record<LivingWeaponImmunity, string> = {
   poison: 'le poison',
   frost: 'le gel',
   lightning: 'la marque de foudre',
+};
+
+const NATURE_ART: Record<NatureImmunity, string> = {
+  bleed: 'le saignement ne prend pas',
+  poison: 'le poison ne prend pas',
+  burn: 'la brûlure ne prend pas',
+  frost: 'le gel ne prend pas',
+  lightning: 'la marque de foudre ne prend pas',
+  charm: 'le charme ne prend pas',
+  curse: 'la malédiction ne prend pas',
+  fatigue: 'la fatigue ne prend pas',
+  knell: 'le Glas ne sonne pas pour lui',
+  execution: "la marque d'exécution ne prend pas",
+  avoidDeath: "« évite la mort » ne peut rien pour lui",
+  stun: "l'étourdissement ne prend pas",
+  fracture: 'la fracture ne prend pas',
 };
 
 // Explosion mark, written as an escape: the source stays emoji-free.
@@ -829,6 +846,12 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
         t: 'statut',
         txt: `${name(e.side)} est une arme vivante : ${LIVING_WEAPON_ART[e.status]} ne prend pas !`,
         o: { c: e.side, k: 'arme_immunite', s: e.status },
+      };
+    case 'natureImmune':
+      return {
+        t: 'statut',
+        txt: `${name(e.side)} est de nature ${e.name} : ${NATURE_ART[e.what]} !`,
+        o: { c: e.side, k: 'nature_immunite', s: e.what, n: e.nature },
       };
     case 'livingWeaponBurned':
       return {
