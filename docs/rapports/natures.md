@@ -77,6 +77,13 @@ Répartition, pour l'équilibre :
 
 Dans l'encyclopédie, chaque nature affiche ses règles, **qui la chasse** et **qui lui résiste**.
 
+### Valeurs et cumul (décidé le 8 décembre 2026)
+
+- **Une valeur par type** : chaque « sensible à » et chaque « résistant à » a sa propre valeur selon ce qui frappe (brûlure, saignement, poison, explosions, foudre…). Admin > Réglages > Natures donne une **valeur par défaut par type**, qu'une nature peut remplacer sur sa propre ligne.
+- Pour un statut, la sensibilité peut prendre l'une de ces formes **[à trancher par type]** : +X % aux dégâts de chaque tic, +1 niveau à la pose, ou +X tours de durée.
+- **Cumul** : sensibilité, bourreau et résistance **s'additionnent** (règle déjà en place pour les % qui viennent de plusieurs sources). Exemple : Machine sensible aux explosions (+30 %), frappée par un bourreau de Machines (+25 %) qui lui résiste aussi (−20 %) : +35 %.
+- **Plafond** du total : +100 % ; **plancher** : −75 % (une résistance n'est jamais une immunité). Les deux sont réglables dans l'admin.
+
 ## La pastille
 
 - Dessinée **par le code par-dessus la carte**, jamais dans l'image : rien à refaire si la nature change, et elle suit la transformation.
