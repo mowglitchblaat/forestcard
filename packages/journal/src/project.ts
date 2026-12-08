@@ -234,7 +234,7 @@ const NATURE_ART: Record<NatureImmunity, string> = {
   fatigue: 'la fatigue ne prend pas',
   knell: 'le Glas ne sonne pas pour lui',
   execution: "la marque d'exécution ne prend pas",
-  avoidDeath: "« évite la mort » ne peut rien pour lui",
+  avoidDeath: '« évite la mort » ne peut rien pour lui',
   stun: "l'étourdissement ne prend pas",
   fracture: 'la fracture ne prend pas',
 };
