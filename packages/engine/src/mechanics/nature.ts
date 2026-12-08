@@ -26,7 +26,8 @@
 //   - ultime: rounds more before its ultimates fire (apres_tours) and between two uses (the Golem);
 //   - proie: the nature it hunts (the cycle of rivalries): PREY_BONUS % more on each strike against
 //     a fighter of that nature.
-// Several natures add up. On a strike, the total (sensitivity, prey) is held between DAMAGE_FLOOR and
+// Several natures add up. Passives `bourreau` (+`val` % against a `nature`) and `resistance_nature`
+// (−`val` % from the cards of a `nature`) add to the strikes and to what natureHit reads with a dealer. On a strike, the total (sensitivity, prey) is held between DAMAGE_FLOOR and
 // DAMAGE_CAP.
 //
 // The living weapon (arme_vivante) is a nature too: a card with its passive counts as having it. Its
@@ -224,7 +225,9 @@ const clampPct = (p: number): number => Math.max(DAMAGE_FLOOR, Math.min(DAMAGE_C
 
 // Damage of a kind dealt by src (null: no dealer) to dst: dst's sensitivity, src's bonus.
 export function natureHit(c: Combat, src: Side | null, dst: Side, kind: string, n: number): number {
-  const p = natureSensitivity(c, dst, kind) + (src ? total(c, src, (d) => (d.bonus || {})[kind]) : 0);
+  const p =
+    natureSensitivity(c, dst, kind) +
+    (src ? total(c, src, (d) => (d.bonus || {})[kind]) + huntPct(src, dst) : 0);
   return p ? Math.max(0, round((n * (100 + clampPct(p))) / 100)) : n;
 }
 
@@ -255,6 +258,20 @@ export function natureHeal(c: Combat, s: Side, n: number): number {
 export const natureDodge = (c: Combat, s: Side): number =>
   total(c, s, (d) => d.esquive) - total(c, opponent(c, s), (d) => d.pisteur);
 
+// The executioners and resistances (passives `bourreau`, `resistance_nature`: `nature`, `val` %):
+// src's % more against dst's natures, less dst's % of resistance against src's natures.
+function huntPct(src: Side, dst: Side): number {
+  const theirs = naturesOf(dst);
+  const mine = naturesOf(src);
+  const more = src.passives
+    .filter((p) => p.type === 'bourreau')
+    .reduce((q, p) => q + (theirs.includes(String(p.nature)) ? num(p.val) : 0), 0);
+  const less = dst.passives
+    .filter((p) => p.type === 'resistance_nature')
+    .reduce((q, p) => q + (mine.includes(String(p.nature)) ? num(p.val) : 0), 0);
+  return more - less;
+}
+
 // How many of a's natures hunt one of d's natures (the cycle of rivalries).
 function preys(c: Combat, a: Side, d: Side): number {
   const theirs = naturesOf(d);
@@ -268,7 +285,8 @@ export const natureStrike: StrikeStep = (c: Combat, { a, d }, st: Strike) => {
   const p =
     natureSensitivity(c, d, 'attaque') +
     (st.crit ? natureSensitivity(c, d, 'critique') : 0) +
-    prey * PREY_BONUS;
+    prey * PREY_BONUS +
+    huntPct(a, d);
   if (!p) return undefined;
   st.n = Math.max(0, round((st.n * (100 + clampPct(p))) / 100));
   return undefined;

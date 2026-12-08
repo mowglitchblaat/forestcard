@@ -16,6 +16,7 @@ export type EffectData = {
   type?: string;
   briques?: (EffectData | null)[];
   terrain?: string; // the terrain an effect or a passive invokes (mechanics/terrain.ts)
+  nature?: string; // the nature an executioner or a resistance aims at (mechanics/nature.ts)
 
   // Targeting: `cible` for stat and swap effects, `ciblem` for statuses ("soi" | "adversaire").
   cible?: string;

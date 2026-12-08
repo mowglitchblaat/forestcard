@@ -2981,3 +2981,12 @@ test('nature Golem : son ultime part un tour plus tard (lenteur)', () => {
   assert.equal(pv([]), 100000 - 500, 'au tour 2');
   assert.equal(pv(['golem']), 100000, 'pas encore au tour 2');
 });
+
+test('bourreau et résistance (passifs) : contre une nature, s\'additionnent au reste', () => {
+  const pv = (pa, pb, nb) => combat([C('A', 100, SOLIDE, { passif: pa })], [C('B', 0, 100000, { natures: nb, passif: pb })], { regles: { maxTours: 1, maxProlong: 0 } }).journal.at(-1).pv[1];
+  assert.equal(100000 - pv({ type: 'bourreau', nature: 'machine', val: 30 }, null, ['machine']), 130);
+  assert.equal(100000 - pv({ type: 'bourreau', nature: 'machine', val: 30 }, null, ['bete']), 100, 'pas la bonne nature');
+  assert.equal(100000 - pv({ type: 'bourreau', nature: 'golem', val: 30 }, null, ['golem']), 120, '+30 % et −10 % du Golem');
+  const r = combat([C('A', 100, SOLIDE, { natures: ['dragon'] })], [C('B', 0, 100000, { passif: { type: 'resistance_nature', nature: 'dragon', val: 40 } })], { regles: { maxTours: 1, maxProlong: 0 } });
+  assert.equal(100000 - r.journal.at(-1).pv[1], 60);
+});

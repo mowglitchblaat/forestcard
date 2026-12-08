@@ -11,6 +11,7 @@ export const GROUPS = [
   'Contrôle',
   'Invocations et transformations',
   'Équipement',
+  'Natures',
   'Terrain, forge et programmation',
   'Déclenché par l’adversaire',
   'Déclenché par le propriétaire',
@@ -35,6 +36,8 @@ const BY_KEY: Readonly<Record<string, Group>> = {
   forge: 'Terrain, forge et programmation',
   forge_creation: 'Terrain, forge et programmation',
   arme_vivante: 'Terrain, forge et programmation',
+  bourreau: 'Natures',
+  resistance_nature: 'Natures',
   programmation: 'Terrain, forge et programmation',
   // control
   fils: 'Contrôle',

@@ -103,6 +103,21 @@ function sacrificeTxt(e: EffectData): string {
         : `soigne ${v} PV`;
   return `Sacrifie sa dernière créature invoquée : ${gain}`;
 }
+
+// The game's first natures (engine mechanics/nature.ts, NATURE_DEFAULTS), by key.
+export const NATURE_NAME: Record<string, string> = {
+  machine: 'Machine',
+  bete: 'Bête',
+  mort_vivant: 'Mort-vivant',
+  arme_vivante: 'Arme vivante',
+  dragon: 'Dragon',
+  insecte: 'Insecte',
+  senshi: 'Senshi',
+  golem: 'Golem',
+  objet_anime: 'Objet animé',
+  sylvestre: 'Esprit sylvestre',
+  chasseur: 'Chasseur',
+};
 export * from './categories.ts';
 // The default status levels (engine model/levels.ts), for the admin's level table.
 export { DEFAULT_LEVELS } from '@forestcard/engine';
@@ -522,6 +537,10 @@ const PASSIVE_TEXT: Record<PassiveType, (p: Fx, x: PassiveContext) => string> = 
   fauche: (p) =>
     `Fauche : ${scalingChance(p)} % de chances, à chaque coup, de déchirer la cible : ${scytheBonus(p)}`,
   laser: (p) => `Tir laser : ${scalingChance(p)} % de chances, à chaque coup : ${laserBonus(p)}`,
+  bourreau: (p) =>
+    `Bourreau : +${nz(p.val)} % de dégâts contre les cartes de nature ${NATURE_NAME[String(p.nature)] ?? String(p.nature || '?')}`,
+  resistance_nature: (p) =>
+    `Résistance : −${nz(p.val)} % de dégâts reçus des cartes de nature ${NATURE_NAME[String(p.nature)] ?? String(p.nature || '?')}`,
   arme_vivante: () =>
     "Arme vivante : chaque forge de son combattant a 50 % de chances d'être double, 6 forges max au lieu de 3 ; la brûlure la forge au lieu de la brûler (sans effet à 6 forges) ; insensible au saignement, au poison, au gel et à la foudre",
   reconstruction: () =>
