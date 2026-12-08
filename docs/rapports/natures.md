@@ -96,6 +96,8 @@ Chaque nature a **une proie** (+10 % de dégâts contre elle, réglable) et **un
 12. Arme vivante > Chasseur (l'arme maudite se retourne contre celui qui la manie)
 13. Chasseur > Dragon (le tueur de dragons)
 
+Sur le site, l'encyclopédie (Natures) montre ce cycle en roue animée : une flèche va de chaque chasseur à sa proie ; survoler une nature éclaire ce qu'elle chasse (vert), qui la chasse (rouge), et liste ses bourreaux et les cartes qui lui résistent.
+
 Ajouter une nature : dans l'admin, « Insérer dans le cycle après… » refait les deux liens (un seul lien existant change) ; une vue montre la roue entière et signale une nature sans proie ou sans prédateur. Une nature peut aussi rester hors du cycle.
 
 ## Bourreaux et résistances
