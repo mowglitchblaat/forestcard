@@ -47,6 +47,7 @@ Une **nature** est l'identité d'un combattant : Machine, Bête, Mort-vivant… 
 - **Ne peut pas être maudit.**
 - **Toute purification lui inflige 5 % de ses PV max**, qu'elle vienne de l'adversaire ou de lui-même (c'est pour cela qu'« évite la mort » ne purifie plus). 5 % et non plus : la Transcendance purifie à chaque coup.
 - **Ne peut pas être exécuté ni recevoir le Glas.** Les marques d'exécution ne sont pas posées du tout.
+- **Chair morte** : soins reçus −30 % (régénération et vol de vie compris).
 
 ### ⚙️ Arme vivante
 Le passif `arme_vivante` devient une nature :
@@ -67,7 +68,7 @@ Règle d'équilibre : autant d'avantages que de défauts, environ 2 pour 2. Le s
 | 🐉 Dragon | insensible à la brûlure ; souffles +25 % | gel : un niveau de plus à la pose ; critiques et Headshot +30 % |
 | 🐛 Insecte | insensible au poison ; 15 % de chances d'empoisonner à l'attaque | brûlure +30 % par tic ; gel : un niveau de plus à la pose |
 | 🥷 Senshi, « guerrier » (ninjas et samouraïs réunis) | +10 points d'esquive (plafond d'esquive inchangé) ; ne peut pas être charmé | poison +30 % par tic ; orgueil : contres et blocage avec riposte +20 % contre lui |
-| 🪨 Golem | insensible à la fatigue ; −10 % de dégâts de l'attaque de base | fracture +30 % ; **[à trancher]** une 2e faiblesse (pas d'esquive en moins : il n'en a pas de base, ça annulerait les cartes et terrains d'esquive) |
+| 🪨 Golem | insensible à la fatigue ; −10 % de dégâts de l'attaque de base | fracture +30 % ; lenteur : son ultime se recharge 1 tour plus tard (pas d'esquive en moins : il n'en a pas de base, ça annulerait les cartes et terrains d'esquive) |
 | 🎭 Objet animé (marionnettes, poupées, statues, armures hantées…) | ne peut pas être charmé ; saignement −50 % par tic (pas une immunité) | coups tranchants +25 % (Cisaillement, Fauche, Tranchant) ; foudre +20 % (surcharge) |
 | 🌿 Esprit sylvestre | soins reçus +20 % (sa DA a déjà beaucoup de régénération) | brûlure +30 % par tic |
 | 🏹 Chasseur (tout personnage qui traque les monstres, pas seulement la collection) | pisteur : ignore 10 points d'esquive de sa cible ; préparé : pièges adverses −20 % | humain : saignement +30 % par tic ; proie des ténèbres : la malédiction dure 1 tour de plus sur lui |
