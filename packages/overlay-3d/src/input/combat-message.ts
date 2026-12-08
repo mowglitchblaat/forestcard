@@ -24,6 +24,7 @@ export type CombatPlayer = {
   pseudo: string;
   back: string | null; // the image of the card back they chose (dos_cartes.image)
   fighter: CardRef;
+  natures?: readonly string[]; // its fighter's natures, their keys (scenes/natures.ts)
   magic: CardRef | null; // null: an empty slot
   trap: CardRef | null;
   // The enriched message (the edge adds them): each card whole, as the booster's enriched message
@@ -128,6 +129,9 @@ function readPlayer(p: unknown): CombatPlayer | null {
     pseudo: text(p['pseudo']) ?? '?',
     back: text(p['dos']),
     fighter,
+    natures: Array.isArray(p['natures'])
+      ? (p['natures'] as unknown[]).filter((k): k is string => typeof k === 'string')
+      : [],
     magic: ref(p['magie'], p['magieImg'], ids[1], 'magie'),
     trap: ref(p['piege'], p['piegeImg'], ids[2], 'piege'),
     cards: readCards(p['cartes']),

@@ -21,6 +21,11 @@ import type {
   StatusKind,
 } from '@forestcard/engine';
 
+// A fighter's natures for the players of a line: their keys, absent when it has none.
+const natureField = (v: unknown): { natures?: string[] } => {
+  const keys = Array.isArray(v) ? v.filter((k): k is string => typeof k === 'string' && !!k) : [];
+  return keys.length ? { natures: keys.slice(0, 3) } : {};
+};
 // The terrains (packages/engine/src/mechanics/terrain.ts): their name, and their rule in one line.
 const TERRAIN_NAMES = {
   orage: "l'Orage",
@@ -421,6 +426,8 @@ export function project(event: DomainEvent, view: CombatView): JournalLine | nul
       magieImg: s.magic.image || null,
       piegeImg: s.trap.image || null,
       ids: [s.fighter.id, s.magic.id, s.trap.id],
+      // its fighter's natures (mechanics/nature.ts), only when it has some: the overlay's badges
+      ...natureField(s.fighter.natures),
     }));
 
   const line = toLine(event, { name, pseudo, at, players });
