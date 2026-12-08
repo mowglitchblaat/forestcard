@@ -7,7 +7,7 @@
 import { Container, Sprite, Text, type Texture } from 'pixi.js';
 import { COMBAT } from '../config/combat.ts';
 import { glowTexture } from '../engine/textures.ts';
-import { detach, tween } from '../engine/time.ts';
+import { detach, every, tween } from '../engine/time.ts';
 import type { CombatLine } from '../input/combat-message.ts';
 
 // A texture's key is its address on the site (assets/cadres).
@@ -35,6 +35,12 @@ export class CombatNatures {
     this.resolution = o.resolution;
     this.textures = o.textures;
     o.parent.addChild(this.root);
+    // the cards' layer is made when the combat deals them, after this scene: the icons stay above
+    // whatever is added after them (cards, a new fighter of a relay)
+    every(this.root, () => {
+      const p = this.root.parent;
+      if (p && p.children[p.children.length - 1] !== this.root) p.addChild(this.root);
+    });
   }
 
   line(l: CombatLine): void {
