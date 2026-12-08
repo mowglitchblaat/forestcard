@@ -227,6 +227,8 @@ const PASSIVE_LABELS: Record<PassiveType, (p: Fx) => string> = {
   invocation: () => 'Invocation',
   equipement: (p) => (p.emplacement === 'protection' ? 'Protection' : 'Arme'),
   arme_vivante: () => 'Arme vivante',
+  bourreau: () => 'Bourreau',
+  resistance_nature: () => 'Résistance',
   reconstruction: () => 'Reconstruction',
   visee_maintenue: () => 'Visée maintenue',
 };

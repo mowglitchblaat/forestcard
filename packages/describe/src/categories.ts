@@ -155,6 +155,8 @@ const CATEGORY_OF: Record<string, string> = {
   forge_creation: 'forge',
   miroir_magie: 'cartes',
   arme_vivante: 'forge',
+  bourreau: 'degats',
+  resistance_nature: 'defense',
   fauche: 'fauche',
   laser: 'laser',
   fils: 'fils',

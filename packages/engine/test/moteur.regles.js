@@ -2867,3 +2867,138 @@ test('forge de création : tirage à parts égales entre ce qu\'elle peut forger
   }
   assert.ok(magie > 70 && equip > 70, `magie ${magie}, équipement ${equip}`);
 });
+
+// ================= Natures (décembre 2026, docs/rapports/natures.md) =================
+const SAIGNE = { type: 'saignement', chance: 100, niveau: 1, tours: 3 };
+const imm = (r, c, s) => lignes(r, e => e.k === 'nature_immunite' && e.c === c && e.s === s);
+
+test('nature Machine : le saignement ne prend pas (perdu, montré)', () => {
+  const r = combat([C('A', 5, SOLIDE, { passif: SAIGNE })], [C('B', 1, SOLIDE, { natures: ['machine'] })], { regles: { maxTours: 3, maxProlong: 0 } });
+  assert.ok(imm(r, 1, 'bleed').length >= 1);
+  assert.equal(lignes(r, e => e.t === 'statut' && /saigne/i.test(e.txt) && e.k !== 'nature_immunite').length, 0);
+});
+
+test('nature Machine : « évite la mort » (magie) ne la sauve pas', () => {
+  const r = combat([C('A', 500, SOLIDE)], [C('B', 1, 100, { natures: ['machine'] }), MAG('m', { type: 'mort_evitee', cond: 'aucune' })], { regles: { maxTours: 3, maxProlong: 0 } });
+  assert.equal(r.gagnant, 0);
+  assert.equal(lignes(r, e => e.t === 'protege').length, 0);
+  assert.ok(imm(r, 1, 'avoidDeath').length === 1);
+});
+
+test('sans nature : « évite la mort » (magie) sauve toujours', () => {
+  const r = combat([C('A', 500, SOLIDE)], [C('B', 1, 100), MAG('m', { type: 'mort_evitee', cond: 'aucune' })], { regles: { maxTours: 3, maxProlong: 0 } });
+  assert.equal(lignes(r, e => e.t === 'protege').length, 1);
+});
+
+test('nature Bête : le charme ne prend pas', () => {
+  const r = combat([C('A', 5, SOLIDE, { passif: { type: 'charme', chance: 100, tours: 2 } })], [C('B', 1, SOLIDE, { natures: ['bete'] })], { regles: { maxTours: 2, maxProlong: 0 } });
+  assert.ok(imm(r, 1, 'charm').length >= 1);
+});
+
+test('nature Mort-vivant : pas de marque d\'exécution, soins reçus −30 %', () => {
+  const r = combat([C('A', 5, SOLIDE, { passif: { type: 'execution', chance: 100, seuilexec: 15 } })], [C('B', 1, SOLIDE, { natures: ['mort_vivant'] })], { regles: { maxTours: 2, maxProlong: 0 } });
+  assert.ok(imm(r, 1, 'execution').length >= 1);
+  assert.equal(lignes(r, e => e.k === 'marque' && e.c === 1).length, 0);
+  const pv = (natures) => combat([C('A', 100, SOLIDE)], [C('B', 1, 1000, { natures, passif: { type: 'soin_tour', val: 100, u: 'pts' } })], { regles: { maxTours: 3, maxProlong: 0 } }).journal.at(-1).pv[1];
+  assert.ok(pv(['mort_vivant']) < pv([]), 'moins soigné');
+});
+
+test('nature Insecte : la brûlure fait +30 % à chaque tic', () => {
+  const brule = { type: 'brulure', chance: 100, niveau: 1, tours: 5 };
+  const pv = (natures) => combat([C('A', 1, SOLIDE, { passif: brule })], [C('B', 0, 10000, { natures })], { regles: { maxTours: 3, maxProlong: 0 } }).journal.at(-1).pv[1];
+  assert.ok(10000 - pv(['insecte']) > 10000 - pv([]), 'plus de dégâts');
+});
+
+test('nature Golem : −10 % sur l\'attaque de base ; proie : +10 % (Chasseur sur Dragon)', () => {
+  const pv = (attaquant, cible) => combat([C('A', 100, SOLIDE, { natures: attaquant })], [C('B', 0, 100000, { natures: cible })], { regles: { maxTours: 1, maxProlong: 0 } }).journal.at(-1).pv[1];
+  assert.equal(100000 - pv([], ['golem']), 90);
+  assert.equal(100000 - pv(['chasseur'], ['dragon']), 110);
+  assert.equal(100000 - pv([], []), 100);
+});
+
+test('nature : le catalogue de l\'admin remplace les règles par défaut', () => {
+  const r = combat([C('A', 5, SOLIDE, { passif: SAIGNE })], [C('B', 1, SOLIDE, { natures: ['machine'] })], { regles: { maxTours: 2, maxProlong: 0, natures: [{ cle: 'machine', nom: 'Machine', insensible: [] }] } });
+  assert.equal(imm(r, 1, 'bleed').length, 0);
+});
+
+test('nature Arme vivante : la clé seule suffit, comme le passif (même texte qu\'avant)', () => {
+  const r = combat([C('A', 5, SOLIDE, { passif: SAIGNE })], [C('B', 1, SOLIDE, { natures: ['arme_vivante'] })], { regles: { maxTours: 2, maxProlong: 0 } });
+  assert.ok(lignes(r, e => e.k === 'arme_immunite' && e.c === 1).length >= 1);
+});
+
+test('évite la mort ne purifie plus (décembre 2026) : le poison reste', () => {
+  const poison = { type: 'poison', chance: 100, niveau: 1, tours: 9 };
+  const r = combat([C('A', 150, SOLIDE, { passif: poison })], [C('B', 1, 200, { passif: { type: 'evite_mort' } })], { regles: { maxTours: 5, maxProlong: 0 } });
+  const i = r.journal.findIndex(e => e.t === 'protege');
+  assert.ok(i > 0, 'protégée');
+  assert.ok(r.journal.slice(0, i).some(e => e.k === 'poison'), 'empoisonnée avant');
+  assert.ok(r.journal.slice(i).some(e => e.t === 'degats' && e.k === 'poison' && e.c === 1), 'le poison continue après');
+});
+
+test('nature Dragon : ses souffles font +25 %', () => {
+  const souffle = (natures) => {
+    const r = combat([C('a', 10, SOLIDE, { natures }), MAG('Souffle', { type: 'souffle', val: 100 })], [C('b', 1, SOLIDE)], { regles: { maxTours: 1, maxProlong: 0 } });
+    return lignes(r, e => e.t === 'degats' && e.c === 1 && /souffle/i.test(e.txt)).map(e => e.n)[0];
+  };
+  assert.equal(souffle([]), 100);
+  assert.equal(souffle(['dragon']), 125);
+});
+
+test('nature Mort-vivant : toute purification le blesse (5 % de ses PV max), la sienne comprise', () => {
+  const r = combat([C('A', 1, SOLIDE, { passif: { type: 'poison', chance: 100, niveau: 1, tours: 5 } })], [C('B', 1, 1000, { natures: ['mort_vivant'], passif: { type: 'purification', every: 1 } })], { regles: { maxTours: 2, maxProlong: 0 } });
+  const blesse = lignes(r, e => e.k === 'purification' && e.t === 'degats' && e.c === 1);
+  assert.ok(blesse.length >= 1);
+  assert.equal(blesse[0].n, 50);
+});
+
+test('nature Chasseur : la malédiction dure 1 tour de plus', () => {
+  const maudit = (natures) => combat([C('a', 5, SOLIDE, { passif: { type: 'malediction', chance: 100, val: 3, tours: 2 } })], [C('b', 1, SOLIDE, { natures })], { regles: { maxTours: 1, maxProlong: 0 } });
+  const tours = (r) => lignes(r, e => e.c === 1 && /maudit/i.test(e.txt || '')).map(e => e.txt)[0] || '';
+  assert.match(tours(maudit([])), /2 tours/);
+  assert.match(tours(maudit(['chasseur'])), /3 tours/);
+});
+
+test('nature Insecte : 15 % de chances d\'empoisonner à l\'attaque (passif donné par la nature)', () => {
+  let poisons = 0;
+  for (let seed = 1; seed <= 30; seed++) {
+    const r = combat([C('A', 1, SOLIDE, { natures: ['insecte'] })], [C('B', 1, SOLIDE)], { seed, regles: { maxTours: 4, maxProlong: 0 } });
+    poisons += lignes(r, e => e.k === 'poison' && e.t === 'statut' && e.c === 1).length;
+  }
+  assert.ok(poisons > 0 && poisons < 60, `${poisons} poisons sur 120 attaques`);
+});
+
+test('nature Bête : rage naturelle sous 30 % de PV, une seule fois', () => {
+  const r = combat([C('A', 40, SOLIDE)], [C('B', 5, 100, { natures: ['bete'] })], { regles: { maxTours: 3, maxProlong: 0 } });
+  const rages = lignes(r, e => e.c === 1 && /rage/i.test(e.txt || '') && e.t !== 'degats');
+  assert.ok(rages.length >= 1, 'enragée');
+  const r2 = combat([C('A', 1, SOLIDE)], [C('B', 5, 100, { natures: ['bete'] })], { regles: { maxTours: 3, maxProlong: 0 } });
+  assert.equal(lignes(r2, e => e.c === 1 && /rage/i.test(e.txt || '')).length, 0, 'pas sous le seuil : pas de rage');
+});
+
+test('nature Golem : son ultime part un tour plus tard (lenteur)', () => {
+  const ult = { type: 'degats', val: 500, apres_tours: 2, utilisations: 1 };
+  const pv = (natures) => combat([C('A', 0, SOLIDE, { natures, ultime: ult })], [C('B', 0, 100000)], { regles: { maxTours: 2, maxProlong: 0 } }).journal.at(-1).pv[1];
+  assert.equal(pv([]), 100000 - 500, 'au tour 2');
+  assert.equal(pv(['golem']), 100000, 'pas encore au tour 2');
+});
+
+test('bourreau et résistance (passifs) : contre une nature, s\'additionnent au reste', () => {
+  const pv = (pa, pb, nb) => combat([C('A', 100, SOLIDE, { passif: pa })], [C('B', 0, 100000, { natures: nb, passif: pb })], { regles: { maxTours: 1, maxProlong: 0 } }).journal.at(-1).pv[1];
+  assert.equal(100000 - pv({ type: 'bourreau', nature: 'machine', val: 30 }, null, ['machine']), 130);
+  assert.equal(100000 - pv({ type: 'bourreau', nature: 'machine', val: 30 }, null, ['bete']), 100, 'pas la bonne nature');
+  assert.equal(100000 - pv({ type: 'bourreau', nature: 'golem', val: 30 }, null, ['golem']), 120, '+30 % et −10 % du Golem');
+  const r = combat([C('A', 100, SOLIDE, { natures: ['dragon'] })], [C('B', 0, 100000, { passif: { type: 'resistance_nature', nature: 'dragon', val: 40 } })], { regles: { maxTours: 1, maxProlong: 0 } });
+  assert.equal(100000 - r.journal.at(-1).pv[1], 60);
+});
+
+test('natures Démon et Céleste : cycle Machine > Démon > Céleste > Mort-vivant, vol de vie du Démon, Glas sans prise sur le Céleste', () => {
+  const pv = (a, b) => combat([C('A', 100, SOLIDE, { natures: a })], [C('B', 0, 100000, { natures: b })], { regles: { maxTours: 1, maxProlong: 0 } }).journal.at(-1).pv[1];
+  assert.equal(100000 - pv(['machine'], ['demon']), 110);
+  assert.equal(100000 - pv(['demon'], ['celeste']), 110);
+  assert.equal(100000 - pv(['celeste'], ['mort_vivant']), 110);
+  assert.equal(100000 - pv(['machine'], ['mort_vivant']), 100, 'plus de lien direct');
+  const vol = (natures) => combat([C('A', 100, 1000, { natures, passif: { type: 'vol_pct_atq', chance: 100, pctatq: 50 } })], [C('B', 100, SOLIDE)], { regles: { maxTours: 1, maxProlong: 0 } }).journal.at(-1).pv[0];
+  assert.ok(vol(['demon']) > vol([]), 'le Démon vole plus de vie');
+  const r = combat([C('A', 1, SOLIDE, { passif: { type: 'glas', chance: 100, niveau: 1 } })], [C('B', 1, SOLIDE, { natures: ['celeste'] })], { regles: { maxTours: 2, maxProlong: 0 } });
+  assert.ok(lignes(r, e => e.k === 'nature_immunite' && e.s === 'knell').length >= 1);
+});

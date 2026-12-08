@@ -1,4 +1,5 @@
-// Avoid death: on a lethal hit, the card stays at 1 HP and is purified. Checked BEFORE everything
+// Avoid death: on a lethal hit, the card stays at 1 HP (since December 2026 it is no longer purified:
+// a Mort-vivant would hurt itself, docs/rapports/natures.md). Checked BEFORE everything
 // (revive included), from: its active magic (mort_evitee, with its condition), then its charges
 // (passive evite_mort, or granted by an ultimate or a trap), then its trap ("owner dies" trap
 // holding an avoid-death). The damage line shows first, the protection right after. An execution
@@ -17,7 +18,7 @@ import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
 import type { Side } from '../combat/state.ts';
 import { scan } from '../combat/traps.ts';
 import type { EffectData } from '../model/card.ts';
-import { purify } from './purification.ts';
+import { natureImmune, natureTakes } from './nature.ts';
 
 // Its part of a card's status (combat/state.ts).
 export type AvoidDeathState = {
@@ -65,8 +66,11 @@ export function avoidDeath(c: Combat, dst: Side): (() => void) | null {
       ? magicEffect
       : (magicEffect.briques || []).find((b) => (b as EffectData).type === 'mort_evitee') || null
     : null;
+  // A nature without avoid-death (the Machine, mechanics/nature.ts): every source is lost.
+  const barred = natureImmune(c, dst, 'avoidDeath');
   if (
     avoid &&
+    !barred &&
     !dst.status.magicAvoidDeathUsed &&
     (avoid.cond === 'aucune' ||
       (avoid.cond === 'pv_max'
@@ -76,14 +80,12 @@ export function avoidDeath(c: Combat, dst: Side): (() => void) | null {
     dst.status.magicAvoidDeathUsed = 1;
     return () => {
       emit(c, { type: 'deathAvoided', side: id(c, dst), source: 'magic' });
-      purify(c, dst);
     };
   }
-  if (dst.status.avoidDeathCharges > 0) {
+  if (dst.status.avoidDeathCharges > 0 && !barred) {
     dst.status.avoidDeathCharges--;
     return () => {
       emit(c, { type: 'deathAvoided', side: id(c, dst), source: 'passive' });
-      purify(c, dst);
     };
   }
   // Avoid-death trap: its announcement is held back, to appear AFTER the damage line.
@@ -91,15 +93,19 @@ export function avoidDeath(c: Combat, dst: Side): (() => void) | null {
   // Killed while its trap resolved (a counter-trap's missiles): the trap saves nothing, its held
   // lines still show after the damage line (combat/damage.ts).
   if (dst.hp <= 0) return () => releaseNow(c, captured);
-  if (dst.status.avoidDeathCharges > 0) {
+  if (dst.status.avoidDeathCharges > 0 && !barred) {
     dst.status.avoidDeathCharges--;
     return () => {
       releaseNow(c, captured);
       emit(c, { type: 'deathAvoided', side: id(c, dst), source: 'trap' });
-      purify(c, dst);
     };
   }
   releaseAsTheyWere(c, captured);
+  // Barred by its nature: what would have saved it is lost, and shows it.
+  if (barred && (avoid || dst.status.avoidDeathCharges > 0)) {
+    dst.status.avoidDeathCharges = 0;
+    natureTakes(c, dst, 'avoidDeath');
+  }
   return null;
 }
 

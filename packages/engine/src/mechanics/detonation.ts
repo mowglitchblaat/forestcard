@@ -23,13 +23,14 @@ import { ELEMENTS, elementStatus } from './breath.ts';
 import { dodges } from './dodge.ts';
 import { blockedShot, riposte } from './block.ts';
 import { reflectTotal } from './reflect.ts';
+import { natureHit } from './nature.ts';
 
 // Damage taken from a detonation or a missile: a card it kills cannot be revived. The flag is set
 // then cleared, not restored, as in the legacy engine.
 export function detonationDamage(c: Combat, src: Side, dst: Side, n: number): number {
   c.noRevive = 1;
   try {
-    return damage(c, src, dst, n);
+    return damage(c, src, dst, natureHit(c, src, dst, 'explosion', n));
   } finally {
     c.noRevive = 0;
   }

@@ -11,6 +11,7 @@ import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
 import type { Flow, StrikeFlow } from '../combat/flow.ts';
 import type { Side } from '../combat/state.ts';
 import { mistTakes } from './mist.ts';
+import { natureTakes } from './nature.ts';
 
 // Its part of a card's status (combat/state.ts).
 export type StunState = {
@@ -58,6 +59,7 @@ export function stunOnHit(c: Combat, { a, d }: Attack): StrikeFlow {
 
 // Lays a stun on M: a mist takes it, a solidification blocks it.
 export function layStun(c: Combat, M: Side, turns: number, by: 'effect' | 'attack'): void {
+  if (natureTakes(c, M, 'stun')) return;
   if (mistTakes(c, M, 'stun', (t) => layStun(c, t, turns, by))) return;
   if (M.status.solidTurns > 0) {
     emit(c, { type: 'stunBlockedBySolid', side: id(c, M) });

@@ -16,6 +16,7 @@ import { addLevels, at, levelOf } from '../model/levels.ts';
 import { contaminationExtra } from './contamination.ts';
 import { shatter } from './frost.ts';
 import { mistTakes } from './mist.ts';
+import { natureHit, natureTakes } from './nature.ts';
 
 export type Fracture = { level: number; turns: number };
 
@@ -30,6 +31,7 @@ export const fractureChance = (c: Combat, f: Fracture): number =>
 export const fractureAtqPct = (c: Combat, f: Fracture): number => at(c.levels.fractureAtq, f.level);
 
 export function fracture(c: Combat, d: Side, level: number, turns: number): void {
+  if (natureTakes(c, d, 'fracture')) return;
   if (mistTakes(c, d, 'fracture', (t) => fracture(c, t, level, turns))) return;
   if (d.status.solidTurns > 0) {
     d.status.solidTurns = 0;
@@ -62,7 +64,8 @@ export function fracture(c: Combat, d: Side, level: number, turns: number): void
 export function selfFracture(c: Combat, { a, d, ia }: Attack): Flow {
   const f = a.status.fractures[0];
   if (f && roll(c, fractureChance(c, f))) {
-    const n = damage(c, d, a, round((Math.max(0, a.atq) * fractureAtqPct(c, f)) / 100));
+    const own = round((Math.max(0, a.atq) * fractureAtqPct(c, f)) / 100);
+    const n = damage(c, d, a, natureHit(c, null, a, 'fracture', own));
     emit(c, { type: 'damaged', side: ia, amount: n, cause: 'selfFracture' });
   }
   if (over(c)) return 'stop';

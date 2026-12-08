@@ -25,6 +25,7 @@ import { attackSources, mergedSource } from '../combat/sources.ts';
 import type { Side } from '../combat/state.ts';
 import type { ScalingKind } from '../events.ts';
 import type { EffectData, Num } from '../model/card.ts';
+import { natureHit } from './nature.ts';
 
 const positive = (v: Num | undefined, fallback: number): number => {
   const n = parseFloat(String(v));
@@ -83,7 +84,8 @@ function scaledEffect(kind: ScalingKind, { c, e, o, x }: EffectContext): void {
   const bonus = bonusOf(kind, e, x, base);
   const pct = round(share(kind, x) * 100);
   emit(c, { type: 'scaled', kind, side: id(c, o), target: id(c, x), bonus, pct, active: true });
-  const n = damage(c, o, x, summonsShield(c, x, base + bonus)); // a protector takes it first
+  const dealt = kind === 'fauche' ? natureHit(c, o, x, 'tranchant', base + bonus) : base + bonus;
+  const n = damage(c, o, x, summonsShield(c, x, dealt)); // a protector takes it first
   emit(c, { type: 'damaged', side: id(c, x), amount: n, cause: kind });
 }
 

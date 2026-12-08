@@ -5,6 +5,7 @@
 // Pick mode (the deck page): a click puts the card in or out of the deck, a magnifier opens its
 // details, always in a side panel (the deck takes the space beside the grid).
 
+import { useQuery } from '@tanstack/react-query';
 import { TONES } from '@/lib/tones';
 import { ICONS, type LucideIcon } from '@/lib/icons';
 import { type ReactElement, useEffect, useMemo, useRef, useState } from 'react';
@@ -29,6 +30,8 @@ import { rarityRank, tierOf } from '@/lib/rarity';
 import { CardDetails, CardImage, Effects, RarityBadge } from './details';
 import { collectionOf, filterEntries, num, sortEntries, TYPE_LABELS } from './model';
 import { type CollectionSearch, OWNED, type Owned, type Sort, SORTS } from './search';
+import { NatureBadges } from '@/components/nature-badges';
+import { fetchNatures, natureKeys } from '@/data/natures';
 
 const TYPE_ICONS: Record<CardType, LucideIcon> = {
   combattant: ICONS.fighter,
@@ -192,6 +195,7 @@ function Tile({
         />
         {/* The rarity's shine over the image (épique, légendaire, GGEZ), as on the legacy page. */}
         <span aria-hidden data-tier={tier} className="tier-shine" />
+        <NatureBadges natures={entry.card.natures} ggez={tier === 'ggez'} />
         {/* Rarity: a coloured band at the bottom of the card, a ring of the same colour when selected. */}
         <span
           aria-hidden
@@ -371,11 +375,13 @@ function Toolbar({
   const rarities = [
     ...new Map(entries.map((e) => [e.card.raretes.nom, e.card.raretes])).values(),
   ].sort((a, b) => rarityRank(a)[0] - rarityRank(b)[0] || rarityRank(a)[1] - rarityRank(b)[1]);
+  const natures = useQuery({ queryKey: natureKeys.all, queryFn: fetchNatures }).data ?? [];
   const filtered = !!(
     search.q ||
     search.type ||
     search.group ||
     search.rarity ||
+    search.nature ||
     search.dup ||
     search.own
   );
@@ -407,6 +413,18 @@ function Toolbar({
         all="Toutes les raretés"
         onChange={(v) => set({ rarity: v })}
       />
+      {natures.length > 0 && (
+        <Choice
+          label="Nature"
+          value={search.nature}
+          options={[
+            ...natures.map((n): [string, string] => [n.cle, n.nom]),
+            ['aucune', 'Sans nature'],
+          ]}
+          all="Toutes les natures"
+          onChange={(v) => set({ nature: v })}
+        />
+      )}
       {duplicates && (
         <Choice
           label="Possession"
@@ -453,6 +471,7 @@ function Toolbar({
               type: undefined,
               group: undefined,
               rarity: undefined,
+              nature: undefined,
               dup: undefined,
               own: undefined,
             })

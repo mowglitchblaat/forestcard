@@ -14,6 +14,7 @@ import { emit, id, opponent, roll, type Combat } from '../combat/combat.ts';
 import type { Flow } from '../combat/flow.ts';
 import type { Side } from '../combat/state.ts';
 import { markLightning } from './lightning.ts';
+import { natureHit } from './nature.ts';
 
 export function stormAtStart(c: Combat, s: Side): Flow {
   const storm = c.rules.orage;
@@ -32,7 +33,10 @@ export function stormBolt(c: Combat, s: Side, chance: number, degats: number): F
   }
   if (target.hp > 0) {
     emit(c, { type: 'stormStruck', side: id(c, target) });
-    const n = Math.min(target.hp, Math.max(0, Math.round(degats)));
+    const n = Math.min(
+      target.hp,
+      natureHit(c, null, target, 'foudre', Math.max(0, Math.round(degats))),
+    );
     target.hp -= n;
     emit(c, { type: 'damaged', side: id(c, target), amount: n, cause: 'storm' });
     if (target.hp > 0) markLightning(c, opponent(c, target), target, true);

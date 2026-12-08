@@ -20,6 +20,7 @@ import type { Card, EffectData } from '../model/card.ts';
 import { accumulate } from './overload.ts';
 import { livingWeaponTakes } from './living-weapon.ts';
 import { lightningOnCreature } from './summon.ts';
+import { natureHit, natureTakes } from './nature.ts';
 
 export type LightningMark = { level: number; primed: boolean };
 
@@ -89,6 +90,7 @@ function strikeSlot(c: Combat, o: Side, x: Side, slot: 'magie' | 'piege'): void 
 export function markLightning(c: Combat, o: Side, x: Side, storm = false): void {
   if (x.hp <= 0) return;
   if (livingWeaponTakes(c, x, 'lightning')) return;
+  if (natureTakes(c, x, 'lightning')) return;
   const m = x.status.lightning ?? { level: 0, primed: false };
   m.level++;
   x.status.lightning = m;
@@ -111,7 +113,7 @@ export function lightningStrike(c: Combat, { d, ia, idd }: Attack, st: Strike): 
   const m = d.status.lightning;
   if (!m || !m.primed || st.n <= 0 || d.hp <= 0) return undefined;
   m.primed = false;
-  const bonus = round((st.n * c.levels.foudre) / 100);
+  const bonus = natureHit(c, null, d, 'foudre', round((st.n * c.levels.foudre) / 100));
   st.n += bonus;
   emit(c, { type: 'lightningStruck', side: ia, target: idd, bonus });
   return undefined;

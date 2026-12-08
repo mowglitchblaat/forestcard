@@ -14,6 +14,24 @@ import type { EffectType, PassiveType, TrapConditionType } from '@forestcard/eng
 type Field = readonly [label: string, input: 'n' | readonly string[]];
 
 export const EDITOR_FIELDS = {
+  nature: [
+    'Nature visée',
+    [
+      'machine',
+      'bete',
+      'mort_vivant',
+      'arme_vivante',
+      'dragon',
+      'insecte',
+      'senshi',
+      'golem',
+      'objet_anime',
+      'sylvestre',
+      'chasseur',
+      'demon',
+      'celeste',
+    ],
+  ],
   terrain: [
     "Terrain invoqué (jusqu'à la fin du combat)",
     [
@@ -569,6 +587,12 @@ export const EDITOR_PASSIVES: Record<PassiveType, EditorEntry> = {
     "🔫 Tir laser : à X % de chances, chaque coup gagne jusqu'à +X % de dégâts selon les PV restants de la cible (au max sur une cible pleine de vie)",
     'chance',
     'pctmax',
+  ],
+  bourreau: ["🎯 Bourreau : +X % de dégâts contre les cartes d'une nature", 'nature', 'val'],
+  resistance_nature: [
+    "🛡️ Résistance : −X % de dégâts reçus des cartes d'une nature",
+    'nature',
+    'val',
   ],
   arme_vivante: [
     "⚔️ Arme vivante (réservé aux armes vivantes) : chaque forge de son combattant a 50 % de chances d'être double, jusqu'à 6 forges au lieu de 3 ; la brûlure la forge au lieu de la brûler (rien à 6 forges) ; insensible au saignement, au poison, au gel et à la foudre",

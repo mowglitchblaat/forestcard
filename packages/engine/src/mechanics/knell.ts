@@ -18,6 +18,7 @@ import type { Side } from '../combat/state.ts';
 import type { EffectData } from '../model/card.ts';
 import { addLevels, at, levelOf } from '../model/levels.ts';
 import { mistTakes } from './mist.ts';
+import { natureTakes } from './nature.ts';
 
 export type Knell = { threshold: number; level: number; skulls: number };
 
@@ -35,6 +36,7 @@ export const knellSpeed = (c: Combat, k: Knell): number => at(c.levels.glas, k.l
 // The knell tolls for d (or tolls again, faster).
 export function toll(c: Combat, d: Side, level: number): void {
   if (d.hp <= 0 || level <= 0) return;
+  if (natureTakes(c, d, 'knell')) return;
   if (mistTakes(c, d, 'knell', (t) => toll(c, t, level))) return;
   const k = d.status.knell;
   if (!k) d.status.knell = { threshold: 0, level: addLevels(0, level), skulls: 3 };

@@ -16,6 +16,7 @@ export type EffectData = {
   type?: string;
   briques?: (EffectData | null)[];
   terrain?: string; // the terrain an effect or a passive invokes (mechanics/terrain.ts)
+  nature?: string; // the nature an executioner or a resistance aims at (mechanics/nature.ts)
 
   // Targeting: `cible` for stat and swap effects, `ciblem` for statuses ("soi" | "adversaire").
   cible?: string;
@@ -269,6 +270,7 @@ export type Card = {
   rar?: unknown;
   collection_id?: Num; // its collection (a terrain favours its own: mechanics/terrain.ts)
   formes?: unknown[]; // a fighter's transformations (mechanics/transformation.ts, Form)
+  natures?: unknown[] | null; // a fighter's natures, their keys (mechanics/nature.ts)
   // Set on the engine's "no magic" / "no trap" placeholders only.
   vide?: number;
 };

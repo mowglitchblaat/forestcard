@@ -15,6 +15,7 @@ import type { StrikeFlow } from '../combat/flow.ts';
 import type { Side } from '../combat/state.ts';
 import { grantAttackEffect } from './attack-effects.ts';
 import type { EffectData, Num } from '../model/card.ts';
+import { natureTakes } from './nature.ts';
 
 // Its part of a card's status (combat/state.ts).
 export type ExecutionState = {
@@ -45,6 +46,7 @@ function markingStatuses(d: Side, q: EffectData | undefined): void {
 
 export function mark(c: Combat, d: Side, n: number, threshold: Num, q?: EffectData): void {
   if (d.hp <= 0) return;
+  if (natureTakes(c, d, 'execution')) return; // a nature that cannot be executed (mechanics/nature.ts)
   const pct = parseInt(String(threshold), 10);
   if (Number.isFinite(pct) && pct > 0)
     d.status.executionThreshold = Math.max(d.status.executionThreshold, pct);

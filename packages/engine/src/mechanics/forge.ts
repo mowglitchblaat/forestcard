@@ -36,12 +36,13 @@ import type { Card, EffectData, TrapCondition } from '../model/card.ts';
 import { MAX_LEVEL } from '../model/levels.ts';
 import { randomEffectPool } from './random.ts';
 import { revealMagic } from './magic-timing.ts';
+import { hasNature } from './nature.ts';
 import { undoMagic } from './theft.ts';
 
 // Living weapon (passive arme_vivante): forges its fighter can take, % of chances of a double forge.
 export const LIVING_WEAPON = { forgeMax: 6, double: 50 } as const;
-export const isLivingWeapon = (s: Side): boolean =>
-  s.passives.some((p) => p.type === 'arme_vivante');
+// The passive, or the nature of the same name (mechanics/nature.ts).
+export const isLivingWeapon = (s: Side): boolean => hasNature(s, 'arme_vivante');
 const fighterMax = (c: Combat, s: Side): number =>
   isLivingWeapon(s) ? LIVING_WEAPON.forgeMax : c.levels.forgeMax;
 

@@ -174,6 +174,8 @@ export const PASSIVE_TYPES = [
   'fils',
   'gag',
   'arme_vivante',
+  'bourreau',
+  'resistance_nature',
   'reconstruction',
   'fauche',
   'laser',

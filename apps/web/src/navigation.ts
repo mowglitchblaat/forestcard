@@ -30,6 +30,7 @@ export const PLAYER_GROUPS: { label: string; items: NavItem[] }[] = [
       { page: 'effets' },
       { page: 'terrains' },
       { page: 'equipements' },
+      { page: 'natures' },
     ],
   },
   { label: 'Communauté', items: [...views('profil', 'propos', 'patch'), { site: 'votes' }] },
@@ -41,7 +42,17 @@ export const FOOTER_VIEWS: PlayerView[] = ['regles'];
 export const ADMIN_GROUPS: NavGroup<AdminView>[] = [
   {
     label: 'Admin · Contenu',
-    views: ['cartes', 'collections', 'raretes', 'effets', 'boosters', 'dos', 'arsenal', 'test'],
+    views: [
+      'cartes',
+      'collections',
+      'raretes',
+      'effets',
+      'boosters',
+      'dos',
+      'arsenal',
+      'natures',
+      'test',
+    ],
   },
   { label: 'Admin · Joueurs', views: ['joueurs', 'cadeaux'] },
   { label: 'Admin · Tournois', views: ['tournois', 'recompenses'] },

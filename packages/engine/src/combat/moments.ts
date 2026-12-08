@@ -93,6 +93,7 @@ import { discharge, dischargeStrike, overloadEnd } from '../mechanics/overload.t
 import { gagEnd, gagHammer } from '../mechanics/gag.ts';
 import { charmedStrike, charmEnd } from '../mechanics/charm.ts';
 import { skinContact, skinsEnd } from '../mechanics/skin.ts';
+import { natureRageAtStart, natureStrike } from '../mechanics/nature.ts';
 
 type TurnStep = Step<Side>;
 
@@ -102,6 +103,7 @@ const START_OF_TURN: TurnStep[] = [
   transformAtStart, // it may take a form, or go back to its base one (mechanics/transformation.ts)
   stormAtStart, // the storm (a combat event): a bolt may strike either fighter
   terrainAtStart, // the terrain (mechanics/terrain.ts): a bolt, a sting
+  natureRageAtStart, // a nature's rage, the first time its HP are under its threshold (mechanics/nature.ts)
   moltAtStart, // the molt, before anything else of its turn
   delayedMagicAtStart, // a magic waiting for this turn acts
   magicModesAtStart, // a magic that pulses, grows, fades, changes (mechanics/magic-modes.ts)
@@ -154,6 +156,7 @@ const STRIKE: StrikeStep[] = [
   lightningStrike, // a lightning mark (level I) amplifies the next strike taken
   scytheStrike, // a scythe: more on a target that lost HP
   laserStrike, // a laser: more on a target with its HP
+  natureStrike, // the target's natures (a critical strike too), the attacker's prey (mechanics/nature.ts)
   charmedStrike, // a charmed card holds back: 0 to 65 % of its strike (mechanics/charm.ts)
   summonGuardStrike, // a protector creature takes the strike first (mechanics/summon.ts)
   armourStrike, // then its protection (mechanics/equipment.ts)

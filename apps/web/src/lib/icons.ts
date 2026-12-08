@@ -47,6 +47,7 @@ import {
   Gamepad2,
   Gem,
   Gift,
+  Fingerprint,
   Hammer,
   Heart,
   HeartCrack,
@@ -179,6 +180,7 @@ export const ICONS = {
   workshop: Cog, // L'atelier, and TAC-002's machine in it
   forge: Anvil, // the forge of the atelier (the blacksmith)
   arsenal: Hammer, // the Arsenal: the game's equipment (weapons and protections)
+  natures: Fingerprint, // the natures: a fighter's identity (Machine, Bête…)
   testCombat: FlaskConical, // the admin's test combats
   settings: SlidersHorizontal,
   votes: Vote,
