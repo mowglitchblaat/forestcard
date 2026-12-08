@@ -304,7 +304,7 @@ function NatureForm({
               {label}
               <Input
                 type="number"
-                value={sensible[k] == null ? '' : String(sensible[k])}
+                value={sensible[k] == null ? '' : Number(sensible[k])}
                 onChange={(e) => {
                   const next = { ...sensible };
                   const v = numberOrUndefined(e.target.value);
@@ -323,7 +323,7 @@ function NatureForm({
             {label}
             <Input
               type="number"
-              value={r[k] == null ? '' : String(r[k])}
+              value={r[k] == null ? '' : Number(r[k])}
               onChange={(e) => setRule(k, numberOrUndefined(e.target.value))}
             />
           </label>
@@ -333,12 +333,7 @@ function NatureForm({
         label="Règles avancées (JSON)"
         hint="bonus (souffle, vol_de_vie), tours, niveaux, passifs donnés, rage naturelle"
       >
-        <Textarea
-          rows={4}
-          className="font-mono text-xs"
-          value={advanced}
-          onChange={(e) => setAdvanced(e.target.value)}
-        />
+        <Textarea rows={4} value={advanced} onChange={(e) => setAdvanced(e.target.value)} />
       </Field>
       {jsonError && <p className="text-sm text-destructive">{jsonError}</p>}
       <Button
