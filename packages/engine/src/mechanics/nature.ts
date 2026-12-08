@@ -73,7 +73,10 @@ export const NATURE_DEFAULTS: Record<string, NatureDef> = {
     soins: -30,
     purification: 5,
   }),
-  arme_vivante: def('arme_vivante', 'Arme vivante', { proie: 'chasseur' }),
+  arme_vivante: def('arme_vivante', 'Arme vivante', {
+    proie: 'chasseur',
+    sensible: { fracture: 30, critique: 20 },
+  }),
   demon: def('demon', 'Démon', {
     proie: 'celeste',
     insensible: ['brulure'],

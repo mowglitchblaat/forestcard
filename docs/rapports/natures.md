@@ -53,7 +53,8 @@ Une **nature** est l'identité d'un combattant : Machine, Bête, Mort-vivant… 
 Le passif `arme_vivante` devient une nature :
 - ses insensibilités (saignement, poison, gel, marque de foudre) deviennent des règles ordinaires de la nature ;
 - ses règles de forge (forge double à 50 %, 6 forges au lieu de 3, forgée par la brûlure, pas d'équipement mais 50 % de leur puissance absorbée) restent une **règle spéciale** ;
-- les cartes actuelles passent automatiquement du passif à la nature, et les combats doivent rester identiques à seed égale.
+- les cartes actuelles passent automatiquement du passif à la nature, et les combats doivent rester identiques à seed égale ;
+- ses faiblesses (ajoutées le 8 décembre au soir : elle n'en avait aucune) : **fracture +30 %** (la lame se brise) et **coups critiques reçus +20 %** (le coup sur le point faible).
 
 ## Changement de règle lié
 
