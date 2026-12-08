@@ -117,6 +117,8 @@ export const NATURE_NAME: Record<string, string> = {
   objet_anime: 'Objet animé',
   sylvestre: 'Esprit sylvestre',
   chasseur: 'Chasseur',
+  demon: 'Démon',
+  celeste: 'Céleste',
 };
 export * from './categories.ts';
 // The default status levels (engine model/levels.ts), for the admin's level table.

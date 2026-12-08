@@ -59,7 +59,7 @@ Le passif `arme_vivante` devient une nature :
 
 **« Évite la mort » ne purifie plus**, pour toutes les cartes (sinon un mort-vivant se blesserait en se sauvant). À annoncer dans les patch notes.
 
-## Natures proposées (revues le 8 décembre 2026)
+## Natures proposées (revues le 8 décembre 2026 ; Démon et Céleste ajoutés le soir)
 
 Règle d'équilibre : autant d'avantages que de défauts, environ 2 pour 2. Le saignement ne doit pas devenir inutile (seules Machine et Arme vivante y sont insensibles), ni la brûlure trop forte (seuls Insecte et Esprit sylvestre y sont sensibles).
 
@@ -71,9 +71,11 @@ Règle d'équilibre : autant d'avantages que de défauts, environ 2 pour 2. Le s
 | 🪨 Golem | insensible à la fatigue ; −10 % de dégâts de l'attaque de base | fracture +30 % ; lenteur : son ultime se recharge 1 tour plus tard (pas d'esquive en moins : il n'en a pas de base, ça annulerait les cartes et terrains d'esquive) |
 | 🎭 Objet animé (marionnettes, poupées, statues, armures hantées…) | ne peut pas être charmé ; saignement −50 % par tic (pas une immunité) | coups tranchants +25 % (Cisaillement, Fauche, Tranchant) ; foudre +20 % (surcharge) |
 | 🌿 Esprit sylvestre | soins reçus +20 % (sa DA a déjà beaucoup de régénération) | brûlure +30 % par tic |
+| 😈 Démon | insensible à la brûlure ; vol de vie +20 % | toute purification lui coûte 5 % de ses PV max ; foudre +20 % |
+| 👼 Céleste | insensible au Glas ; soins reçus +15 % | poison +20 % par tic ; saignement +20 % par tic |
 | 🏹 Chasseur (tout personnage qui traque les monstres, pas seulement la collection) | pisteur : ignore 10 points d'esquive de sa cible ; préparé : pièges adverses −20 % | humain : saignement +30 % par tic ; proie des ténèbres : la malédiction dure 1 tour de plus sur lui |
 
-Pas de **Spectre** : les Dimensions auront leur propre DA, en miroir et en reflet.
+Pas de **Spectre** : les Dimensions auront leur propre DA, en miroir et en reflet. Les **humains** restent sans nature : neutres, sans force ni faiblesse, hors du cycle.
 
 ## Le cycle des rivalités
 
@@ -84,12 +86,14 @@ Chaque nature a **une proie** (+10 % de dégâts contre elle, réglable) et **un
 3. Insecte > Esprit sylvestre (il ronge le bois)
 4. Esprit sylvestre > Golem (les racines fendent la pierre)
 5. Golem > Machine (il écrase les engrenages)
-6. Machine > Mort-vivant (ni peur, ni corruption)
-7. Mort-vivant > Senshi (le guerrier vivant s'épuise face à ce qui ne meurt pas)
-8. Senshi > Objet animé (la lame tranche ce qui l'anime)
-9. Objet animé > Arme vivante (l'armure hantée s'empare de l'arme)
-10. Arme vivante > Chasseur (l'arme maudite se retourne contre celui qui la manie)
-11. Chasseur > Dragon (le tueur de dragons)
+6. Machine > Démon (une machine n'a pas d'âme à corrompre)
+7. Démon > Céleste (la corruption des anges)
+8. Céleste > Mort-vivant (la lumière purifie les morts)
+9. Mort-vivant > Senshi (le guerrier vivant s'épuise face à ce qui ne meurt pas)
+10. Senshi > Objet animé (la lame tranche ce qui l'anime)
+11. Objet animé > Arme vivante (l'armure hantée s'empare de l'arme)
+12. Arme vivante > Chasseur (l'arme maudite se retourne contre celui qui la manie)
+13. Chasseur > Dragon (le tueur de dragons)
 
 Ajouter une nature : dans l'admin, « Insérer dans le cycle après… » refait les deux liens (un seul lien existant change) ; une vue montre la roue entière et signale une nature sans proie ou sans prédateur. Une nature peut aussi rester hors du cycle.
 

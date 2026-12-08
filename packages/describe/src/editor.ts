@@ -28,6 +28,8 @@ export const EDITOR_FIELDS = {
       'objet_anime',
       'sylvestre',
       'chasseur',
+      'demon',
+      'celeste',
     ],
   ],
   terrain: [

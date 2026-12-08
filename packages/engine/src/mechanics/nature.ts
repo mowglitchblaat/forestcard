@@ -1,7 +1,7 @@
 // Natures (December 2026, docs/rapports/natures.md): the identity of a fighter (Machine, Bête,
 // Mort-vivant…), a small set of rules that apply by themselves in combat. A fighter has up to
 // NATURE_MAX natures (card `natures`: their keys). The author creates them in the admin
-// (rules.natures, the catalogue); NATURE_DEFAULTS gives the game's first eleven when the catalogue
+// (rules.natures, the catalogue); NATURE_DEFAULTS gives the game's first thirteen when the catalogue
 // does not name them. A card without a nature is unchanged: no step here draws a random number.
 //
 // A nature's rules (keys stay in French: they come from the database):
@@ -16,7 +16,7 @@
 //   - soins: % more heals received (negative: less);
 //   - esquive: points of dodge more (negative: less), within the dodge cap;
 //   - pisteur: points of its target's dodge it ignores;
-//   - bonus: % more damage it deals, by kind (`souffle`);
+//   - bonus: % more damage it deals, by kind (`souffle`), and `vol_de_vie`: % more life it steals;
 //   - tours, niveaux: turns or levels more for a status laid on it (`malediction`, `gel`);
 //   - purification: % of its max HP each purification costs it (its own too);
 //   - controle: points of control chance more for the threads laid on it;
@@ -53,10 +53,10 @@ const def = (cle: string, nom: string, x: Omit<NatureDef, 'cle' | 'nom'>): Natur
   ...x,
 });
 
-// The first eleven natures, as decided with the author on 8 December 2026.
+// The first thirteen natures, as decided with the author on 8 December 2026.
 export const NATURE_DEFAULTS: Record<string, NatureDef> = {
   machine: def('machine', 'Machine', {
-    proie: 'mort_vivant',
+    proie: 'demon',
     insensible: ['saignement', 'poison', 'evite_mort'],
     sensible: { explosion: 30 },
   }),
@@ -74,6 +74,19 @@ export const NATURE_DEFAULTS: Record<string, NatureDef> = {
     purification: 5,
   }),
   arme_vivante: def('arme_vivante', 'Arme vivante', { proie: 'chasseur' }),
+  demon: def('demon', 'Démon', {
+    proie: 'celeste',
+    insensible: ['brulure'],
+    sensible: { foudre: 20 },
+    bonus: { vol_de_vie: 20 },
+    purification: 5,
+  }),
+  celeste: def('celeste', 'Céleste', {
+    proie: 'mort_vivant',
+    insensible: ['glas'],
+    sensible: { poison: 20, saignement: 20 },
+    soins: 15,
+  }),
   dragon: def('dragon', 'Dragon', {
     proie: 'bete',
     insensible: ['brulure'],
@@ -256,6 +269,12 @@ export const natureExtraLevels = (c: Combat, s: Side, status: string): number =>
 export const naturePurificationCost = (c: Combat, s: Side): number =>
   Math.max(0, round((s.maxHp * total(c, s, (d) => d.purification)) / 100));
 export const natureControl = (c: Combat, s: Side): number => total(c, s, (d) => d.controle);
+
+// The life s steals (a Démon steals more).
+export function natureLifeSteal(c: Combat, s: Side, n: number): number {
+  const p = total(c, s, (d) => (d.bonus || {}).vol_de_vie);
+  return p ? Math.max(0, round((n * (100 + clampPct(p))) / 100)) : n;
+}
 export const natureUltimateDelay = (c: Combat, s: Side): number =>
   Math.max(
     0,

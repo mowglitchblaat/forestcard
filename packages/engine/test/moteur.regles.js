@@ -2990,3 +2990,15 @@ test('bourreau et résistance (passifs) : contre une nature, s\'additionnent au 
   const r = combat([C('A', 100, SOLIDE, { natures: ['dragon'] })], [C('B', 0, 100000, { passif: { type: 'resistance_nature', nature: 'dragon', val: 40 } })], { regles: { maxTours: 1, maxProlong: 0 } });
   assert.equal(100000 - r.journal.at(-1).pv[1], 60);
 });
+
+test('natures Démon et Céleste : cycle Machine > Démon > Céleste > Mort-vivant, vol de vie du Démon, Glas sans prise sur le Céleste', () => {
+  const pv = (a, b) => combat([C('A', 100, SOLIDE, { natures: a })], [C('B', 0, 100000, { natures: b })], { regles: { maxTours: 1, maxProlong: 0 } }).journal.at(-1).pv[1];
+  assert.equal(100000 - pv(['machine'], ['demon']), 110);
+  assert.equal(100000 - pv(['demon'], ['celeste']), 110);
+  assert.equal(100000 - pv(['celeste'], ['mort_vivant']), 110);
+  assert.equal(100000 - pv(['machine'], ['mort_vivant']), 100, 'plus de lien direct');
+  const vol = (natures) => combat([C('A', 100, 1000, { natures, passif: { type: 'vol_pct_atq', chance: 100, pctatq: 50 } })], [C('B', 100, SOLIDE)], { regles: { maxTours: 1, maxProlong: 0 } }).journal.at(-1).pv[0];
+  assert.ok(vol(['demon']) > vol([]), 'le Démon vole plus de vie');
+  const r = combat([C('A', 1, SOLIDE, { passif: { type: 'glas', chance: 100, niveau: 1 } })], [C('B', 1, SOLIDE, { natures: ['celeste'] })], { regles: { maxTours: 2, maxProlong: 0 } });
+  assert.ok(lignes(r, e => e.k === 'nature_immunite' && e.s === 'knell').length >= 1);
+});
