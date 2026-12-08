@@ -2928,8 +2928,9 @@ test('nature Arme vivante : la clé seule suffit, comme le passif (même texte q
 
 test('évite la mort ne purifie plus (décembre 2026) : le poison reste', () => {
   const poison = { type: 'poison', chance: 100, niveau: 1, tours: 9 };
-  const r = combat([C('A', 300, SOLIDE, { passif: poison })], [C('B', 1, 200, { passif: { type: 'evite_mort' } })], { regles: { maxTours: 3, maxProlong: 0 } });
+  const r = combat([C('A', 150, SOLIDE, { passif: poison })], [C('B', 1, 200, { passif: { type: 'evite_mort' } })], { regles: { maxTours: 5, maxProlong: 0 } });
   const i = r.journal.findIndex(e => e.t === 'protege');
   assert.ok(i > 0, 'protégée');
-  assert.ok(!r.journal.slice(i).some(e => e.t === 'purification' || e.k === 'purification'), 'pas de purification');
+  assert.ok(r.journal.slice(0, i).some(e => e.k === 'poison'), 'empoisonnée avant');
+  assert.ok(r.journal.slice(i).some(e => e.t === 'degats' && e.k === 'poison' && e.c === 1), 'le poison continue après');
 });
