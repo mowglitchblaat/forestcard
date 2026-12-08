@@ -1,0 +1,92 @@
+# Natures : cahier de conception
+
+Décisions prises avec l'auteur le 8 décembre 2026. Ce n'est pas encore codé : ce document sert de point de départ au chantier. Les points marqués **[à trancher]** restent ouverts.
+
+## Le principe
+
+Une **nature** est l'identité d'un combattant : Machine, Bête, Mort-vivant… C'est un petit lot de règles qui s'applique tout seul en combat, sans occuper de place de passif.
+
+- Les natures sont **créées par l'auteur dans l'admin** (onglet Natures, comme l'Arsenal) : nom, icône, couleur, règles choisies dans des menus. Une nouvelle nature ne demande pas de code.
+- Une carte a **au plus 2 natures** (par exemple Bête + Sylvain).
+- Une collection mélange les natures (Horreurs & Chasseurs en contient beaucoup) : la nature se règle **carte par carte**, jamais par collection.
+- La transformation peut changer de nature ; les créatures invoquées peuvent en avoir une ; une marionnette (fils) garde la sienne.
+
+### Les règles possibles (menus de l'admin)
+
+| Règle | Effet |
+|---|---|
+| Insensible à un statut | le statut n'est jamais posé (saignement, poison, gel, brûlure, charme, malédiction…) |
+| Ne peut pas recevoir un effet | l'effet est sans action sur elle, quelle qu'en soit la source : passif, magie, piège, ultime (évite la mort, exécution, Glas…) |
+| Sensible à | +X % de dégâts (explosions, feu…) ou +X points de chance (contrôle par les fils…) |
+| Résistant à | −X % de dégâts |
+| Règle spéciale | comportement fixé dans le code, quand un menu ne suffit pas (forge de l'arme vivante, purification qui blesse, rage naturelle) |
+
+## Les natures décidées
+
+### 🤖 Machine
+- Insensible au **saignement** et au **poison**.
+- **Ne peut pas bénéficier d'« évite la mort »**, quelle qu'en soit la source.
+- La **réanimation** et la **Reconstruction** restent possibles : une machine, ça se répare.
+- **Sensible aux explosions** : +X % de dégâts de la détonation, des missiles et des coups détonants. **[à trancher]** : la valeur, et la liste exacte des explosions.
+
+### 🐺 Bête
+- **Ne peut pas être charmée.**
+- **Sensible aux fils** : +X points de chance de prise de contrôle quand on lui pose des fils.
+- **Rage naturelle** : sous 30 % de ses PV, elle entre en rage I pendant 2 tours, une fois par combat, suivie de sa fatigue comme toute rage (seuil et durée réglables).
+
+### 💀 Mort-vivant
+- **Ne peut pas être maudit.**
+- **La purification adverse lui inflige des dégâts** ; sa propre purification est sans effet sur lui. **[à trancher]** : la valeur des dégâts.
+- **Ne peut pas être exécuté ni recevoir le Glas.** **[à trancher]** : les marques d'exécution sont-elles posées quand même (sans jamais exécuter), ou pas du tout ?
+
+### ⚙️ Arme vivante
+Le passif `arme_vivante` devient une nature :
+- ses insensibilités (saignement, poison, gel, marque de foudre) deviennent des règles ordinaires de la nature ;
+- ses règles de forge (forge double à 50 %, 6 forges au lieu de 3, forgée par la brûlure, pas d'équipement mais 50 % de leur puissance absorbée) restent une **règle spéciale** ;
+- les cartes actuelles passent automatiquement du passif à la nature, et les combats doivent rester identiques à seed égale.
+
+## Changement de règle lié
+
+**« Évite la mort » ne purifie plus**, pour toutes les cartes (sinon un mort-vivant se blesserait en se sauvant). À annoncer dans les patch notes.
+
+## Natures proposées, à valider
+
+- **🐉 Dragon** : insensible à la brûlure ; ses souffles font +X % ; sang froid (le gel pose un niveau de plus) ; écaille manquante (critiques et Headshot +X % contre lui).
+- **🐛 Insecte** : insensible au poison ; sensible au feu.
+- **🥷 Ninja** : +X % d'esquive ; sensible aux attaques qui ne visent pas (souffle, missiles).
+- **⚔️ Samouraï** : ne peut pas être charmé ; résiste à la fatigue ; sensible au poison.
+- **🪨 Golem** : ne saigne pas ; sensible à la fracture.
+- **🎭 Objet animé** (marionnettes, poupées, statues, armures hantées) : insensible au charme et au saignement ; sensible au Tranchant et au feu.
+- **🌿 Nature de la forêt** : soins reçus augmentés ; sensible au feu. **[à trancher]** : le nom (« Esprit sylvestre » écarté ; pistes : Sylvain, Végétal, Enraciné, Flore).
+- Pas de **Spectre** : les Dimensions auront leur propre DA, en miroir et en reflet.
+
+Règle d'équilibre : **autant d'avantages que de défauts** par nature, environ 2 pour 2.
+
+## Bourreaux et résistances
+
+Deux effets génériques, en passif, ultime, magie, piège et équipement (Arsenal) :
+- **Bourreau de [nature]** : +X % de dégâts contre cette nature ;
+- **Résistance à [nature]** : −X % de dégâts reçus des cartes de cette nature.
+
+Une carte peut aussi porter un bonus propre à son rôle (exemples : le bourreau d'Insectes monte la brûlure d'un niveau, celui des Ninjas ignore l'esquive, celui des Morts-vivants renforce ses purifications).
+
+Répartition, pour l'équilibre :
+- les bourreaux et résistances sont **généralisés à toutes les collections**, pas réservés aux Chasseurs (qui en ont seulement un peu plus) ;
+- chaque nature a des bourreaux dans **au moins 3 collections différentes** ;
+- ils se placent carte par carte, selon le lore.
+
+Dans l'encyclopédie, chaque nature affiche ses règles, **qui la chasse** et **qui lui résiste**.
+
+## La pastille
+
+- Dessinée **par le code par-dessus la carte**, jamais dans l'image : rien à refaire si la nature change, et elle suit la transformation.
+- Un médaillon rond : anneau de la couleur de la nature, icône au centre (PNG carré à fond transparent d'environ 128 px, ou emoji en attendant), réglés dans l'admin.
+- **Place** : dans l'encoche du cadre, en haut au centre, pour toutes les raretés. **GGEZ** : sur le dessin, en haut à droite, à l'écart du cadre et du mot GGEZ (essai validé : centre de la pastille à environ 85 % de la largeur et 12 % de la hauteur de la carte). Avec deux natures, les pastilles se placent côte à côte.
+- Site : un clic montre le nom de la nature et ses règles ; filtre par nature dans la collection.
+- Combat : quand la nature bloque quelque chose, la pastille s'illumine avec « Insensible ». À vérifier : les ceintures ne doivent pas la recouvrir.
+
+## Découpage prévu
+
+1. **Moteur** : natures et règles (le contrôle des insensibilités de l'arme vivante, déjà centralisé, devient le contrôle de la nature) ; passage de l'arme vivante en nature ; « évite la mort » sans purification ; tests de règles ; combats identiques à seed égale ; glossaire.
+2. **Admin et site** : onglet Natures, choix sur la carte, pastille, filtre, page de l'encyclopédie, migration SQL.
+3. **Overlay et contre-jeu** : pastille en combat, bourreaux et résistances.
