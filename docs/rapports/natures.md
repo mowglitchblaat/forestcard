@@ -65,7 +65,7 @@ Règle d'équilibre : autant d'avantages que de défauts, environ 2 pour 2. Le s
 |---|---|---|
 | 🐉 Dragon | insensible à la brûlure ; souffles +25 % | gel : un niveau de plus à la pose ; critiques et Headshot +30 % |
 | 🐛 Insecte | insensible au poison ; 15 % de chances d'empoisonner à l'attaque | brûlure +30 % par tic ; gel : un niveau de plus à la pose |
-| 🥷 Shinobi (ninja et samouraï réunis) | +10 points d'esquive (plafond d'esquive inchangé) ; ne peut pas être charmé | poison +30 % par tic |
+| 🥷 Senshi, « guerrier » (ninjas et samouraïs réunis) | +10 points d'esquive (plafond d'esquive inchangé) ; ne peut pas être charmé | poison +30 % par tic |
 | 🪨 Golem | insensible à la fatigue ; −10 % de dégâts de l'attaque de base | fracture +30 % |
 | 🎭 Objet animé (marionnettes, poupées, statues, armures hantées…) | ne peut pas être charmé ; saignement −50 % par tic (pas une immunité) | coups tranchants +25 % (Cisaillement, Fauche, Tranchant) |
 | 🌿 Esprit sylvestre | soins reçus +20 % | brûlure +30 % par tic |
