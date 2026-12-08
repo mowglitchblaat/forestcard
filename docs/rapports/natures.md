@@ -39,6 +39,7 @@ Une **nature** est l'identité d'un combattant : Machine, Bête, Mort-vivant… 
 
 ### 🐺 Bête
 - **Ne peut pas être charmée.**
+- **Sensible au poison** : +20 % par tic (les appâts empoisonnés).
 - **Sensible aux fils** : +15 points de chance de prise de contrôle quand on lui pose des fils.
 - **Rage naturelle** : la première fois que ses PV passent sous 30 %, elle entre en rage I pendant 2 tours, suivie de sa fatigue comme toute rage (seuil et durée réglables). Déjà en rage à ce moment-là : la rage naturelle prolonge la rage en cours au lieu de s'y ajouter.
 
@@ -65,12 +66,31 @@ Règle d'équilibre : autant d'avantages que de défauts, environ 2 pour 2. Le s
 |---|---|---|
 | 🐉 Dragon | insensible à la brûlure ; souffles +25 % | gel : un niveau de plus à la pose ; critiques et Headshot +30 % |
 | 🐛 Insecte | insensible au poison ; 15 % de chances d'empoisonner à l'attaque | brûlure +30 % par tic ; gel : un niveau de plus à la pose |
-| 🥷 Senshi, « guerrier » (ninjas et samouraïs réunis) | +10 points d'esquive (plafond d'esquive inchangé) ; ne peut pas être charmé | poison +30 % par tic |
-| 🪨 Golem | insensible à la fatigue ; −10 % de dégâts de l'attaque de base | fracture +30 % |
-| 🎭 Objet animé (marionnettes, poupées, statues, armures hantées…) | ne peut pas être charmé ; saignement −50 % par tic (pas une immunité) | coups tranchants +25 % (Cisaillement, Fauche, Tranchant) |
-| 🌿 Esprit sylvestre | soins reçus +20 % | brûlure +30 % par tic |
+| 🥷 Senshi, « guerrier » (ninjas et samouraïs réunis) | +10 points d'esquive (plafond d'esquive inchangé) ; ne peut pas être charmé | poison +30 % par tic ; orgueil : contres et blocage avec riposte +20 % contre lui |
+| 🪨 Golem | insensible à la fatigue ; −10 % de dégâts de l'attaque de base | fracture +30 % ; **[à trancher]** une 2e faiblesse (pas d'esquive en moins : il n'en a pas de base, ça annulerait les cartes et terrains d'esquive) |
+| 🎭 Objet animé (marionnettes, poupées, statues, armures hantées…) | ne peut pas être charmé ; saignement −50 % par tic (pas une immunité) | coups tranchants +25 % (Cisaillement, Fauche, Tranchant) ; foudre +20 % (surcharge) |
+| 🌿 Esprit sylvestre | soins reçus +20 % (sa DA a déjà beaucoup de régénération) | brûlure +30 % par tic |
+| 🏹 Chasseur (tout personnage qui traque les monstres, pas seulement la collection) | pisteur : ignore 10 points d'esquive de sa cible ; préparé : pièges adverses −20 % | humain : saignement +30 % par tic ; proie des ténèbres : la malédiction dure 1 tour de plus sur lui |
 
 Pas de **Spectre** : les Dimensions auront leur propre DA, en miroir et en reflet.
+
+## Le cycle des rivalités
+
+Chaque nature a **une proie** (+10 % de dégâts contre elle, réglable) et **un prédateur**. Le bonus s'additionne aux sensibilités et aux bourreaux, dans le même plafond ; une carte à plusieurs natures cumule leurs proies. À l'écran, une petite flèche entre les deux pastilles montre la rivalité.
+
+1. Dragon > Bête (le prédateur suprême)
+2. Bête > Insecte (elle les dévore)
+3. Insecte > Esprit sylvestre (il ronge le bois)
+4. Esprit sylvestre > Golem (les racines fendent la pierre)
+5. Golem > Machine (il écrase les engrenages)
+6. Machine > Mort-vivant (ni peur, ni corruption)
+7. Mort-vivant > Senshi (le guerrier vivant s'épuise face à ce qui ne meurt pas)
+8. Senshi > Objet animé (la lame tranche ce qui l'anime)
+9. Objet animé > Arme vivante (l'armure hantée s'empare de l'arme)
+10. Arme vivante > Chasseur (l'arme maudite se retourne contre celui qui la manie)
+11. Chasseur > Dragon (le tueur de dragons)
+
+Ajouter une nature : dans l'admin, « Insérer dans le cycle après… » refait les deux liens (un seul lien existant change) ; une vue montre la roue entière et signale une nature sans proie ou sans prédateur. Une nature peut aussi rester hors du cycle.
 
 ## Bourreaux et résistances
 
