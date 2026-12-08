@@ -24,6 +24,7 @@ export type CombatPlayer = {
   pseudo: string;
   back: string | null; // the image of the card back they chose (dos_cartes.image)
   fighter: CardRef;
+  natures?: readonly string[]; // its fighter's natures, their keys (scenes/natures.ts)
   magic: CardRef | null; // null: an empty slot
   trap: CardRef | null;
   // The enriched message (the edge adds them): each card whole, as the booster's enriched message
@@ -87,10 +88,7 @@ const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFi
 // A line's kind, folded to ASCII: the journal writes the burn 'brûlure' on a damage line and 'brulure'
 // on a status line (legacy), and the same letter may come composed (û) or decomposed (u + accent).
 // Folded, both read 'brulure', whatever the form: the scene's keys are plain ASCII.
-const kind = (v: unknown): string | null =>
-  text(v)
-    ?.normalize('NFD')
-    .replace(/[̀-ͯ]/g, '') ?? null;
+const kind = (v: unknown): string | null => text(v)?.normalize('NFD').replace(/[̀-ͯ]/g, '') ?? null;
 const side = (v: unknown): 0 | 1 | null => (v === 0 || v === 1 ? v : null);
 const pair = (v: unknown): Pair | null => {
   if (!Array.isArray(v) || v.length !== 2) return null;
@@ -128,6 +126,9 @@ function readPlayer(p: unknown): CombatPlayer | null {
     pseudo: text(p['pseudo']) ?? '?',
     back: text(p['dos']),
     fighter,
+    natures: Array.isArray(p['natures'])
+      ? (p['natures'] as unknown[]).filter((k): k is string => typeof k === 'string')
+      : [],
     magic: ref(p['magie'], p['magieImg'], ids[1], 'magie'),
     trap: ref(p['piege'], p['piegeImg'], ids[2], 'piege'),
     cards: readCards(p['cartes']),

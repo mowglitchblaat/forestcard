@@ -34,6 +34,7 @@ import { bloodSpurt } from './blood.ts';
 import { beltKey, CombatBelts } from './belts.ts';
 import { CombatSummons, creatureKey } from './summons.ts';
 import { CombatEquipment } from './equipment.ts';
+import { CombatNatures, natureKey } from './natures.ts';
 import { liveNumbers, type LiveNumbers, type NumbersStyle } from './live-numbers.ts';
 import { LegacyCanvas } from '../original/fx.ts';
 import { legacyEffects } from '../original/effects.ts';
@@ -97,6 +98,9 @@ export function combatTextures(m: CombatMessage, keys: TextureKeys): string[] {
   for (const l of m.journal)
     if (l.k === 'equipement' && typeof l.raw['img'] === 'string' && l.raw['img'])
       out.add(keys.imageKey(l.raw['img']));
+  // the fighters' natures (scenes/natures.ts)
+  for (const l of m.journal)
+    for (const p of l.players ?? []) for (const k of p.natures ?? []) out.add(natureKey(k));
   // the championship's belts (scenes/belts.ts)
   for (const d of [...(m.belts?.[0] ?? []), ...(m.belts?.[1] ?? []), m.title?.division ?? null])
     if (d) out.add(beltKey(d));
@@ -789,6 +793,8 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
     textures: ctx.deps.textures,
     imageKey: ctx.keys.imageKey,
   });
+  // the fighters' natures: their icons on each fighter's card (scenes/natures.ts)
+  const natures = new CombatNatures({ parent: scene, resolution, textures: ctx.deps.textures });
   let pseudos: string[] = [];
 
   // A fighter takes a form, or its base one back (scenes/transform.ts): its face is rebuilt at the
@@ -915,6 +921,7 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
     if (l.k === 'transformation') await transform(l);
     await summons.line(l);
     await equipment.line(l);
+    natures.line(l);
     const s = l.c === null ? null : sides[l.c];
     const f = s?.fighter;
     switch (l.t) {
@@ -1048,10 +1055,13 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
     // the cards go back to their players, the rest fades
     detach(tween(300, (u) => void (banner.alpha = 1 - u)));
     detach(tween(300, (u) => names.forEach((t) => (t.alpha = 1 - u))));
+    natures.clear(0);
+    natures.clear(1);
     await Promise.all([leave(sides), ...bars.map((b) => b.leave()), belts?.leave()]);
     sides = [];
   } finally {
     belts?.destroy();
+    natures.destroy();
     terrain.destroy();
     legacy.reset();
     legacyCanvas.destroy();
