@@ -22,6 +22,7 @@ import { RaritiesPage } from '@/views/encyclopedia/rarities-page';
 import { EffectsSearch, RaritiesSearch, TerrainsSearch } from '@/views/encyclopedia/search';
 import { TerrainsPage } from '@/views/encyclopedia/terrains-page';
 import { EquipmentPage } from '@/views/encyclopedia/equipment-page';
+import { NaturesPage } from '@/views/encyclopedia/natures-page';
 import { HistoryPage } from '@/views/history/page';
 import { HistorySearch } from '@/views/history/search';
 import { LeaderboardPage } from '@/views/leaderboard/page';
@@ -158,6 +159,12 @@ const equipmentRoute = createRoute({
   component: EquipmentPage,
 });
 
+const naturesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'encyclopedie/natures',
+  component: NaturesPage,
+});
+
 // Pages of the site alone (SITE_PAGES).
 const liveRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -248,6 +255,7 @@ export const router = createRouter({
     effectsRoute,
     terrainsRoute,
     equipmentRoute,
+    naturesRoute,
     liveRoute,
     playRoute,
     announcementsRoute,

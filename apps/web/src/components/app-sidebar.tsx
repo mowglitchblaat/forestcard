@@ -99,6 +99,7 @@ const ADMIN_ICONS: Record<AdminView, LucideIcon> = {
   cadeaux: ICONS.gifts,
   dos: ICONS.backs,
   arsenal: ICONS.arsenal,
+  natures: ICONS.natures,
   test: ICONS.testCombat,
   reglages: ICONS.settings,
   joueurs: ICONS.players,
@@ -210,6 +211,7 @@ const ENCYCLOPEDIA_ICONS: Record<EncyclopediaPage, LucideIcon> = {
   effets: ICONS.effects,
   terrains: ICONS.terrains,
   equipements: ICONS.arsenal,
+  natures: ICONS.natures,
 };
 
 function EncyclopediaLink({ page }: { page: EncyclopediaPage }) {

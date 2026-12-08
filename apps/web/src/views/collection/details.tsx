@@ -18,6 +18,7 @@ import { fragmentsOffered, gainOf, type Prices } from '@/data/recycling';
 import { textOn, tierOf } from '@/lib/rarity';
 import { collectionOf, num, TYPE_LABELS } from './model';
 import { RecycleBlock } from './recycle';
+import { fetchNatures, natureIcon, natureKeys, natureLines } from '@/data/natures';
 
 const SECTION_ICONS: Record<Section['kind'], LucideIcon> = {
   passives: ICONS.passives,
@@ -154,6 +155,7 @@ export function CardDetails({
           <StatBar icon={ICONS.hp} label="PV" value={card.pv} max={maxPv} />
         </div>
       )}
+      <Natures entry={entry} mirror={mirror.data ?? new Set()} />
       <Effects entry={entry} />
       <Summons entry={entry} />
       <Forms entry={entry} mirror={mirror.data ?? new Set()} />
@@ -275,6 +277,37 @@ const SOURCES = [
   ['ultime', 'Ultime'],
   ['effet', 'Effet'],
 ] as const;
+
+// Its natures (data/natures.ts): icon, name, strengths and weaknesses.
+export function Natures({ entry, mirror }: { entry: CollectionEntry; mirror: Set<string> }) {
+  const catalogue = useQuery({ queryKey: natureKeys.all, queryFn: fetchNatures });
+  const list = (catalogue.data ?? []).filter((n) => n.actif && entry.card.natures.includes(n.cle));
+  if (!list.length) return null;
+  return (
+    <div className="rounded-lg border p-3">
+      <h3 className="font-semibold">{list.length > 1 ? 'Natures' : 'Nature'}</h3>
+      <div className="mt-2 flex flex-col gap-3">
+        {list.map((n) => {
+          const { forces, faiblesses } = natureLines(n);
+          return (
+            <div key={n.cle} className="flex gap-3">
+              <img src={natureIcon(n, mirror)} alt="" className="size-10 shrink-0 object-contain" />
+              <div className="flex flex-col gap-1 text-sm">
+                <b>{n.nom}</b>
+                {forces.map((l) => (
+                  <span key={l}>➕ {l}</span>
+                ))}
+                {faiblesses.map((l) => (
+                  <span key={l}>➖ {l}</span>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export function Summons({ entry }: { entry: CollectionEntry }) {
   const card = entry.card as unknown as Record<string, SummonFx | null | undefined>;

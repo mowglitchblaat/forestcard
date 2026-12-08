@@ -29,7 +29,7 @@ export async function fetchTestCards(): Promise<TestCard[]> {
   const { data, error } = await supabase
     .from('cartes')
     .select(
-      'id,nom,type,atq,pv,actif,passif,ultime,effet,formes,collections(nom),raretes(nom,couleur,poids),variantes_carte(nom,image_path)',
+      'id,nom,type,atq,pv,actif,passif,ultime,effet,formes,natures,collections(nom),raretes(nom,couleur,poids),variantes_carte(nom,image_path)',
     )
     .in('type', ['combattant', 'magie', 'piege'])
     .order('nom');

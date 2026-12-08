@@ -24,6 +24,7 @@ export const CollectionSearch = z.object({
   type: optional(z.enum(CARD_TYPES)),
   group: optional(z.string()),
   rarity: optional(z.string()),
+  nature: optional(z.string()), // a nature's key, or `aucune`
   dup: optional(z.boolean()),
   own: optional(z.enum(['oui', 'non'])),
   sort: optional(z.enum(Object.keys(SORTS) as [Sort, ...Sort[]])),

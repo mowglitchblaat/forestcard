@@ -17,6 +17,13 @@ const normalize = (s: string) =>
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase();
 
+// A nature's key, or `aucune`: the fighters without a nature.
+const hasNature = (e: CollectionEntry, nature: string | undefined): boolean =>
+  !nature ||
+  (nature === 'aucune'
+    ? e.card.type === 'combattant' && !e.card.natures.length
+    : e.card.natures.includes(nature));
+
 export function filterEntries(entries: CollectionEntry[], s: CollectionSearch): CollectionEntry[] {
   const q = normalize(s.q?.trim() ?? '');
   return entries.filter(
@@ -25,6 +32,7 @@ export function filterEntries(entries: CollectionEntry[], s: CollectionSearch): 
       (!s.type || e.card.type === s.type) &&
       (!s.group || collectionOf(e) === s.group) &&
       (!s.rarity || e.card.raretes.nom === s.rarity) &&
+      hasNature(e, s.nature) &&
       (!s.dup || e.quantite > 1) &&
       (!s.own || (s.own === 'oui') === e.quantite > 0),
   );
