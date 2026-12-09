@@ -15,6 +15,8 @@
 --     d'un tournoi dont la fin est encore cachée ne compte qu'au combat suivant (pas de spoil).
 --   - joueurs_succes : les succès débloqués. Débloquer donne la récompense : le cadre (joueurs_
 --     cadres), le bandeau (joueurs_bandeaux) ; le titre se choisit (joueurs.titre_vs).
+-- succes.image : le logo du succès (téléversé dans Admin > Succès ; sans image, le site et l'overlay
+-- montrent l'icône de son compteur).
 -- succes_combat (rôle service, appelée par l'edge après chaque combat) renvoie, pour chaque côté, les
 -- succès débloqués par ce combat : l'overlay les annonce après le combat.
 
@@ -35,6 +37,7 @@ create table if not exists public.succes (
   cadre text references public.cadres_vs (cle) on delete set null,
   bandeau int references public.bandeaux_vs (id) on delete set null,
   titre text,
+  image text,
   ordre int not null default 0,
   actif boolean not null default true
 );
@@ -71,6 +74,7 @@ create policy joueurs_succes_lecture on public.joueurs_succes for select to auth
   using (joueur_id = auth.uid() or public.is_admin());
 grant select on public.joueurs_succes to authenticated;
 
+alter table public.succes add column if not exists image text;
 alter table public.joueurs add column if not exists titre_vs text
   references public.succes (cle) on delete set null;
 
@@ -143,7 +147,7 @@ begin
       insert into public.joueurs_bandeaux (joueur_id, bandeau_id) values (p_joueur, s.bandeau) on conflict do nothing;
     end if;
     out := out || jsonb_build_object('cle', s.cle, 'nom', s.nom, 'description', s.description,
-      'recompense', public._succes_recompense(s));
+      'compteur', s.compteur, 'image', s.image, 'recompense', public._succes_recompense(s));
   end loop;
   return out;
 end $$;
@@ -205,6 +209,7 @@ create or replace function public.mes_succes()
 as $$
   select coalesce(jsonb_agg(jsonb_build_object(
       'cle', s.cle, 'nom', s.nom, 'description', s.description, 'categorie', s.categorie,
+      'compteur', s.compteur, 'image', s.image,
       'collection', case when s.basique then 'Basique' else co.nom end,
       'seuil', s.seuil,
       'progres', least(s.seuil, public._succes_valeur(auth.uid(), s.compteur, s.collection_id, s.basique)),

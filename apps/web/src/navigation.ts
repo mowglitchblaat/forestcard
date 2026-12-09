@@ -58,6 +58,7 @@ export const ADMIN_GROUPS: NavGroup<AdminView>[] = [
       'boosters',
       'dos',
       'bandeaux',
+      'succes',
       'arsenal',
       'natures',
       'test',

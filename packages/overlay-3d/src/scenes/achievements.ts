@@ -3,7 +3,7 @@
 // the player's pseudo, the achievement's name, what it asked, and its reward. One after the other,
 // both players' in turn. Positions are on the 1920 x 1080 stream.
 
-import { Container, Graphics, Sprite, Text } from 'pixi.js';
+import { Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
 import { particleCount } from '../config/quality.ts';
 import { Particles } from '../engine/particles.ts';
 import { glowTexture } from '../engine/textures.ts';
@@ -23,6 +23,7 @@ export type AchievementShown = {
   name: string;
   description: string;
   reward: string; // '' : none
+  logo: Texture | null; // its logo, over the plate's top edge
 };
 
 export class CombatAchievements {
@@ -103,6 +104,21 @@ export class CombatAchievements {
     what.anchor.set(0.5, 0);
     what.y = 66;
     c.addChild(rays, halo, plate, head, who, name, what);
+    if (a.logo) {
+      // the logo, on a gold medallion over the plate's top edge
+      const r = 90;
+      const medal = new Graphics()
+        .circle(0, 0, r)
+        .fill({ color: 0x0b1020 })
+        .circle(0, 0, r)
+        .stroke({ width: 8, color: 0xd4a017 });
+      medal.y = -PLATE_H / 2 - 30;
+      const logo = new Sprite({ texture: a.logo, anchor: 0.5 });
+      logo.scale.set((2 * r - 24) / Math.max(a.logo.width, a.logo.height));
+      logo.y = medal.y;
+      c.addChild(medal, logo);
+      head.y += 40;
+    }
 
     // in: it drops and settles, the burst flares
     const ps = new Particles(this.root);

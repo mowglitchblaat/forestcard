@@ -58,6 +58,7 @@ export const ADMIN_VIEWS = {
   arsenal: '\u{1F5E1}\u{FE0F} Arsenal',
   natures: '\u{1F9EC} Natures',
   bandeaux: 'Bandeaux VS',
+  succes: 'Succès',
   test: '\u{1F9EA} Combat de test',
   reglages: 'Réglages',
   joueurs: 'Joueurs',

@@ -10,7 +10,7 @@
 // Its parts, by time: panels in (PANEL_IN ms), the slam, a hold (HOLD ms), panels out (PANEL_OUT ms).
 // Positions are on the 1920 x 1080 stream.
 
-import { Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
+import { Container, Graphics, Sprite, Text, type Texture, TilingSprite } from 'pixi.js';
 import { particleCount } from '../config/quality.ts';
 import { Particles } from '../engine/particles.ts';
 import { glowTexture } from '../engine/textures.ts';
@@ -37,6 +37,14 @@ export type VersusSide = {
   trophies: readonly { image: Texture; place: number }[]; // shown, 3 at most (place 0: a scarf)
   belts: readonly string[]; // the belts the player holds: 'rare', 'epique', 'libre'
   title: string | null; // the title chosen (an achievement's), under the pseudo instead of the banner's name
+  // the frame's own style (db 118-cadres-speciaux.sql), over the key's: its metal, its thread, its
+  // sparks, its ornate strip (laid along the top edge, and turned over along the bottom one)
+  frameStyle: {
+    colour: string;
+    light: string | null;
+    sparkle: boolean;
+    image: Texture | null;
+  } | null;
 };
 
 // A tier's metal: the edge's colour and its highlight.
@@ -156,7 +164,11 @@ export class CombatVersus {
     inside.addChild(foot);
     // the edge: in its tier's metal (a wide band, a bright thread on it), else a bright line in its
     // colour
-    const metal = s.frame ? METAL[s.frame] : null;
+    const metal = s.frameStyle
+      ? { edge: hex(s.frameStyle.colour), light: hex(s.frameStyle.light ?? s.frameStyle.colour) }
+      : s.frame
+        ? METAL[s.frame]
+        : null;
     const rim = (g: Graphics) =>
       left
         ? g
@@ -169,7 +181,22 @@ export class CombatVersus {
             .lineTo(W - PANEL_W + SLANT, BAND_Y)
             .moveTo(W, BAND_Y + BAND_H)
             .lineTo(W - PANEL_W, BAND_Y + BAND_H);
-    if (metal) {
+    const strip = s.frameStyle?.image ?? null;
+    if (strip) {
+      // the ornate strip: tiled along the top edge, and turned over along the bottom one
+      const h = 46;
+      const along = (y: number, w: number, flip: boolean) => {
+        const t = new TilingSprite({ texture: strip, width: w, height: h });
+        t.tileScale.set(h / strip.height);
+        t.anchor.set(left ? 0 : 1, 0.5);
+        t.position.set(left ? 0 : W, y);
+        if (flip) t.scale.y = -1;
+        c.addChild(t);
+      };
+      // up to the slash between the panels (it leans: further right at the top)
+      along(BAND_Y, left ? W / 2 + SLANT / 2 : W / 2 - SLANT / 2, false);
+      along(BAND_Y + BAND_H, left ? W / 2 - SLANT / 2 : W / 2 + SLANT / 2, true);
+    } else if (metal) {
       c.addChild(rim(new Graphics()).stroke({ width: 16, color: metal.edge }));
       const thread = rim(new Graphics()).stroke({ width: 4, color: metal.light });
       thread.blendMode = 'add';
@@ -269,7 +296,9 @@ export class CombatVersus {
     await wait(120);
     await this.slam();
     const glitter = sides.flatMap((x, i) =>
-      x.frame === 'or' ? [this.glitter(panels[i]!, i === 0 ? 0 : 1)] : [],
+      (x.frameStyle ? x.frameStyle.sparkle : x.frame === 'or')
+        ? [this.glitter(panels[i]!, i === 0 ? 0 : 1, x.frameStyle?.light ?? null)]
+        : [],
     );
     await wait(HOLD);
     glitter.forEach((g) => g.stop());
@@ -284,7 +313,7 @@ export class CombatVersus {
   }
 
   // A gold banner sparkles: glints rise along its edges, a few at a time, until stopped.
-  private glitter(panel: Container, side: 0 | 1): { stop: () => void } {
+  private glitter(panel: Container, side: 0 | 1, light: string | null): { stop: () => void } {
     const ps = new Particles(panel);
     let on = true;
     const burst = () => {
@@ -298,7 +327,7 @@ export class CombatVersus {
           vy: -40 - Math.random() * 120,
           life: 0.7 + Math.random() * 0.9,
           size: 6 + Math.random() * 8,
-          tint: i % 3 ? 0xfde68a : 0xffffff,
+          tint: i % 3 ? (light ? hex(light) : 0xfde68a) : 0xffffff,
           drag: 1,
         });
       }

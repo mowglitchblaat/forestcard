@@ -32,6 +32,7 @@ import {
   type FrameRow,
   frameKeys,
   giveFrame,
+  setFrameImage,
   takeFrame,
   fetchBannersAdmin,
   giveBanner,
@@ -42,6 +43,7 @@ import {
   vsKeys,
 } from '@/data/vs-banners';
 import { ICONS } from '@/lib/icons';
+import { Framed } from '../vs/framed';
 import { AdminError, AdminSection, Choice, Field, NoticeView, useAction } from './kit';
 
 const EMPTY: BannerForm = {
@@ -365,13 +367,19 @@ function BannerCard({
 // The frames: everyone's (Basique) and the rewards, given here until the achievements unlock them.
 function FramesAdmin({ players }: { players: PlayerRow[] }) {
   const frames = useQuery({ queryKey: frameKeys.admin, queryFn: fetchFramesAdmin });
+  const mirror = useQuery({
+    queryKey: imageKeys.mirror,
+    queryFn: fetchMirror,
+    staleTime: Infinity,
+  });
+  const images = mirror.data ?? new Set<string>();
   const action = useAction();
   if (frames.error) return <AdminError error={frames.error} />;
   if (!frames.data) return null;
   return (
     <AdminSection
       title="Cadres"
-      description="Le cadre borde le bandeau sur l'écran VS (Bronze, Argent, Or : du métal ; l'Or scintille). Basique est à tous ; les autres se débloqueront avec les succès, et en attendant tu peux les offrir ici."
+      description="Le cadre borde le bandeau sur l'écran VS : une bande de sa couleur en haut et en bas, ou son image (une bande horizontale ornée sur fond transparent, 2048 × 128 conseillé, posée en haut et retournée en bas) ; certains scintillent. Basique est à tous ; les autres se gagnent avec les succès, et tu peux aussi les offrir ici."
     >
       <NoticeView notice={action.notice} />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -379,6 +387,7 @@ function FramesAdmin({ players }: { players: PlayerRow[] }) {
           <FrameCard
             key={f.cle}
             frame={f}
+            image={f.image ? imageUrl(f.image, images) : null}
             players={players}
             owners={frames.data.owners
               .filter((o) => o.cadre === f.cle)
@@ -401,22 +410,73 @@ function FramesAdmin({ players }: { players: PlayerRow[] }) {
 
 function FrameCard({
   frame,
+  image,
   players,
   owners,
   pending,
   run,
 }: {
   frame: FrameRow;
+  image: string | null;
   players: PlayerRow[];
   owners: PlayerRow[];
   pending: boolean;
   run: (action: () => Promise<string | void>) => void;
 }) {
   const [to, setTo] = useState('');
+  const file = useRef<HTMLInputElement>(null);
   return (
     <Card>
       <CardContent className="flex flex-col gap-2">
         <b>{frame.nom}</b>
+        {frame.couleur && (
+          <Framed
+            className="aspect-video w-full rounded-lg"
+            colour="#1e3a2f"
+            image={null}
+            frame={{
+              couleur: frame.couleur,
+              lumiere: frame.lumiere,
+              scintille: frame.scintille,
+              image: frame.image,
+            }}
+            frameImage={image}
+          />
+        )}
+        {frame.couleur && (
+          <div className="flex flex-col gap-1">
+            <Input ref={file} type="file" accept="image/*" />
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                disabled={pending}
+                onClick={() =>
+                  run(async () => {
+                    const f = file.current?.files?.[0];
+                    if (!f) throw new Error("Choisis d'abord une image (bande horizontale).");
+                    await setFrameImage(frame.cle, f);
+                    if (file.current) file.current.value = '';
+                    return `Image du cadre ${frame.nom} enregistrée.`;
+                  })
+                }
+              >
+                <ICONS.save />
+                Image
+              </Button>
+              {frame.image && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={pending}
+                  onClick={() => run(() => setFrameImage(frame.cle, null))}
+                >
+                  <ICONS.remove />
+                  Retirer l'image
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
         {frame.pour_tous ? (
           <Badge variant="outline">À tous</Badge>
         ) : (

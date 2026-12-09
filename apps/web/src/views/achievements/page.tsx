@@ -14,9 +14,11 @@ import {
   type Achievement,
   achievementKeys,
   CATEGORY_NAMES,
+  COUNTER_ICONS,
   chooseTitle,
   fetchAchievements,
 } from '@/data/achievements';
+import { fetchMirror, imageKeys, imageUrl } from '@/data/images';
 import { ICONS } from '@/lib/icons';
 import { useSession } from '@/lib/session';
 
@@ -127,10 +129,10 @@ function AchievementCard({ achievement: a }: { achievement: Achievement }) {
     <Card>
       <CardContent className="flex flex-col gap-2">
         <div className="flex items-start justify-between gap-2">
-          <b className="flex items-center gap-1.5">
-            {unlocked ? <ICONS.achievements /> : <ICONS.closed />}
-            {a.nom}
-          </b>
+          <div className="flex items-center gap-3">
+            <AchievementLogo achievement={a} unlocked={unlocked} />
+            <b className="leading-tight">{a.nom}</b>
+          </div>
           {unlocked && (
             <Badge variant="success">
               <ICONS.done /> {new Date(a.debloque_le!).toLocaleDateString('fr-FR')}
@@ -153,5 +155,33 @@ function AchievementCard({ achievement: a }: { achievement: Achievement }) {
         )}
       </CardContent>
     </Card>
+  );
+}
+
+// Its logo: its image, else its counter's icon, in a round badge; dimmed while locked.
+function AchievementLogo({
+  achievement: a,
+  unlocked,
+}: {
+  achievement: Achievement;
+  unlocked: boolean;
+}) {
+  const mirror = useQuery({
+    queryKey: imageKeys.mirror,
+    queryFn: fetchMirror,
+    staleTime: Infinity,
+  });
+  const src = a.image ? imageUrl(a.image, mirror.data ?? new Set<string>()) : null;
+  const Icon = ICONS[COUNTER_ICONS[a.compteur] ?? 'achievements'];
+  return (
+    <span
+      className={`flex size-14 shrink-0 items-center justify-center rounded-full border-2 bg-muted ${unlocked ? 'border-primary' : 'opacity-50 grayscale'}`}
+    >
+      {src ? (
+        <img src={src} alt="" className="size-12 object-contain" />
+      ) : (
+        <Icon className="size-7" />
+      )}
+    </span>
   );
 }

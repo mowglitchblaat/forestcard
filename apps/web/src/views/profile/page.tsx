@@ -21,6 +21,7 @@ import { type CardRecord, combatSummary, fetchProfile, profileKeys } from '@/dat
 import { fetchMyReferral, referralKeys, referralLink } from '@/data/referral';
 import { useSession } from '@/lib/session';
 import { pct, progress } from '@/views/collection/model';
+import { ProfileBanner } from '@/views/vs/profile-banner';
 
 const route = getRouteApi('/profil');
 
@@ -49,6 +50,7 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
+      <ProfileBanner player={id} />
       <header className="flex flex-wrap items-center gap-4">
         <Avatar className="size-16">
           {avatar && <AvatarImage src={avatar} alt="" />}

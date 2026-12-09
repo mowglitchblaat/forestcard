@@ -22,7 +22,7 @@ import {
   chooseShowcase,
   fetchMyBanners,
   fetchMyFrames,
-  frameKey,
+  frameStyle,
   fetchShowcase,
   type VsBanner,
   vsKeys,
@@ -30,7 +30,8 @@ import {
 import { TrophyArt } from '@/components/tournament';
 import { ICONS } from '@/lib/icons';
 import { useSession } from '@/lib/session';
-import { FRAME_CLASS, VsPreview } from './preview';
+import { Framed } from './framed';
+import { VsPreview } from './preview';
 
 // The opponent of the preview: a stranger, in the default banner's colours.
 const OPPONENT = {
@@ -38,7 +39,7 @@ const OPPONENT = {
   banner: '',
   colour: '#334155',
   image: null,
-  frame: 'basique' as const,
+  frame: null,
   trophies: [],
   belts: [],
 };
@@ -160,7 +161,8 @@ export function VsPage() {
             banner: shown?.nom ?? '',
             colour: shown?.couleur ?? '#1e3a2f',
             image: shown?.image ? imageUrl(shown.image, images) : null,
-            frame: frameKey(frameShown?.cle),
+            frame: frameStyle(frameShown),
+            frameImage: frameShown?.image ? imageUrl(frameShown.image, images) : null,
             title: achievements.data?.find((a) => a.titre_actif)?.titre ?? null,
             trophies: shelf.map((t) => ({ id: t.id, image: t.image ?? null, place: t.place })),
             belts: held,
@@ -199,7 +201,7 @@ export function VsPage() {
         <div>
           <h2 className="text-lg font-semibold">Mes cadres</h2>
           <p className="text-sm text-muted-foreground">
-            Le cadre borde ton bandeau. Les autres se débloqueront avec des récompenses.
+            Le cadre borde ton bandeau. Les autres se gagnent avec les succès.
           </p>
         </div>
         <div className="grid grid-tiles gap-3">
@@ -211,16 +213,12 @@ export function VsPage() {
               onClick={() => setTriedFrame(f.cle)}
               className="group flex flex-col gap-1.5 text-left"
             >
-              <span
-                className={`relative block aspect-video rounded-lg transition group-hover:-translate-y-1 ${shown?.image ? 'vs-banner-image' : 'vs-banner'} ${FRAME_CLASS[frameKey(f.cle)]} ${f.cle === frameShown?.cle ? 'ring-4 ring-primary' : ''} ${f.debloque ? '' : 'opacity-60 grayscale'}`}
-                style={
-                  {
-                    '--banner': shown?.couleur,
-                    '--banner-image': shown?.image
-                      ? `url("${imageUrl(shown.image, images) ?? ''}")`
-                      : 'none',
-                  } as React.CSSProperties
-                }
+              <Framed
+                className={`block aspect-video rounded-lg transition group-hover:-translate-y-1 ${f.cle === frameShown?.cle ? 'ring-4 ring-primary' : ''} ${f.debloque ? '' : 'opacity-60 grayscale'}`}
+                colour={shown?.couleur ?? '#1e3a2f'}
+                image={shown?.image ? imageUrl(shown.image, images) : null}
+                frame={frameStyle(f)}
+                frameImage={f.image ? imageUrl(f.image, images) : null}
               >
                 {!f.debloque && (
                   <span className="absolute inset-0 flex items-center justify-center text-3xl">
@@ -232,10 +230,10 @@ export function VsPage() {
                     <ICONS.done /> Utilisé
                   </Badge>
                 )}
-              </span>
+              </Framed>
               <b className="text-sm leading-tight">{f.nom}</b>
               <span className="text-xs text-muted-foreground">
-                {f.debloque ? 'Débloqué' : 'À débloquer'}
+                {f.debloque ? 'Débloqué' : f.succes ? `Succès « ${f.succes} »` : 'À débloquer'}
               </span>
             </button>
           ))}

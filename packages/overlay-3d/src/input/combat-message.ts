@@ -72,7 +72,12 @@ export type CombatMessage = {
 };
 
 // An achievement unlocked: its name, what it asked, its reward in words ('' : none).
-export type Achievement = { name: string; description: string; reward: string };
+export type Achievement = {
+  name: string;
+  description: string;
+  reward: string;
+  image: string | null;
+};
 function readAchievements(v: unknown): [Achievement[], Achievement[]] {
   const side = (x: unknown): Achievement[] =>
     (Array.isArray(x) ? (x as unknown[]) : []).filter(isObj).flatMap((o) =>
@@ -82,6 +87,7 @@ function readAchievements(v: unknown): [Achievement[], Achievement[]] {
               name: o['nom'],
               description: typeof o['description'] === 'string' ? o['description'] : '',
               reward: typeof o['recompense'] === 'string' ? o['recompense'] : '',
+              image: typeof o['image'] === 'string' && o['image'] ? o['image'] : null,
             },
           ]
         : [],
@@ -101,7 +107,26 @@ export type VsBanner = {
   frame: VsFrame | null;
   trophies: readonly VsTrophy[];
   title: string | null; // the title chosen (an achievement's), shown under the pseudo
+  // the frame's style (db 118-cadres-speciaux.sql): its metal, its bright thread, its sparks, its
+  // ornate strip; null: drawn from its key (frame) or a plain line
+  frameStyle: VsFrameStyle | null;
 };
+export type VsFrameStyle = {
+  colour: string;
+  light: string | null;
+  sparkle: boolean;
+  image: string | null;
+};
+const HEX = /^#[0-9a-f]{6}$/i;
+function readFrameStyle(v: unknown): VsFrameStyle | null {
+  if (!isObj(v) || typeof v['couleur'] !== 'string' || !HEX.test(v['couleur'])) return null;
+  return {
+    colour: v['couleur'],
+    light: typeof v['lumiere'] === 'string' && HEX.test(v['lumiere']) ? v['lumiere'] : null,
+    sparkle: v['scintille'] === true,
+    image: typeof v['image'] === 'string' && v['image'] ? v['image'] : null,
+  };
+}
 const FRAMES: readonly string[] = ['bronze', 'argent', 'or'];
 
 const DIVISIONS = ['rare', 'epique', 'libre'];
@@ -131,7 +156,15 @@ function readVs(v: unknown): [VsBanner | null, VsBanner | null] {
         place: typeof t['place'] === 'number' ? t['place'] : 0,
       }));
     const title = typeof o['titre'] === 'string' && o['titre'] ? o['titre'] : null;
-    return { name, image, colour, frame, trophies, title };
+    return {
+      name,
+      image,
+      colour,
+      frame,
+      trophies,
+      title,
+      frameStyle: readFrameStyle(o['cadre_style']),
+    };
   };
   return Array.isArray(v) ? [one(v[0]), one(v[1])] : [null, null];
 }

@@ -9,19 +9,65 @@ import { z } from 'zod';
 import { supabase } from '@/lib/supabase';
 import { call, uploadImage } from './admin';
 
-// A frame around the banner (db 116-ecran-vs-bases.sql), chosen apart from it: 'basique' is
-// everyone's; the others (bronze, argent, or) are rewards. The overlay draws these keys.
-export type VsFrame = 'basique' | 'bronze' | 'argent' | 'or';
-const FrameKey = z.enum(['basique', 'bronze', 'argent', 'or']);
+// A frame around the banner (db 116-ecran-vs-bases.sql, 118-cadres-speciaux.sql), chosen apart from
+// it: 'basique' is everyone's (a plain line in the banner's colour, no style); the others are
+// achievements' rewards, each with its style: a band of metal (couleur) with a bright thread on it
+// (lumiere), sparks (scintille), or an image (a horizontal ornate strip, top and bottom).
+export type FrameStyle = {
+  couleur: string;
+  lumiere: string | null;
+  scintille: boolean;
+  image: string | null;
+};
+const Hex = z
+  .string()
+  .regex(/^#[0-9a-f]{6}$/i)
+  .nullable()
+  .catch(null);
 export const MyFrame = z.object({
   cle: z.string(),
   nom: z.string(),
+  couleur: Hex.optional().transform((v) => v ?? null),
+  lumiere: Hex.optional().transform((v) => v ?? null),
+  scintille: z.boolean().catch(false),
+  image: z.string().nullable().catch(null),
   debloque: z.boolean(),
   actif: z.boolean(),
+  succes: z.string().nullable().catch(null), // the achievement that unlocks it
 });
 export type MyFrame = z.infer<typeof MyFrame>;
-export const frameKey = (k: string | null | undefined): VsFrame =>
-  FrameKey.catch('basique').parse(k);
+export const frameStyle = (f: MyFrame | null | undefined): FrameStyle | null =>
+  f?.couleur
+    ? { couleur: f.couleur, lumiere: f.lumiere, scintille: f.scintille, image: f.image }
+    : null;
+
+// A player's VS profile (profil_vs): what the « VS » screen shows before their combats, also the
+// banner of their profile page.
+const Profile = z.object({
+  nom: z.string().catch(''),
+  image: z.string().nullable().catch(null),
+  couleur: z.string().catch('#1e3a2f'),
+  cadre_style: z
+    .object({
+      couleur: z.string(),
+      lumiere: z.string().nullable().catch(null),
+      scintille: z.boolean().catch(false),
+      image: z.string().nullable().catch(null),
+    })
+    .nullable()
+    .catch(null),
+  trophees: z
+    .array(z.object({ id: z.number(), image: z.string().nullable(), place: z.number() }))
+    .catch([]),
+  titre: z.string().nullable().catch(null),
+});
+export type VsProfile = z.infer<typeof Profile>;
+
+export async function fetchVsProfile(player: string): Promise<VsProfile | null> {
+  const { data, error } = await supabase.rpc('profil_vs', { p_joueur: player });
+  if (error) return null; // not installed: the profile shows no banner
+  return data ? Profile.parse(data) : null;
+}
 
 export async function fetchMyFrames(): Promise<MyFrame[]> {
   const { data, error } = await supabase.rpc('mes_cadres');
@@ -91,6 +137,7 @@ function bannerError(message: string): string {
 export const vsKeys = {
   mine: ['vsBanners'] as const,
   frames: ['vsFrames'] as const,
+  profile: (player: string) => ['vsProfile', player] as const,
   showcase: (userId: string) => ['vsShowcase', userId] as const,
   admin: ['admin', 'vsBanners'] as const,
 };
@@ -202,6 +249,10 @@ export async function takeBanner(id: number, player: string): Promise<void> {
 const FrameRow = z.object({
   cle: z.string(),
   nom: z.string(),
+  couleur: z.string().nullable(),
+  lumiere: z.string().nullable(),
+  scintille: z.boolean(),
+  image: z.string().nullable(),
   pour_tous: z.boolean(),
   ordre: z.number(),
   actif: z.boolean(),
@@ -237,3 +288,10 @@ export async function takeFrame(key: string, player: string): Promise<void> {
 }
 
 export const frameKeys = { admin: ['admin', 'vsFrames'] as const };
+
+// A frame's image: a horizontal ornate strip on a transparent background (its transparency kept, up to 256 px
+// high), laid top and bottom of the banner.
+export async function setFrameImage(key: string, file: File | null): Promise<void> {
+  const image = file ? await uploadImage(file, { maxHeight: 256, quality: 0.92 }) : null;
+  await call(supabase.from('cadres_vs').update({ image }).eq('cle', key));
+}

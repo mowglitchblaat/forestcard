@@ -204,6 +204,16 @@ export const ICONS = {
   recycle: Recycle,
   belts: Crown, // the championship's belts
   achievements: BadgeCheck, // the achievements (db 117-succes.sql)
+  // an achievement's logo, by what it counts, while it has no image of its own
+  achievementWins: Swords,
+  achievementFights: Shield,
+  achievementStreak: Flame,
+  achievementQuick: Zap,
+  achievementMaster: Gem,
+  achievementBelt: Crown,
+  achievementDefense: ShieldCheck,
+  achievementPodium: Medal,
+  achievementTournament: Trophy,
   vsBanner: IdCard, // the « VS » screen's banners (db 115-ecran-vs.sql)
   tournaments: Medal,
   rewards: Award, // the tournaments' rewards (admin)

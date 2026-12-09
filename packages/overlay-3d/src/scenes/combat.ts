@@ -107,7 +107,11 @@ export function combatTextures(m: CombatMessage, keys: TextureKeys): string[] {
   for (const b of m.vs ?? []) {
     if (b?.image) out.add(keys.imageKey(b.image));
     for (const t of b?.trophies ?? []) if (t.image) out.add(keys.imageKey(t.image));
+    if (b?.frameStyle?.image) out.add(keys.imageKey(b.frameStyle.image));
   }
+  // the achievements' logos (scenes/achievements.ts)
+  for (const side of m.achievements ?? [])
+    for (const a of side) if (a.image) out.add(keys.imageKey(a.image));
   // the championship's belts (scenes/belts.ts)
   for (const d of [...(m.belts?.[0] ?? []), ...(m.belts?.[1] ?? []), m.title?.division ?? null])
     if (d) out.add(beltKey(d));
@@ -849,6 +853,16 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
       }),
       belts: m.belts?.[i] ?? [],
       title: b?.title ?? null,
+      frameStyle: b?.frameStyle
+        ? {
+            colour: b.frameStyle.colour,
+            light: b.frameStyle.light,
+            sparkle: b.frameStyle.sparkle,
+            image:
+              (b.frameStyle.image && ctx.deps.textures[ctx.keys.imageKey(b.frameStyle.image)]) ||
+              null,
+          }
+        : null,
     };
   };
 
@@ -1101,7 +1115,13 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
     sides = [];
     const pseudoOf = (i: 0 | 1) => m.journal[0]?.players?.[i]?.pseudo ?? '';
     const unlocked = ([0, 1] as const).flatMap((i) =>
-      (m.achievements?.[i] ?? []).map((a) => ({ pseudo: pseudoOf(i), ...a })),
+      (m.achievements?.[i] ?? []).map((a) => ({
+        pseudo: pseudoOf(i),
+        name: a.name,
+        description: a.description,
+        reward: a.reward,
+        logo: (a.image && ctx.deps.textures[ctx.keys.imageKey(a.image)]) || null,
+      })),
     );
     if (unlocked.length) await achievements.show(unlocked);
   } finally {

@@ -5,44 +5,36 @@
 // on the outer side (3 at most); the belts, low, one per row (3 at most); the pseudo and the
 // banner's name. With `slots`, the belts not held show as empty places (on the site only).
 
-import type { CSSProperties } from 'react';
 import { TrophyArt } from '@/components/tournament';
-import type { VsFrame } from '@/data/vs-banners';
+import type { FrameStyle } from '@/data/vs-banners';
+import { Framed } from './framed';
 
 export type PreviewSide = {
   pseudo: string;
   banner: string;
   colour: string;
   image: string | null; // the banner's image address
-  frame: VsFrame;
+  frame: FrameStyle | null;
+  frameImage?: string | null; // the frame's strip address
   trophies: readonly { id: number; image: string | null; place: number }[];
   belts: readonly string[];
   title?: string | null; // an achievement's title, shown instead of the banner's name
 };
 
 const beltImage = (division: string) => `cadres/ceinture-${division}.webp`;
-export const FRAME_CLASS: Record<VsFrame, string> = {
-  basique: '',
-  bronze: 'vs-frame-bronze',
-  argent: 'vs-frame-argent',
-  or: 'vs-frame-or',
-};
-
 function Panel({ side, right, slots }: { side: PreviewSide; right?: boolean; slots?: boolean }) {
-  const style = {
-    '--banner': side.colour,
-    '--banner-light': right ? '85%' : '15%',
-    '--banner-image': side.image ? `url("${side.image}")` : 'none',
-  } as CSSProperties;
   const belts = side.belts.slice(0, 3);
   const empty = slots ? 3 - belts.length : 0;
   return (
     <div
       className={`absolute inset-y-0 w-7/12 ${right ? 'right-0 vs-panel-right' : 'left-0 vs-panel-left'}`}
     >
-      <div
-        className={`absolute inset-0 ${side.image ? 'vs-banner-image' : 'vs-banner'} ${FRAME_CLASS[side.frame]}`}
-        style={style}
+      <Framed
+        className="absolute inset-0"
+        colour={side.colour}
+        image={side.image}
+        frame={side.frame}
+        frameImage={side.frameImage}
       />
       <div className="absolute inset-0 vs-foot" />
       {side.trophies.length > 0 && (
