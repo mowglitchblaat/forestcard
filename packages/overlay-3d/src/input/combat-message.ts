@@ -67,7 +67,27 @@ export type CombatMessage = {
   belts?: readonly [readonly string[], readonly string[]];
   // each player's banner on the « VS » screen (R.vs, db 115-ecran-vs.sql): null, the default one
   vs?: readonly [VsBanner | null, VsBanner | null];
+  // the achievements this combat unlocked, by side (R.succes, db 117-succes.sql)
+  achievements?: readonly [readonly Achievement[], readonly Achievement[]];
 };
+
+// An achievement unlocked: its name, what it asked, its reward in words ('' : none).
+export type Achievement = { name: string; description: string; reward: string };
+function readAchievements(v: unknown): [Achievement[], Achievement[]] {
+  const side = (x: unknown): Achievement[] =>
+    (Array.isArray(x) ? (x as unknown[]) : []).filter(isObj).flatMap((o) =>
+      typeof o['nom'] === 'string' && o['nom']
+        ? [
+            {
+              name: o['nom'],
+              description: typeof o['description'] === 'string' ? o['description'] : '',
+              reward: typeof o['recompense'] === 'string' ? o['recompense'] : '',
+            },
+          ]
+        : [],
+    );
+  return Array.isArray(v) ? [side(v[0]), side(v[1])] : [[], []];
+}
 
 // A player's banner on the « VS » screen: its name, its image (none: drawn in its colour), the
 // player's frame ('basique' or unknown: null, a plain line), and the tournament trophies the player shows (3 at most; place 0: a
@@ -80,6 +100,7 @@ export type VsBanner = {
   colour: string;
   frame: VsFrame | null;
   trophies: readonly VsTrophy[];
+  title: string | null; // the title chosen (an achievement's), shown under the pseudo
 };
 const FRAMES: readonly string[] = ['bronze', 'argent', 'or'];
 
@@ -109,7 +130,8 @@ function readVs(v: unknown): [VsBanner | null, VsBanner | null] {
         image: typeof t['image'] === 'string' && t['image'] ? t['image'] : null,
         place: typeof t['place'] === 'number' ? t['place'] : 0,
       }));
-    return { name, image, colour, frame, trophies };
+    const title = typeof o['titre'] === 'string' && o['titre'] ? o['titre'] : null;
+    return { name, image, colour, frame, trophies, title };
   };
   return Array.isArray(v) ? [one(v[0]), one(v[1])] : [null, null];
 }
@@ -246,5 +268,6 @@ export function readCombatMessage(raw: unknown): CombatMessage | null {
     title: readTitle(d['titre']),
     belts: readBelts(d['ceintures']),
     vs: readVs(d['vs']),
+    achievements: readAchievements(d['succes']),
   };
 }

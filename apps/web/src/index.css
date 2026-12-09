@@ -827,6 +827,10 @@
 @utility vs-foot {
   background-image: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent 60%);
 }
+/* A title under a pseudo on the « VS » screen's preview (an achievement's), gold as in the overlay. */
+@utility vs-player-title {
+  color: #fde047;
+}
 @utility vs-title {
   font-family: 'Lilita One', 'Arial Black', sans-serif;
   color: #fde047;

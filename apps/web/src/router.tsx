@@ -12,6 +12,7 @@ import { AdminPage, PlayerPage, Shell } from '@/shell';
 import { AdminSearch } from '@/views/admin/search';
 import { BacksPage } from '@/views/backs/page';
 import { VsPage } from '@/views/vs/page';
+import { AchievementsPage } from '@/views/achievements/page';
 import { BacksSearch } from '@/views/backs/search';
 import { CollectionPage } from '@/views/collection/page';
 import { DeckPage } from '@/views/deck/page';
@@ -218,6 +219,12 @@ const vsRoute = createRoute({
   component: VsPage,
 });
 
+const achievementsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'succes',
+  component: AchievementsPage,
+});
+
 export const viewRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '$view',
@@ -271,6 +278,7 @@ export const router = createRouter({
     workshopRoute,
     inventoryRoute,
     vsRoute,
+    achievementsRoute,
     viewRoute,
     adminRoute,
   ]),

@@ -239,6 +239,7 @@ const SITE_ICONS: Record<SitePage, LucideIcon> = {
   atelier: ICONS.workshop,
   inventaire: ICONS.inventory,
   ecranvs: ICONS.vsBanner,
+  succes: ICONS.achievements,
 };
 
 function SiteLink({ page, isAdmin }: { page: SitePage; isAdmin: boolean }) {

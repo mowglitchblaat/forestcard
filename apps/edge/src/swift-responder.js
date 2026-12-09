@@ -91,6 +91,7 @@ async function championnat(b) {
       gagnant: w, gain_a: res.recompenses[0], gain_b: res.recompenses[1], tours, seed: res.seed, deroule }) });
     if (!h.ok) console.error('historique_combats (titre) :', JSON.stringify(h.data));
   } catch (e) { console.error('historique_combats (titre) :', String(e)); }
+  res.succes = await succesApres([a.id, adv.id], res, 'titre');
   const nomW = w === null ? null : (w === 0 ? a.pseudo : adv.pseudo), nomL = w === 0 ? adv.pseudo : a.pseudo;
   // l'overlay affiche la ceinture sur la carte du champion (cote 1 : le défié), au milieu si elle est vacante
   res.titre = { division: D.division, nom: D.nom, cote: D.pour_champion ? 1 : null, nouveau: T.nouveau, champion: T.champion };
@@ -182,6 +183,7 @@ async function tournoiSuivant() {
       gagnant: w, gain_a: 0, gain_b: 0, tours, seed: res.seed, deroule }) });
     if (!h.ok) console.error('historique_combats (tournoi) :', JSON.stringify(h.data));
   } catch (e) { console.error('historique_combats (tournoi) :', String(e)); }
+  res.succes = await succesApres([A.id, B.id], res, 'tournoi');
   // scores dans l'ordre des côtés du combat (0 : celui qui a commencé)
   const avant = D.inverse ? [M.score_b, M.score_a] : [M.score_a, M.score_b];
   const apres = D.inverse ? [T.score_b, T.score_a] : [T.score_a, T.score_b];
@@ -423,6 +425,18 @@ async function bandeauxDe(ids) {
     const m = r.ok && r.data && typeof r.data === 'object' ? r.data : {};
     return ids.map((id) => m[id] || null);
   } catch { return ids.map(() => null); }
+}
+
+// Succès (117-succes.sql) : après un combat, les compteurs des deux joueurs, et les succès que ce combat
+// débloque, par côté (l'overlay les annonce après le combat). Ne bloque jamais un combat.
+async function succesApres(ids, res, mode) {
+  try {
+    let tours = 0; for (const e of res.journal) if (e.t === 'tour') tours++;
+    const cartes = [0, 1].map((i) => [...new Set(res.journal.filter((e) => e.joueurs && e.joueurs[i])
+      .flatMap((e) => e.joueurs[i].ids || []).filter((x) => Number.isFinite(+x)).map(Number))]);
+    const r = await rpc('succes_combat', { p_joueurs: ids, p_gagnant: res.gagnant, p_tours: tours, p_mode: mode, p_cartes: cartes });
+    return r.ok && Array.isArray(r.data) ? r.data : [[], []];
+  } catch { return [[], []]; }
 }
 
 // Dos de carte choisi par chaque joueur (dos de base si aucun choix) — ne bloque jamais un combat en cas de souci
@@ -727,6 +741,7 @@ async function traiter(req) {
       gagnant: w, gain_a: gains[0], gain_b: gains[1], tours, seed: res.seed, deroule }) });
     if (!h.ok) console.error('historique_combats :', JSON.stringify(h.data));
   } catch (e) { console.error('historique_combats :', String(e)); }
+  res.succes = await succesApres([a.id, adv.id], res, mode);
 
   // compteur des combats gratuits du jour
   if (mode === 'quotidien' && quota) {

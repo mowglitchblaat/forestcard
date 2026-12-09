@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { beltKeys, fetchBelts } from '@/data/belts';
 import { fetchMirror, imageKeys, imageUrl } from '@/data/images';
+import { achievementKeys, fetchAchievements } from '@/data/achievements';
 import { fetchPlayer, playerKeys } from '@/data/player';
 import { fetchTrophies, PLACES, tournamentKeys, type Trophy } from '@/data/tournaments';
 import {
@@ -82,6 +83,12 @@ export function VsPage() {
     enabled: !!me,
   });
   const frames = useQuery({ queryKey: vsKeys.frames, queryFn: fetchMyFrames, enabled: !!me });
+  // the title chosen (Succès page): none while the achievements are not installed
+  const achievements = useQuery({
+    queryKey: achievementKeys.mine,
+    queryFn: fetchAchievements,
+    enabled: !!me,
+  });
   const [tried, setTried] = useState<number | null>(null);
   const [triedFrame, setTriedFrame] = useState<string | null>(null);
   const useFrame = useMutation({
@@ -154,6 +161,7 @@ export function VsPage() {
             colour: shown?.couleur ?? '#1e3a2f',
             image: shown?.image ? imageUrl(shown.image, images) : null,
             frame: frameKey(frameShown?.cle),
+            title: achievements.data?.find((a) => a.titre_actif)?.titre ?? null,
             trophies: shelf.map((t) => ({ id: t.id, image: t.image ?? null, place: t.place })),
             belts: held,
           }}
@@ -408,7 +416,7 @@ function BannerTile({
             ? 'Bandeau par défaut'
             : banner.pour_tous
               ? 'Bandeau de base'
-              : 'Offert par le streamer'}
+              : 'Bandeau spécial'}
         </span>
       )}
     </button>

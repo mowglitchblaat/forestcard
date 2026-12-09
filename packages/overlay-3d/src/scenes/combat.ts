@@ -35,6 +35,7 @@ import { beltKey, CombatBelts } from './belts.ts';
 import { CombatSummons, creatureKey } from './summons.ts';
 import { CombatEquipment } from './equipment.ts';
 import { CombatNatures, natureKey } from './natures.ts';
+import { CombatAchievements } from './achievements.ts';
 import { CombatVersus, type VersusSide } from './versus.ts';
 import { liveNumbers, type LiveNumbers, type NumbersStyle } from './live-numbers.ts';
 import { LegacyCanvas } from '../original/fx.ts';
@@ -831,6 +832,8 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
     textures: ctx.deps.textures,
     shake: shakeStage,
   });
+  // the achievements the combat unlocked, announced once it is over (scenes/achievements.ts)
+  const achievements = new CombatAchievements({ parent: scene, resolution });
   // a player's side of the « VS » screen: their banner and belts, never their cards (no spoil)
   const versusSide = (p: CombatPlayer, i: 0 | 1): VersusSide => {
     const b = m.vs?.[i] ?? null;
@@ -845,6 +848,7 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
         return tex ? [{ image: tex, place: t.place }] : [];
       }),
       belts: m.belts?.[i] ?? [],
+      title: b?.title ?? null,
     };
   };
 
@@ -1095,10 +1099,16 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
     natures.clear(1);
     await Promise.all([leave(sides), ...bars.map((b) => b.leave()), belts?.leave()]);
     sides = [];
+    const pseudoOf = (i: 0 | 1) => m.journal[0]?.players?.[i]?.pseudo ?? '';
+    const unlocked = ([0, 1] as const).flatMap((i) =>
+      (m.achievements?.[i] ?? []).map((a) => ({ pseudo: pseudoOf(i), ...a })),
+    );
+    if (unlocked.length) await achievements.show(unlocked);
   } finally {
     belts?.destroy();
     natures.destroy();
     versus.destroy();
+    achievements.destroy();
     terrain.destroy();
     legacy.reset();
     legacyCanvas.destroy();

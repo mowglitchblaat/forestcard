@@ -41,6 +41,7 @@ export const SITE_PAGES = {
   atelier: "L'atelier",
   inventaire: 'Inventaire',
   ecranvs: 'Écran VS',
+  succes: 'Succès',
 } as const;
 export type SitePage = keyof typeof SITE_PAGES;
 

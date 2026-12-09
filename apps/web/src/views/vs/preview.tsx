@@ -17,6 +17,7 @@ export type PreviewSide = {
   frame: VsFrame;
   trophies: readonly { id: number; image: string | null; place: number }[];
   belts: readonly string[];
+  title?: string | null; // an achievement's title, shown instead of the banner's name
 };
 
 const beltImage = (division: string) => `cadres/ceinture-${division}.webp`;
@@ -69,8 +70,12 @@ function Panel({ side, right, slots }: { side: PreviewSide; right?: boolean; slo
         <span className="text-2xl font-black text-white drop-shadow sm:text-3xl">
           {side.pseudo}
         </span>
-        {side.banner && (
-          <span className="text-sm font-semibold text-white/85 drop-shadow">{side.banner}</span>
+        {side.title ? (
+          <span className="text-base font-bold vs-player-title drop-shadow">{side.title}</span>
+        ) : (
+          side.banner && (
+            <span className="text-sm font-semibold text-white/85 drop-shadow">{side.banner}</span>
+          )
         )}
       </div>
     </div>

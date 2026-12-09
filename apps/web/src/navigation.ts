@@ -26,7 +26,10 @@ export const PLAYER_GROUPS: { label: string; items: NavItem[] }[] = [
     ],
   },
   { label: 'Gold', items: [...views('jeux', 'boutique'), { site: 'atelier' }] },
-  { label: 'Combats', items: views('historique', 'classement', 'ceintures', 'tournois') },
+  {
+    label: 'Combats',
+    items: [...views('historique', 'classement', 'ceintures', 'tournois'), { site: 'succes' }],
+  },
   {
     label: 'Encyclopédie',
     items: [

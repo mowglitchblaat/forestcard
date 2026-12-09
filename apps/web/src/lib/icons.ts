@@ -11,6 +11,7 @@ import {
   ArrowRight,
   ArrowUp,
   Award,
+  BadgeCheck,
   Axe,
   Backpack,
   Bomb,
@@ -202,6 +203,7 @@ export const ICONS = {
   comingSoon: Telescope,
   recycle: Recycle,
   belts: Crown, // the championship's belts
+  achievements: BadgeCheck, // the achievements (db 117-succes.sql)
   vsBanner: IdCard, // the « VS » screen's banners (db 115-ecran-vs.sql)
   tournaments: Medal,
   rewards: Award, // the tournaments' rewards (admin)

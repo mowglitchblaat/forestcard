@@ -36,6 +36,7 @@ export type VersusSide = {
   frame: 'bronze' | 'argent' | 'or' | null; // the player's frame (null: Basique)
   trophies: readonly { image: Texture; place: number }[]; // shown, 3 at most (place 0: a scarf)
   belts: readonly string[]; // the belts the player holds: 'rare', 'epique', 'libre'
+  title: string | null; // the title chosen (an achievement's), under the pseudo instead of the banner's name
 };
 
 // A tier's metal: the edge's colour and its highlight.
@@ -203,8 +204,13 @@ export class CombatVersus {
     pseudo.anchor.set(left ? 0 : 1, 1);
     pseudo.position.set(x0, BAND_Y + BAND_H - 92);
     c.addChild(pseudo);
-    if (s.banner) {
-      const name = this.text(s.banner, 38, metal ? metal.light : 0xfef3c7, 8);
+    if (s.title || s.banner) {
+      const name = this.text(
+        s.title ?? s.banner,
+        s.title ? 44 : 38,
+        s.title ? 0xfde047 : metal ? metal.light : 0xfef3c7,
+        8,
+      );
       name.anchor.set(left ? 0 : 1, 1);
       name.position.set(x0, BAND_Y + BAND_H - 42);
       c.addChild(name);
