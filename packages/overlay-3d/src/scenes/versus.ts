@@ -16,9 +16,9 @@ import { natureKey } from './natures.ts';
 
 const W = 1920;
 const H = 1080;
-const PANEL_IN = 420;
-const HOLD = 1100;
-const PANEL_OUT = 380;
+const PANEL_IN = 650;
+const HOLD = 1900;
+const PANEL_OUT = 500;
 const SLANT = 160; // px: how far a panel's inner edge leans
 const PANEL_W = W / 2 + SLANT; // each panel reaches past the middle, under the slash
 const BAND_Y = 210; // the panels' band, top and height
