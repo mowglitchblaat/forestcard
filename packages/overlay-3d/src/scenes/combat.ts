@@ -876,7 +876,7 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
     if (l.players && (l.t === 'debut' || l.t === 'prolongation')) {
       await deal(l, l.players);
       sync(l);
-      natures.line(l);
+      await natures.line(l);
       if (l.t === 'debut') {
         pseudos = l.players.map((p) => p.pseudo);
         // a title fight waits for its opening (the banner, the belts clamping on)
@@ -890,7 +890,7 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
       natures.clear(l.c);
       await relay(l, l.c, l.players[l.c]!);
       sync(l);
-      natures.line(l);
+      await natures.line(l);
       return;
     }
     // a control (the threads): the puppeteer takes the card, the other player sends another fighter;
@@ -903,7 +903,7 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
       for (const i of [0, 1] as const)
         if (l.players[i] && l.players[i].fighter.name !== shown[i]) await relay(l, i, l.players[i]);
       sync(l);
-      natures.line(l);
+      await natures.line(l);
       const puppeteer = sides[l.c]?.fighter;
       if (taking && puppeteer) {
         puppeteer.statuses.set('puppet', true);
@@ -925,7 +925,7 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
     if (l.k === 'transformation') await transform(l);
     await summons.line(l);
     await equipment.line(l);
-    natures.line(l);
+    await natures.line(l);
     const s = l.c === null ? null : sides[l.c];
     const f = s?.fighter;
     switch (l.t) {

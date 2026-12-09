@@ -5,7 +5,7 @@ export { hasAmounts } from './mechanics/power.ts';
 export { SKIN_STATUSES } from './mechanics/skin.ts';
 export { CHARM_MAX } from './mechanics/charm.ts';
 export { TERRAIN_DEFAULTS } from './mechanics/terrain.ts';
-export { NATURE_DEFAULTS, NATURE_MAX, naturesOf } from './mechanics/nature.ts';
+export { NATURE_DEFAULTS, NATURE_MAX, PREY_BONUS, naturesOf } from './mechanics/nature.ts';
 export type { SimulateOptions, CombatResult } from './simulate.ts';
 export type * from './events.ts';
 export type { BadgeKey, StatusBadge } from './combat/badges.ts';

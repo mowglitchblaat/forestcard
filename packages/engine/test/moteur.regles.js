@@ -2916,6 +2916,34 @@ test('nature Golem : −10 % sur l\'attaque de base ; proie : +10 % (Chasseur su
   assert.equal(100000 - pv([], []), 100);
 });
 
+test('nature : une faiblesse est montrée une seule fois par type de dégâts (ligne nature_effet)', () => {
+  const brule = { type: 'brulure', chance: 100, niveau: 1, tours: 5 };
+  const r = combat([C('A', 1, SOLIDE, { passif: brule })], [C('B', 0, 10000, { natures: ['insecte'] })], { regles: { maxTours: 3, maxProlong: 0 } });
+  const l = lignes(r, e => e.k === 'nature_effet');
+  assert.equal(l.length, 1);
+  assert.equal(l[0].c, 1);
+  assert.equal(l[0].r, 'weakness');
+  assert.equal(l[0].s, 'brulure');
+  assert.equal(l[0].n, 30);
+  assert.deepEqual(l[0].m, [{ c: 1, n: 'insecte' }]);
+  assert.match(l[0].txt, /^Faiblesse de nature ! .*\(Insecte\) prend \+30 % de brûlure$/);
+});
+
+test('nature : prédateur annoncé au début, rivalité quand les deux se chassent', () => {
+  const un = combat([C('A', 1, SOLIDE, { natures: ['chasseur'] })], [C('B', 1, SOLIDE, { natures: ['dragon'] })], { regles: { maxTours: 1, maxProlong: 0 } });
+  const p = lignes(un, e => e.k === 'nature_rivalite');
+  assert.equal(p.length, 1);
+  assert.equal(p[0].f, 0);
+  assert.deepEqual(p[0].m, [{ c: 0, n: 'chasseur', v: 1, p: 'dragon' }]);
+  assert.match(p[0].txt, /^Prédateur ! /);
+  const deux = combat([C('A', 1, SOLIDE, { natures: ['mort_vivant'] })], [C('B', 1, SOLIDE, { natures: ['senshi', 'celeste'] })], { regles: { maxTours: 1, maxProlong: 0 } });
+  const q = lignes(deux, e => e.k === 'nature_rivalite');
+  assert.equal(q.length, 1);
+  assert.equal(q[0].f, 1);
+  assert.match(q[0].txt, /^Rivalité ! /);
+  assert.equal(lignes(combat([C('A', 1, SOLIDE)], [C('B', 1, SOLIDE)], { regles: { maxTours: 1, maxProlong: 0 } }), e => e.k === 'nature_rivalite').length, 0);
+});
+
 test('nature : le catalogue de l\'admin remplace les règles par défaut', () => {
   const r = combat([C('A', 5, SOLIDE, { passif: SAIGNE })], [C('B', 1, SOLIDE, { natures: ['machine'] })], { regles: { maxTours: 2, maxProlong: 0, natures: [{ cle: 'machine', nom: 'Machine', insensible: [] }] } });
   assert.equal(imm(r, 1, 'bleed').length, 0);

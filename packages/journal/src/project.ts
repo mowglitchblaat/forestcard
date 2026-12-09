@@ -20,6 +20,7 @@ import type {
   SkinStatus,
   StatusKind,
 } from '@forestcard/engine';
+import { PREY_BONUS as PREY } from '@forestcard/engine';
 
 // A fighter's natures for the players of a line: their keys, absent when it has none.
 const natureField = (v: unknown): { natures?: string[] } => {
@@ -243,6 +244,24 @@ const NATURE_ART: Record<NatureImmunity, string> = {
   stun: "l'étourdissement ne prend pas",
   fracture: 'la fracture ne prend pas',
 };
+
+// What a nature changes (natureFelt), by the kind of damage (its database key).
+const NATURE_KIND: Record<string, string> = {
+  attaque: 'sur les coups',
+  critique: 'sur les coups critiques',
+  brulure: 'de brûlure',
+  poison: 'de poison',
+  saignement: 'de saignement',
+  explosion: 'des explosions',
+  souffle: 'du souffle',
+  fracture: 'de sa fracture',
+  contre: 'de la riposte',
+  tranchant: 'de la fauche',
+  foudre: 'de la foudre',
+  piege: 'des pièges',
+};
+const natureKind = (k: string) => NATURE_KIND[k] || `(${k})`;
+const signed = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
 
 // Explosion mark, written as an escape: the source stays emoji-free.
 const BOOM = '\u{1F4A5}';
@@ -854,6 +873,55 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
         txt: `${name(e.side)} est une arme vivante : ${LIVING_WEAPON_ART[e.status]} ne prend pas !`,
         o: { c: e.side, k: 'arme_immunite', s: e.status },
       };
+    case 'natureFelt': {
+      const names = (side: number) =>
+        e.natures
+          .filter((x) => x.side === side)
+          .map((x) => x.name)
+          .join(', ');
+      const own = names(e.side);
+      const theirs = e.from === null ? '' : names(e.from);
+      const pct = `${signed(e.pct)} % ${natureKind(e.kind)}`;
+      const txt =
+        e.role === 'weakness'
+          ? `Faiblesse de nature ! ${name(e.side)}${own ? ` (${own})` : ''} prend ${pct}`
+          : e.role === 'resistance'
+            ? `Résistance de nature : ${name(e.side)}${own ? ` (${own})` : ''} prend ${pct}`
+            : e.role === 'prey' && e.from !== null
+              ? `Proie ! ${name(e.from)}${theirs ? ` (${theirs})` : ''} chasse ${name(e.side)} : ${pct}`
+              : e.from !== null
+                ? `${e.role === 'executioner' ? 'Bourreau' : 'Force de nature'} : ${name(e.from)}${theirs ? ` (${theirs})` : ''} frappe ${name(e.side)} à ${pct}`
+                : `${name(e.side)} prend ${pct}`;
+      return {
+        t: 'statut',
+        txt,
+        o: {
+          c: e.side,
+          k: 'nature_effet',
+          r: e.role,
+          s: e.kind,
+          n: e.pct,
+          ...(e.from === null ? {} : { f: e.from }),
+          m: e.natures.map((x) => ({ c: x.side, n: x.key })),
+        },
+      };
+    }
+    case 'natureRivalry': {
+      const p = e.pairs[0] as (typeof e.pairs)[number];
+      const txt = e.mutual
+        ? `Rivalité ! ${e.pairs.map((q) => `${name(q.hunter)} (${q.name}) chasse ${name(q.prey)} (${q.preyName})`).join(', et ')} : +${PREY} % par coup`
+        : `Prédateur ! ${e.pairs.map((q) => `${name(q.hunter)} (${q.name}) chasse ${name(q.prey)} (${q.preyName})`).join(', ')} : +${PREY} % par coup`;
+      return {
+        t: 'statut',
+        txt,
+        o: {
+          c: p.hunter,
+          k: 'nature_rivalite',
+          f: e.mutual ? 1 : 0,
+          m: e.pairs.map((q) => ({ c: q.hunter, n: q.key, v: q.prey, p: q.preyKey })),
+        },
+      };
+    }
     case 'natureImmune':
       return {
         t: 'statut',

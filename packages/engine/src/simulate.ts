@@ -32,6 +32,7 @@ import type { Side } from './combat/state.ts';
 import type { OnEvent } from './events.ts';
 import type { Card, Player } from './model/card.ts';
 import { DEFAULT_RULES, type Rules } from './model/rules.ts';
+import { natureRivalry } from './mechanics/nature.ts';
 
 export { canonEffect, canonPassive } from './combat/state.ts';
 
@@ -84,6 +85,7 @@ export function simulate(
     giveBack: () => {},
   };
   emit(c, { type: 'combatStarted', first, ...(rules.orage ? { storm: true as const } : {}) });
+  natureRivalry(c); // natures that hunt one another (mechanics/nature.ts): shown, nothing drawn
   drawTerrain(c); // the terrain of the combat, if the rules give some (mechanics/terrain.ts)
   revealMagics(c, cards());
 
@@ -136,6 +138,7 @@ export function simulate(
     c.pendingRevives = [];
     c.pendingEffects = [];
     emit(c, { type: 'overtimeStarted', period, first });
+    natureRivalry(c);
     revealMagics(c, cards());
   }
   endControl(c, 'end');
