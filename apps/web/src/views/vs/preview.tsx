@@ -1,6 +1,7 @@
 // A small « VS » screen, as the overlay draws it before a combat (packages/overlay-3d scenes/
 // versus.ts): two slanted panels, the player's on the left, an opponent on the right. Each panel:
-// the banner (its image, or its colour), edged in its tier's metal; the showcase of trophies, high
+// the banner (its image, or its colour), edged by the player's frame (Basique: a plain line; Bronze,
+// Argent, Or: metal); the showcase of trophies, high
 // on the outer side (3 at most); the belts, low, one per row (3 at most); the pseudo and the
 // banner's name. With `slots`, the belts not held show as empty places (on the site only).
 
@@ -19,7 +20,8 @@ export type PreviewSide = {
 };
 
 const beltImage = (division: string) => `cadres/ceinture-${division}.webp`;
-export const FRAME_CLASS = {
+export const FRAME_CLASS: Record<VsFrame, string> = {
+  basique: '',
   bronze: 'vs-frame-bronze',
   argent: 'vs-frame-argent',
   or: 'vs-frame-or',
@@ -38,7 +40,7 @@ function Panel({ side, right, slots }: { side: PreviewSide; right?: boolean; slo
       className={`absolute inset-y-0 w-7/12 ${right ? 'right-0 vs-panel-right' : 'left-0 vs-panel-left'}`}
     >
       <div
-        className={`absolute inset-0 ${side.image ? 'vs-banner-image' : 'vs-banner'} ${side.frame ? FRAME_CLASS[side.frame] : ''}`}
+        className={`absolute inset-0 ${side.image ? 'vs-banner-image' : 'vs-banner'} ${FRAME_CLASS[side.frame]}`}
         style={style}
       />
       <div className="absolute inset-0 vs-foot" />

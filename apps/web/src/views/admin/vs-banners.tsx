@@ -1,6 +1,8 @@
-// Admin · Bandeaux VS (db 115-ecran-vs.sql): the banners players show on the « VS » screen before
-// their combats. A banner is the default one (everyone has it), a collection's reward (unlocked by
-// winning with its fighters: a number of wins), or a gift (given here, like the card backs). Its
+// Admin · Bandeaux VS (db 115-ecran-vs.sql, 116-ecran-vs-bases.sql): the banners players show on
+// the « VS » screen before their combats, and the frames around them. A banner is the default one,
+// one everyone has (a collection's base), a reward unlocked by winning with a collection's fighters
+// (a number of wins), or a gift (given here, like the card backs). A frame is everyone's (Basique)
+// or a reward, given here until the achievements unlock them. Its
 // image is a wide picture without text (the overlay writes the pseudo and belts on it); without
 // one, the overlay draws it in its colour.
 
@@ -26,18 +28,20 @@ import {
   addBanner,
   type BannerForm,
   deleteBanner,
-  FRAME_NAMES,
+  fetchFramesAdmin,
+  type FrameRow,
+  frameKeys,
+  giveFrame,
+  takeFrame,
   fetchBannersAdmin,
   giveBanner,
   removeBannerImage,
   saveBanner,
   takeBanner,
   type VsBannerRow,
-  type VsFrame,
   vsKeys,
 } from '@/data/vs-banners';
 import { ICONS } from '@/lib/icons';
-import { FRAME_CLASS } from '../vs/preview';
 import { AdminError, AdminSection, Choice, Field, NoticeView, useAction } from './kit';
 
 const EMPTY: BannerForm = {
@@ -45,7 +49,7 @@ const EMPTY: BannerForm = {
   couleur: '#1e3a2f',
   collection: null,
   victoires: null,
-  cadre: null,
+  pour_tous: false,
   par_defaut: false,
   actif: true,
 };
@@ -55,7 +59,7 @@ const formOf = (b: VsBannerRow): BannerForm => ({
   couleur: b.couleur,
   collection: b.basique ? 'basique' : b.collection_id,
   victoires: b.victoires,
-  cadre: b.cadre,
+  pour_tous: b.pour_tous,
   par_defaut: b.par_defaut,
   actif: b.actif,
 });
@@ -81,7 +85,7 @@ export function VsBannersAdmin() {
     <div className="flex flex-col gap-6">
       <AdminSection
         title="Ajouter un bandeau"
-        description="L'image : une illustration large (16/9, 1920 × 1080 conseillé) sans texte : l'overlay y écrit le pseudo, le nom du bandeau et les ceintures, en bas du côté du bord. Sans image, il est dessiné dans sa couleur. Le cadre (Bronze, Argent, Or) borde le bandeau dans l'overlay ; l'Or scintille. Une récompense de collection se débloque toute seule au nombre de victoires avec les combattants de cette collection ; elle reste cachée tant que la collection n'a aucune carte active."
+        description="L'image : une illustration large (16/9, 1920 × 1080 conseillé) sans texte : l'overlay y écrit le pseudo, le nom du bandeau et les ceintures, en bas du côté du bord. Sans image, il est dessiné dans sa couleur. Pour tous : chaque joueur l'a (les bases de collection). Une récompense de collection se débloque toute seule au nombre de victoires avec les combattants de cette collection ; elle reste cachée tant que la collection n'a aucune carte active."
       >
         <BannerEditor
           form={EMPTY}
@@ -98,6 +102,8 @@ export function VsBannersAdmin() {
         />
         <NoticeView notice={add.notice} />
       </AdminSection>
+
+      <FramesAdmin players={players.data} />
 
       <NoticeView notice={action.notice} />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -190,25 +196,16 @@ function BannerEditor({
           />
         </Field>
       )}
-      <Field label="Cadre">
-        <NativeSelect
-          value={f.cadre ?? ''}
-          onChange={(e) => set({ cadre: (e.target.value || null) as VsFrame })}
-        >
-          <option value="">Aucun</option>
-          {Object.entries(FRAME_NAMES).map(([k, name]) => (
-            <option key={k} value={k}>
-              {name}
-            </option>
-          ))}
-        </NativeSelect>
-      </Field>
       <Field label="Image (sans texte)">
         <Input ref={file} type="file" accept="image/*" className="w-60" />
       </Field>
       <Choice>
         <Checkbox checked={f.par_defaut} onChange={(e) => set({ par_defaut: e.target.checked })} />{' '}
         Par défaut (tout le monde)
+      </Choice>
+      <Choice>
+        <Checkbox checked={f.pour_tous} onChange={(e) => set({ pour_tous: e.target.checked })} />{' '}
+        Pour tous (bandeau de base)
       </Choice>
       <Choice>
         <Checkbox checked={f.actif} onChange={(e) => set({ actif: e.target.checked })} /> Actif
@@ -257,13 +254,13 @@ function BannerCard({
     <Card>
       <CardContent className="flex flex-col gap-2">
         <div
-          className={`aspect-video w-full rounded-lg ${image ? 'vs-banner-image' : 'vs-banner'} ${banner.cadre ? FRAME_CLASS[banner.cadre] : ''} ${banner.actif ? '' : 'opacity-50'}`}
+          className={`aspect-video w-full rounded-lg ${image ? 'vs-banner-image' : 'vs-banner'} ${banner.actif ? '' : 'opacity-50'}`}
           style={style}
         />
         <b>{banner.nom}</b>
         <div className="flex flex-wrap gap-1">
           {banner.par_defaut && <Badge variant="warning">★ Par défaut</Badge>}
-          {banner.cadre && <Badge variant="outline">Cadre {FRAME_NAMES[banner.cadre]}</Badge>}
+          {banner.pour_tous && <Badge variant="outline">Pour tous</Badge>}
           {collection && banner.victoires !== null && (
             <Badge variant="outline">
               {collection} · {banner.victoires} victoires
@@ -360,6 +357,115 @@ function BannerCard({
           <ICONS.delete />
           Supprimer
         </HoldButton>
+      </CardContent>
+    </Card>
+  );
+}
+
+// The frames: everyone's (Basique) and the rewards, given here until the achievements unlock them.
+function FramesAdmin({ players }: { players: PlayerRow[] }) {
+  const frames = useQuery({ queryKey: frameKeys.admin, queryFn: fetchFramesAdmin });
+  const action = useAction();
+  if (frames.error) return <AdminError error={frames.error} />;
+  if (!frames.data) return null;
+  return (
+    <AdminSection
+      title="Cadres"
+      description="Le cadre borde le bandeau sur l'écran VS (Bronze, Argent, Or : du métal ; l'Or scintille). Basique est à tous ; les autres se débloqueront avec les succès, et en attendant tu peux les offrir ici."
+    >
+      <NoticeView notice={action.notice} />
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {frames.data.frames.map((f) => (
+          <FrameCard
+            key={f.cle}
+            frame={f}
+            players={players}
+            owners={frames.data.owners
+              .filter((o) => o.cadre === f.cle)
+              .map(
+                (o) =>
+                  players.find((p) => p.id === o.joueur_id) ?? {
+                    id: o.joueur_id,
+                    pseudo: '?',
+                    monnaie: null,
+                  },
+              )}
+            pending={action.pending}
+            run={action.run}
+          />
+        ))}
+      </div>
+    </AdminSection>
+  );
+}
+
+function FrameCard({
+  frame,
+  players,
+  owners,
+  pending,
+  run,
+}: {
+  frame: FrameRow;
+  players: PlayerRow[];
+  owners: PlayerRow[];
+  pending: boolean;
+  run: (action: () => Promise<string | void>) => void;
+}) {
+  const [to, setTo] = useState('');
+  return (
+    <Card>
+      <CardContent className="flex flex-col gap-2">
+        <b>{frame.nom}</b>
+        {frame.pour_tous ? (
+          <Badge variant="outline">À tous</Badge>
+        ) : (
+          <>
+            <div className="flex gap-2">
+              <NativeSelect value={to} onChange={(e) => setTo(e.target.value)}>
+                <option value="">🎁 Tous les joueurs</option>
+                {players.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.pseudo ?? p.id}
+                  </option>
+                ))}
+              </NativeSelect>
+              <Button
+                size="sm"
+                disabled={pending}
+                onClick={() =>
+                  run(async () => {
+                    const n = await giveFrame(frame.cle, to ? [to] : players.map((p) => p.id));
+                    return n
+                      ? `${n} joueur(s) ont reçu le cadre ${frame.nom}.`
+                      : 'Rien à faire : le ou les joueurs ont déjà ce cadre.';
+                  })
+                }
+              >
+                <ICONS.gifts />
+                Offrir
+              </Button>
+            </div>
+            {owners.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {owners.map((o) => (
+                  <Badge key={o.id} variant="outline">
+                    {o.pseudo}
+                    <Button
+                      size="icon-xs"
+                      variant="ghost"
+                      aria-label={`Retirer ce cadre à ${o.pseudo ?? '?'}`}
+                      disabled={pending}
+                      onClick={() => run(() => takeFrame(frame.cle, o.id))}
+                    >
+                      <ICONS.remove />
+                    </Button>
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </>
+        )}
       </CardContent>
     </Card>
   );

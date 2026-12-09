@@ -1,6 +1,7 @@
 // The « VS » screen, before a combat's first deal: like a fighting game's. Two slanted panels slide
 // in from each edge, one per player: the banner they chose (db 115-ecran-vs.sql: an image, or its
-// colour when it has none, edged in its tier's metal: bronze, silver, gold that sparkles), their
+// colour when it has none, edged by the player's frame: Basique a plain line in its colour; Bronze,
+// Argent, Or in metal, the gold sparkling: db 116-ecran-vs-bases.sql), their
 // showcase of tournament trophies (top, 3 at most), the belts they hold (low, one per row, 3 at
 // most), their pseudo and the banner's name.
 // Never their cards: those are revealed when they turn. A white slash splits the panels; « VS » slams
@@ -32,7 +33,7 @@ export type VersusSide = {
   banner: string; // the banner's name ('' : none shown)
   colour: string; // #rrggbb: the banner's colour, its whole look when it has no image
   image: Texture | null; // the banner's image (no text on it), when loaded
-  frame: 'bronze' | 'argent' | 'or' | null; // a reward's tier
+  frame: 'bronze' | 'argent' | 'or' | null; // the player's frame (null: Basique)
   trophies: readonly { image: Texture; place: number }[]; // shown, 3 at most (place 0: a scarf)
   belts: readonly string[]; // the belts the player holds: 'rare', 'epique', 'libre'
 };

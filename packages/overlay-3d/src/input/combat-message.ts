@@ -70,7 +70,7 @@ export type CombatMessage = {
 };
 
 // A player's banner on the « VS » screen: its name, its image (none: drawn in its colour), the
-// frame of a reward's tier, and the tournament trophies the player shows (3 at most; place 0: a
+// player's frame ('basique' or unknown: null, a plain line), and the tournament trophies the player shows (3 at most; place 0: a
 // participant's scarf).
 export type VsFrame = 'bronze' | 'argent' | 'or';
 export type VsTrophy = { image: string | null; place: number };

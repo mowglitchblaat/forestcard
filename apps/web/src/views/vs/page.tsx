@@ -2,7 +2,7 @@
 // sql, overlay scenes/versus.ts). On top, the « VS » screen as it will show, with the banner tried;
 // below, every banner: the ones unlocked, and the rewards to win, by collection, with the player's
 // progress (wins with that collection's fighters). Trying a banner writes nothing; only « Utiliser
-// ce bandeau » does. The belts the player holds show on their panel by themselves (3 places); the
+// ce bandeau » does. The frame is chosen apart (everyone has Basique; the others are rewards). The belts the player holds show on their panel by themselves (3 places); the
 // showcase holds 3 of their tournament trophies, chosen here (none chosen: the best ones).
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,8 +17,11 @@ import { fetchPlayer, playerKeys } from '@/data/player';
 import { fetchTrophies, PLACES, tournamentKeys, type Trophy } from '@/data/tournaments';
 import {
   chooseBanner,
+  chooseFrame,
   chooseShowcase,
   fetchMyBanners,
+  fetchMyFrames,
+  frameKey,
   fetchShowcase,
   type VsBanner,
   vsKeys,
@@ -34,7 +37,7 @@ const OPPONENT = {
   banner: '',
   colour: '#334155',
   image: null,
-  frame: null,
+  frame: 'basique' as const,
   trophies: [],
   belts: [],
 };
@@ -78,7 +81,13 @@ export function VsPage() {
     queryFn: () => fetchShowcase(me),
     enabled: !!me,
   });
+  const frames = useQuery({ queryKey: vsKeys.frames, queryFn: fetchMyFrames, enabled: !!me });
   const [tried, setTried] = useState<number | null>(null);
+  const [triedFrame, setTriedFrame] = useState<string | null>(null);
+  const useFrame = useMutation({
+    mutationFn: chooseFrame,
+    onSuccess: () => client.invalidateQueries({ queryKey: vsKeys.frames }),
+  });
   // the showcase being composed (null: untouched, the one saved)
   const [picking, setPicking] = useState<number[] | null>(null);
   const saveShowcase = useMutation({
@@ -117,6 +126,11 @@ export function VsPage() {
     );
   };
 
+  const frameList = frames.data ?? [];
+  const frameInUse = frameList.find((f) => f.actif)?.cle ?? 'basique';
+  const frameShown =
+    frameList.find((f) => f.cle === triedFrame) ?? frameList.find((f) => f.cle === frameInUse);
+
   const unlocked = list.filter((b) => b.debloque);
   // the rewards to win, by collection
   const byCollection = new Map<string, VsBanner[]>();
@@ -139,7 +153,7 @@ export function VsPage() {
             banner: shown?.nom ?? '',
             colour: shown?.couleur ?? '#1e3a2f',
             image: shown?.image ? imageUrl(shown.image, images) : null,
-            frame: shown?.cadre ?? null,
+            frame: frameKey(frameShown?.cle),
             trophies: shelf.map((t) => ({ id: t.id, image: t.image ?? null, place: t.place })),
             belts: held,
           }}
@@ -169,6 +183,67 @@ export function VsPage() {
         {use.error && (
           <p role="alert" className="text-sm text-destructive">
             {use.error.message}
+          </p>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">Mes cadres</h2>
+          <p className="text-sm text-muted-foreground">
+            Le cadre borde ton bandeau. Les autres se débloqueront avec des récompenses.
+          </p>
+        </div>
+        <div className="grid grid-tiles gap-3">
+          {frameList.map((f) => (
+            <button
+              key={f.cle}
+              type="button"
+              aria-pressed={f.cle === frameShown?.cle}
+              onClick={() => setTriedFrame(f.cle)}
+              className="group flex flex-col gap-1.5 text-left"
+            >
+              <span
+                className={`relative block aspect-video rounded-lg transition group-hover:-translate-y-1 ${shown?.image ? 'vs-banner-image' : 'vs-banner'} ${FRAME_CLASS[frameKey(f.cle)]} ${f.cle === frameShown?.cle ? 'ring-4 ring-primary' : ''} ${f.debloque ? '' : 'opacity-60 grayscale'}`}
+                style={
+                  {
+                    '--banner': shown?.couleur,
+                    '--banner-image': shown?.image
+                      ? `url("${imageUrl(shown.image, images) ?? ''}")`
+                      : 'none',
+                  } as React.CSSProperties
+                }
+              >
+                {!f.debloque && (
+                  <span className="absolute inset-0 flex items-center justify-center text-3xl">
+                    <ICONS.closed />
+                  </span>
+                )}
+                {f.cle === frameInUse && (
+                  <Badge variant="success" className="absolute top-1.5 right-1.5">
+                    <ICONS.done /> Utilisé
+                  </Badge>
+                )}
+              </span>
+              <b className="text-sm leading-tight">{f.nom}</b>
+              <span className="text-xs text-muted-foreground">
+                {f.debloque ? 'Débloqué' : 'À débloquer'}
+              </span>
+            </button>
+          ))}
+        </div>
+        {frameShown && frameShown.cle !== frameInUse && frameShown.debloque && (
+          <Button
+            className="self-start"
+            disabled={useFrame.isPending}
+            onClick={() => useFrame.mutate(frameShown.cle)}
+          >
+            {useFrame.isPending ? 'Enregistrement…' : `Utiliser le cadre ${frameShown.nom}`}
+          </Button>
+        )}
+        {useFrame.error && (
+          <p role="alert" className="text-sm text-destructive">
+            {useFrame.error.message}
           </p>
         )}
       </section>
@@ -252,31 +327,32 @@ export function VsPage() {
         </div>
       </section>
 
-      <section className="flex flex-col gap-4">
-        <div>
-          <h2 className="text-lg font-semibold">Récompenses à gagner</h2>
-          <p className="text-sm text-muted-foreground">
-            Gagne des combats avec les combattants d'une collection pour débloquer ses bandeaux :
-            Bronze, Argent, puis Or.
-          </p>
-        </div>
-        {[...byCollection.entries()].map(([collection, tiers]) => (
-          <div key={collection} className="flex flex-col gap-2">
-            <h3 className="font-semibold">{collection}</h3>
-            <div className="grid grid-tiles-lg gap-3">
-              {tiers.map((b) => (
-                <BannerTile
-                  key={b.id}
-                  banner={b}
-                  image={b.image ? imageUrl(b.image, images) : null}
-                  picked={b.id === shown?.id}
-                  onPick={() => setTried(b.id)}
-                />
-              ))}
-            </div>
+      {byCollection.size > 0 && (
+        <section className="flex flex-col gap-4">
+          <div>
+            <h2 className="text-lg font-semibold">Récompenses à gagner</h2>
+            <p className="text-sm text-muted-foreground">
+              Gagne des combats avec les combattants d'une collection pour débloquer ces bandeaux.
+            </p>
           </div>
-        ))}
-      </section>
+          {[...byCollection.entries()].map(([collection, tiers]) => (
+            <div key={collection} className="flex flex-col gap-2">
+              <h3 className="font-semibold">{collection}</h3>
+              <div className="grid grid-tiles-lg gap-3">
+                {tiers.map((b) => (
+                  <BannerTile
+                    key={b.id}
+                    banner={b}
+                    image={b.image ? imageUrl(b.image, images) : null}
+                    picked={b.id === shown?.id}
+                    onPick={() => setTried(b.id)}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
     </div>
   );
 }
@@ -304,7 +380,7 @@ function BannerTile({
       className="group flex flex-col gap-1.5 text-left"
     >
       <span
-        className={`relative block aspect-video overflow-hidden rounded-lg transition group-hover:-translate-y-1 ${image ? 'vs-banner-image' : 'vs-banner'} ${banner.cadre ? FRAME_CLASS[banner.cadre] : ''} ${picked ? 'ring-4 ring-primary' : ''} ${banner.debloque ? '' : 'opacity-60 grayscale'}`}
+        className={`relative block aspect-video overflow-hidden rounded-lg transition group-hover:-translate-y-1 ${image ? 'vs-banner-image' : 'vs-banner'} ${picked ? 'ring-4 ring-primary' : ''} ${banner.debloque ? '' : 'opacity-60 grayscale'}`}
         style={style}
       >
         {!banner.debloque && (
@@ -328,7 +404,11 @@ function BannerTile({
         </span>
       ) : (
         <span className="text-xs text-muted-foreground">
-          {banner.par_defaut ? 'Bandeau de base' : 'Offert par le streamer'}
+          {banner.par_defaut
+            ? 'Bandeau par défaut'
+            : banner.pour_tous
+              ? 'Bandeau de base'
+              : 'Offert par le streamer'}
         </span>
       )}
     </button>
