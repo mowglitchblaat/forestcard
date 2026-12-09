@@ -35,6 +35,7 @@ import { beltKey, CombatBelts } from './belts.ts';
 import { CombatSummons, creatureKey } from './summons.ts';
 import { CombatEquipment } from './equipment.ts';
 import { CombatNatures, natureKey } from './natures.ts';
+import { CombatVersus, type VersusSide } from './versus.ts';
 import { liveNumbers, type LiveNumbers, type NumbersStyle } from './live-numbers.ts';
 import { LegacyCanvas } from '../original/fx.ts';
 import { legacyEffects } from '../original/effects.ts';
@@ -818,7 +819,27 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
       ),
       () => scene.position.set(x0, y0),
     );
+  }; // the « VS » screen before a combat's first deal (scenes/versus.ts)
+  const versus = new CombatVersus({
+    parent: scene,
+    resolution,
+    textures: ctx.deps.textures,
+    shake: shakeStage,
+  });
+  const versusSide = (p: CombatPlayer): VersusSide => {
+    const src = sourceOf(p, 'fighter');
+    const face = src ? toCardData(src, 0, ctx.keys).face : null;
+    const key = face ? (face.kind === 'built' ? face.drawing : face.image) : null;
+    return {
+      pseudo: p.pseudo,
+      fighter: p.fighter.name,
+      rarity: p.fighter.rarity,
+      drawing: (key && ctx.deps.textures[key]) || null,
+      flat: face?.kind !== 'built',
+      natures: p.natures ?? [],
+    };
   };
+
   async function transform(l: CombatLine): Promise<void> {
     if (l.c !== 0 && l.c !== 1) return;
     const s = sides[l.c];
@@ -874,6 +895,8 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
   async function play(l: CombatLine): Promise<void> {
     banner.text = l.txt;
     if (l.players && (l.t === 'debut' || l.t === 'prolongation')) {
+      if (l.t === 'debut' && l.players.length > 1)
+        await versus.show([versusSide(l.players[0]!), versusSide(l.players[1]!)]);
       await deal(l, l.players);
       sync(l);
       await natures.line(l);
@@ -1066,6 +1089,7 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
   } finally {
     belts?.destroy();
     natures.destroy();
+    versus.destroy();
     terrain.destroy();
     legacy.reset();
     legacyCanvas.destroy();
