@@ -1,5 +1,32 @@
 [
   {
+    "date": "2026-12-09",
+    "intro": "Arrivée des Natures : chaque combattant a désormais une identité (Dragon, Bête, Machine, Mort-vivant…) avec ses forces, ses faiblesses et ses rivalités.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Treize natures entrent en jeu : chacune rend sa carte insensible à certains statuts ou effets, et plus fragile face à d’autres (feu, poison, explosions, foudre…).",
+          "Un cycle des rivalités s’installe : chaque nature a une proie contre laquelle elle frappe 10 % plus fort, et de nouvelles cartes et équipements peuvent être bourreaux ou résistants face à une nature.",
+          "Changement pour toutes les cartes : « évite la mort » ne purifie plus."
+        ]
+      },
+      {
+        "titre": "Collection et deck",
+        "points": [
+          "Chaque carte affiche les pastilles de ses natures, avec leurs règles dans le détail de la carte, et la collection peut être filtrée par nature.",
+          "L’encyclopédie a une page Natures : forces, faiblesses, cartes de chaque nature et le cycle des rivalités en roue animée."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "En combat, les icônes de nature s’affichent sur les cartes et s’illuminent avec « Insensible » quand une nature bloque un effet."
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-12-08",
     "intro": "Plus de surprises dans le calendrier de l’Avent, et les chances de forge enfin visibles.",
     "groupes": [
