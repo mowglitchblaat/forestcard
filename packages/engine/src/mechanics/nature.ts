@@ -36,7 +36,7 @@
 import type { Strike, StrikeStep } from '../combat/attack.ts';
 import { emit, id, opponent, round, type Combat } from '../combat/combat.ts';
 import type { Side } from '../combat/state.ts';
-import type { NatureImmunity } from '../events.ts';
+import type { NatureAtWork, NatureImmunity, NaturePrey, NatureRole } from '../events.ts';
 import { applyEffect } from '../combat/effects.ts';
 import type { Flow } from '../combat/flow.ts';
 import type { Card, EffectData, Num } from '../model/card.ts';
@@ -246,10 +246,86 @@ const clampPct = (p: number): number => Math.max(DAMAGE_FLOOR, Math.min(DAMAGE_C
 
 // Damage of a kind dealt by src (null: no dealer) to dst: dst's sensitivity, src's bonus.
 export function natureHit(c: Combat, src: Side | null, dst: Side, kind: string, n: number): number {
-  const p =
-    natureSensitivity(c, dst, kind) +
-    (src ? total(c, src, (d) => (d.bonus || {})[kind]) + huntPct(src, dst) : 0);
+  const sens = natureSensitivity(c, dst, kind);
+  const bonus = src ? total(c, src, (d) => (d.bonus || {})[kind]) : 0;
+  const hunt = src ? huntPct(src, dst) : 0;
+  const p = sens + bonus + hunt;
+  if (p && n > 0) felt(c, src, dst, kind, clampPct(p), { sens, bonus, prey: 0, hunt });
   return p ? Math.max(0, round((n * (100 + clampPct(p))) / 100)) : n;
+}
+
+// What makes up a change of damage, in %: dst's sensitivity, src's bonus, src's prey, the passives.
+type Parts = { sens: number; bonus: number; prey: number; hunt: number };
+
+// The kinds already felt by each fighter (a fighter of a relay or an overtime starts anew).
+const feltBy = new WeakMap<Side, Set<string>>();
+
+// The first time natures change a kind of damage taken by dst (from src): the event natureFelt.
+// It draws nothing and changes nothing: the damage is computed by the caller.
+function felt(c: Combat, src: Side | null, dst: Side, kind: string, pct: number, x: Parts): void {
+  if (!pct) return;
+  const from = src ? id(c, src) : null;
+  const key = `${kind}|${from ?? '-'}|${pct > 0 ? '+' : '-'}`;
+  const seen = feltBy.get(dst) ?? new Set<string>();
+  if (seen.has(key)) return;
+  seen.add(key);
+  feltBy.set(dst, seen);
+  const contributions: [NatureRole, number][] = [
+    [x.sens > 0 ? 'weakness' : 'resistance', Math.abs(x.sens)],
+    ['prey', x.prey],
+    ['strength', Math.abs(x.bonus)],
+    [x.hunt > 0 ? 'executioner' : 'resistance', Math.abs(x.hunt)],
+  ];
+  // the main reason, among those going the way of the total
+  const role =
+    contributions
+      .filter(([r, v]) => v > 0 && pct > 0 === (r !== 'resistance'))
+      .sort((a, b) => b[1] - a[1])[0]?.[0] ?? (pct > 0 ? 'weakness' : 'resistance');
+  const at = (s: Side, pick: (d: NatureDef) => boolean): NatureAtWork[] =>
+    defsOf(c, s)
+      .filter(pick)
+      .map((d) => ({ side: id(c, s), key: d.cle, name: d.nom || d.cle }));
+  const theirs = naturesOf(dst);
+  const natures = [
+    ...(x.sens
+      ? at(
+          dst,
+          (d) =>
+            !!num((d.sensible || {})[kind]) ||
+            (kind === 'critique' && !!num((d.sensible || {}).attaque)),
+        )
+      : []),
+    ...(src && x.bonus ? at(src, (d) => !!num((d.bonus || {})[kind])) : []),
+    ...(src && x.prey ? at(src, (d) => !!d.proie && theirs.includes(d.proie)) : []),
+  ];
+  emit(c, { type: 'natureFelt', side: id(c, dst), from, kind, pct, role, natures });
+}
+
+// Fighters facing each other whose natures hunt one another: the event natureRivalry. At the start
+// of a combat, an overtime, and when a fighter enters (simulate.ts, relay.ts).
+export function natureRivalry(c: Combat): void {
+  const pairs: NaturePrey[] = [];
+  [0, 1].forEach((i) => {
+    const a = c.sides[i];
+    const d = c.sides[1 - i];
+    if (!a || !d || a.hp <= 0 || d.hp <= 0) return;
+    const theirs = naturesOf(d);
+    for (const x of defsOf(c, a)) {
+      if (!x.proie || !theirs.includes(x.proie)) continue;
+      const prey = natureDef(c, x.proie);
+      pairs.push({
+        hunter: i,
+        prey: 1 - i,
+        key: x.cle,
+        name: x.nom || x.cle,
+        preyKey: x.proie,
+        preyName: prey?.nom || x.proie,
+      });
+    }
+  });
+  if (!pairs.length) return;
+  const mutual = pairs.some((q) => q.hunter === 0) && pairs.some((q) => q.hunter === 1);
+  emit(c, { type: 'natureRivalry', pairs, mutual });
 }
 
 // The damage of one tick of a status on s (`brulure`, `saignement`, `poison`).
@@ -318,12 +394,17 @@ function preys(c: Combat, a: Side, d: Side): number {
 export const natureStrike: StrikeStep = (c: Combat, { a, d }, st: Strike) => {
   if (st.n <= 0) return undefined;
   const prey = preys(c, a, d);
-  const p =
-    natureSensitivity(c, d, 'attaque') +
-    (st.crit ? natureSensitivity(c, d, 'critique') : 0) +
-    prey * PREY_BONUS +
-    huntPct(a, d);
+  const crit = st.crit ? natureSensitivity(c, d, 'critique') : 0;
+  const sens = natureSensitivity(c, d, 'attaque') + crit;
+  const hunt = huntPct(a, d);
+  const p = sens + prey * PREY_BONUS + hunt;
   if (!p) return undefined;
+  felt(c, a, d, crit ? 'critique' : 'attaque', clampPct(p), {
+    sens,
+    bonus: 0,
+    prey: prey * PREY_BONUS,
+    hunt,
+  });
   st.n = Math.max(0, round((st.n * (100 + clampPct(p))) / 100));
   return undefined;
 };

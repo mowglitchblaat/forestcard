@@ -98,6 +98,21 @@ export type ScalingKind = 'fauche' | 'laser';
 // A status a living weapon is immune to (mechanics/living-weapon.ts).
 export type LivingWeaponImmunity = 'bleed' | 'poison' | 'frost' | 'lightning';
 
+// Why natures change a damage (mechanics/nature.ts, natureFelt): the target's weakness or
+// resistance, the dealer's prey, the dealer's natural strength (bonus), an executioner's passive.
+export type NatureRole = 'weakness' | 'resistance' | 'prey' | 'strength' | 'executioner';
+// A nature at work: the fighter (side) that has it, its key and name.
+export type NatureAtWork = { side: SideIndex; key: string; name: string };
+// A hunter's nature and the prey's (natureRivalry).
+export type NaturePrey = {
+  hunter: SideIndex;
+  prey: SideIndex;
+  key: string;
+  name: string;
+  preyKey: string;
+  preyName: string;
+};
+
 // What a fighter's nature keeps off it (mechanics/nature.ts).
 export type NatureImmunity =
   | 'bleed'
@@ -403,6 +418,21 @@ export type DomainEvent =
   | { type: 'livingWeaponBurned'; side: SideIndex; forged: boolean }
   // A fighter's nature keeps a status or an effect off it: lost (mechanics/nature.ts).
   | { type: 'natureImmune'; side: SideIndex; nature: string; name: string; what: NatureImmunity }
+  // The first time, in a combat, that natures change a kind of damage taken by side (mechanics/
+  // nature.ts): from the dealer (null: a status tick), kind (database key: `attaque`, `critique`,
+  // `brulure`…), pct the net change (capped), role the main reason, natures the ones at work.
+  | {
+      type: 'natureFelt';
+      side: SideIndex;
+      from: SideIndex | null;
+      kind: string;
+      pct: number;
+      role: NatureRole;
+      natures: NatureAtWork[];
+    }
+  // Fighters facing each other whose natures hunt one another (the cycle of rivalries, +PREY_BONUS %
+  // a strike): at the start of a combat, an overtime, or when a fighter enters. mutual: both hunt.
+  | { type: 'natureRivalry'; pairs: NaturePrey[]; mutual: boolean }
   // Scythe and laser (mechanics/scaling-strikes.ts): side strikes target; bonus: damage added; pct:
   // the target's missing HP (scythe) or HP left (laser), in % of its max HP; active: the effect (a
   // strike apart), else a strike of an attack.

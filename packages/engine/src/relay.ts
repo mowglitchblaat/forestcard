@@ -47,6 +47,7 @@ import type { OnEvent } from './events.ts';
 import type { Card, Player } from './model/card.ts';
 import { DEFAULT_RULES, type Rules } from './model/rules.ts';
 import type { CombatResult, SimulateOptions } from './simulate.ts';
+import { natureRivalry } from './mechanics/nature.ts';
 
 // A duel that lasts this many rounds without a KO ends: the most worn-out fighter falls.
 export const RELAY_ROUND_CAP = 60;
@@ -78,6 +79,7 @@ export function simulateRelay(
 
   const first = c.random() < 0.5 ? 0 : 1;
   emit(c, { type: 'combatStarted', first, team, ...(rules.orage ? { storm: true as const } : {}) });
+  natureRivalry(c); // natures that hunt one another (mechanics/nature.ts): shown, nothing drawn
   drawTerrain(c); // the terrain of the combat, if the rules give some (mechanics/terrain.ts)
   revealMagics(c, [c.sides[first] as Side, c.sides[1 - first] as Side]);
 
@@ -108,6 +110,7 @@ export function simulateRelay(
   };
   const announce = (i: number, n: Side) => {
     emit(c, { type: 'fighterEntered', side: i, index: fielded[i]!, of: team });
+    natureRivalry(c);
     if (follows.delete(n)) emit(c, { type: 'magicFollows', side: i });
     revealMagics(c, [n]);
   };

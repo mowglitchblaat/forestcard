@@ -216,6 +216,8 @@ export const TRIGGER_FACT: { [K in EventType]: Classify<K> | null } = {
   livingWeaponImmune: null,
   livingWeaponBurned: null,
   natureImmune: null,
+  natureFelt: null,
+  natureRivalry: null,
   reconstructionFailed: null,
   scaled: null,
   stormStruck: null,
