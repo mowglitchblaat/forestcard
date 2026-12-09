@@ -53,6 +53,7 @@ import {
   HeartCrack,
   History,
   Hourglass,
+  IdCard,
   ImagePlus,
   Info,
   Library,
@@ -201,6 +202,7 @@ export const ICONS = {
   comingSoon: Telescope,
   recycle: Recycle,
   belts: Crown, // the championship's belts
+  vsBanner: IdCard, // the « VS » screen's banners (db 115-ecran-vs.sql)
   tournaments: Medal,
   rewards: Award, // the tournaments' rewards (admin)
   exchanges: Repeat2,

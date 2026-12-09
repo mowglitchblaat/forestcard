@@ -65,7 +65,12 @@ export type CombatMessage = {
   title?: TitleFight | null;
   // the belts each side holds (R.ceintures): 'rare', 'epique', 'libre'
   belts?: readonly [readonly string[], readonly string[]];
+  // each player's banner on the « VS » screen (R.vs, db 115-ecran-vs.sql): null, the default one
+  vs?: readonly [VsBanner | null, VsBanner | null];
 };
+
+// A player's banner on the « VS » screen: its name, its image (none: drawn in its colour).
+export type VsBanner = { name: string; image: string | null; colour: string };
 
 const DIVISIONS = ['rare', 'epique', 'libre'];
 const division = (v: unknown): string | null =>
@@ -75,6 +80,21 @@ function readTitle(v: unknown): TitleFight | null {
   const d = division(v['division']);
   return d ? { division: d, side: side(v['cote']) } : null;
 }
+function readVs(v: unknown): [VsBanner | null, VsBanner | null] {
+  const one = (x: unknown): VsBanner | null => {
+    if (typeof x !== 'object' || x === null || Array.isArray(x)) return null;
+    const o = x as Record<string, unknown>;
+    const name = typeof o['nom'] === 'string' ? o['nom'] : '';
+    const image = typeof o['image'] === 'string' && o['image'] ? o['image'] : null;
+    const colour =
+      typeof o['couleur'] === 'string' && /^#[0-9a-f]{6}$/i.test(o['couleur'])
+        ? o['couleur']
+        : '#1e3a2f';
+    return { name, image, colour };
+  };
+  return Array.isArray(v) ? [one(v[0]), one(v[1])] : [null, null];
+}
+
 function readBelts(v: unknown): [string[], string[]] {
   const of = (x: unknown) =>
     Array.isArray(x) ? x.map(division).filter((d): d is string => d !== null) : [];
@@ -206,5 +226,6 @@ export function readCombatMessage(raw: unknown): CombatMessage | null {
     winner: side(d['gagnant']),
     title: readTitle(d['titre']),
     belts: readBelts(d['ceintures']),
+    vs: readVs(d['vs']),
   };
 }

@@ -11,6 +11,7 @@ import {
 import { AdminPage, PlayerPage, Shell } from '@/shell';
 import { AdminSearch } from '@/views/admin/search';
 import { BacksPage } from '@/views/backs/page';
+import { VsPage } from '@/views/vs/page';
 import { BacksSearch } from '@/views/backs/search';
 import { CollectionPage } from '@/views/collection/page';
 import { DeckPage } from '@/views/deck/page';
@@ -211,6 +212,12 @@ const inventoryRoute = createRoute({
   component: InventoryPage,
 });
 
+const vsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'ecranvs',
+  component: VsPage,
+});
+
 export const viewRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '$view',
@@ -263,6 +270,7 @@ export const router = createRouter({
     votesRoute,
     workshopRoute,
     inventoryRoute,
+    vsRoute,
     viewRoute,
     adminRoute,
   ]),

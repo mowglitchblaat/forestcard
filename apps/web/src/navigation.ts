@@ -18,7 +18,12 @@ export const PLAYER_GROUPS: { label: string; items: NavItem[] }[] = [
   },
   {
     label: 'Mes cartes',
-    items: [...views('collection', 'deck', 'dos', 'echanges'), { site: 'inventaire' }],
+    items: [
+      ...views('collection', 'deck', 'dos'),
+      { site: 'ecranvs' },
+      ...views('echanges'),
+      { site: 'inventaire' },
+    ],
   },
   { label: 'Gold', items: [...views('jeux', 'boutique'), { site: 'atelier' }] },
   { label: 'Combats', items: views('historique', 'classement', 'ceintures', 'tournois') },
@@ -49,6 +54,7 @@ export const ADMIN_GROUPS: NavGroup<AdminView>[] = [
       'effets',
       'boosters',
       'dos',
+      'bandeaux',
       'arsenal',
       'natures',
       'test',

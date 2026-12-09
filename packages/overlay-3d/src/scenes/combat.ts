@@ -102,6 +102,8 @@ export function combatTextures(m: CombatMessage, keys: TextureKeys): string[] {
   // the fighters' natures (scenes/natures.ts)
   for (const l of m.journal)
     for (const p of l.players ?? []) for (const k of p.natures ?? []) out.add(natureKey(k));
+  // the players' banners on the « VS » screen (scenes/versus.ts)
+  for (const b of m.vs ?? []) if (b?.image) out.add(keys.imageKey(b.image));
   // the championship's belts (scenes/belts.ts)
   for (const d of [...(m.belts?.[0] ?? []), ...(m.belts?.[1] ?? []), m.title?.division ?? null])
     if (d) out.add(beltKey(d));
@@ -826,17 +828,15 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
     textures: ctx.deps.textures,
     shake: shakeStage,
   });
-  const versusSide = (p: CombatPlayer): VersusSide => {
-    const src = sourceOf(p, 'fighter');
-    const face = src ? toCardData(src, 0, ctx.keys).face : null;
-    const key = face ? (face.kind === 'built' ? face.drawing : face.image) : null;
+  // a player's side of the « VS » screen: their banner and belts, never their cards (no spoil)
+  const versusSide = (p: CombatPlayer, i: 0 | 1): VersusSide => {
+    const b = m.vs?.[i] ?? null;
     return {
       pseudo: p.pseudo,
-      fighter: p.fighter.name,
-      rarity: p.fighter.rarity,
-      drawing: (key && ctx.deps.textures[key]) || null,
-      flat: face?.kind !== 'built',
-      natures: p.natures ?? [],
+      banner: b?.name ?? '',
+      colour: b?.colour ?? '#1e3a2f',
+      image: (b?.image && ctx.deps.textures[ctx.keys.imageKey(b.image)]) || null,
+      belts: m.belts?.[i] ?? [],
     };
   };
 
@@ -895,8 +895,9 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
   async function play(l: CombatLine): Promise<void> {
     banner.text = l.txt;
     if (l.players && (l.t === 'debut' || l.t === 'prolongation')) {
+      // the « VS » screen before the deal: the players, not their cards
       if (l.t === 'debut' && l.players.length > 1)
-        await versus.show([versusSide(l.players[0]!), versusSide(l.players[1]!)]);
+        await versus.show([versusSide(l.players[0]!, 0), versusSide(l.players[1]!, 1)]);
       await deal(l, l.players);
       sync(l);
       await natures.line(l);

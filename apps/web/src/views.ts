@@ -40,6 +40,7 @@ export const SITE_PAGES = {
   votes: 'Votes',
   atelier: "L'atelier",
   inventaire: 'Inventaire',
+  ecranvs: 'Écran VS',
 } as const;
 export type SitePage = keyof typeof SITE_PAGES;
 
@@ -55,6 +56,7 @@ export const ADMIN_VIEWS = {
   dos: 'Dos de cartes',
   arsenal: '\u{1F5E1}\u{FE0F} Arsenal',
   natures: '\u{1F9EC} Natures',
+  bandeaux: 'Bandeaux VS',
   test: '\u{1F9EA} Combat de test',
   reglages: 'Réglages',
   joueurs: 'Joueurs',

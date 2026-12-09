@@ -69,6 +69,7 @@ async function championnat(b) {
       { seed: Math.floor(Math.random() * 1e9), regles: { ...REGLES, gain, perte, nul: perte, equipe: 3, niveaux, orage, terrain, forgeCartes: await forgeCartes(a.deck, adv.deck), arsenal: await arsenal(a.deck, adv.deck), natures: await natures(a.deck, adv.deck) } });
     if (res && res.regles) { delete res.regles.forgeCartes; delete res.regles.arsenal; delete res.regles.natures; }   // le moteur s'en est servi ; inutile dans la réponse
     res.ceintures = await ceinturesDe([a.id, adv.id]);   // avant le combat (titre_conclure n'a pas encore eu lieu)
+    res.vs = await bandeauxDe([a.id, adv.id]);
   } catch (e) {
     console.error('titre :', String(e));
     return txt("Le combat pour le titre a rencontré une erreur, le défi reste en attente.", 500);
@@ -159,6 +160,7 @@ async function tournoiSuivant() {
       { seed: Math.floor(Math.random() * 1e9), regles: { ...REGLES, gain: 0, perte: 0, nul: 0, equipe: 3, niveaux, orage, terrain, forgeCartes: await forgeCartes(A.deck, B.deck), arsenal: await arsenal(A.deck, B.deck), natures: await natures(A.deck, B.deck) } });
     if (res && res.regles) { delete res.regles.forgeCartes; delete res.regles.arsenal; delete res.regles.natures; }   // le moteur s'en est servi ; inutile dans la réponse
     res.ceintures = await ceinturesDe([A.id, B.id]);
+    res.vs = await bandeauxDe([A.id, B.id]);
   } catch (e) {
     console.error('tournoi :', String(e));
     return txt("Le combat du tournoi a rencontré une erreur, rien n'est compté : relance le match suivant.", 500);
@@ -413,6 +415,16 @@ async function ceinturesDe(ids) {
   } catch { return ids.map(() => []); }
 }
 
+// Bandeau de l'écran VS de chaque joueur (115-ecran-vs.sql) : { nom, image, couleur }, null si inconnu.
+// Ne bloque jamais un combat : sans bandeau, l'overlay dessine le bandeau par défaut.
+async function bandeauxDe(ids) {
+  try {
+    const r = await rpc('bandeaux_vs_de', { p_joueurs: ids });
+    const m = r.ok && r.data && typeof r.data === 'object' ? r.data : {};
+    return ids.map((id) => m[id] || null);
+  } catch { return ids.map(() => null); }
+}
+
 // Dos de carte choisi par chaque joueur (dos de base si aucun choix) — ne bloque jamais un combat en cas de souci
 async function dosDe(ids) {
   const out = {};
@@ -655,6 +667,7 @@ async function traiter(req) {
       { seed: Math.floor(Math.random() * 1e9), regles: { ...REGLES, gain: G.gain, perte: G.perte, nul: G.nul, niveaux, orage, terrain, forgeCartes: await forgeCartes(a.deck, adv.deck), arsenal: await arsenal(a.deck, adv.deck), natures: await natures(a.deck, adv.deck) } });
     if (res && res.regles) { delete res.regles.forgeCartes; delete res.regles.arsenal; delete res.regles.natures; }   // le moteur s'en est servi ; inutile dans la réponse
     res.ceintures = await ceinturesDe([a.id, adv.id]);
+    res.vs = await bandeauxDe([a.id, adv.id]);
   } catch (e) {
     if (mode === 'quotidien') await rpc('rendre_combat_quotidien', { p_joueur: a.id });
     return txt('Le combat a rencontré une erreur, il n\'est pas décompté.', 500);

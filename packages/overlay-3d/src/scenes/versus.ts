@@ -1,18 +1,18 @@
 // The « VS » screen, before a combat's first deal: like a fighting game's. Two slanted panels slide
-// in from each edge, each in its fighter's rarity colour, with its drawing, its player, its name and
-// its natures' badges; a white slash splits them; « VS » slams down in the middle (a flash, a ring,
-// sparks, the screen shakes); then everything slides away and the cards are dealt.
+// in from each edge, one per player: the banner they chose (db 115-ecran-vs.sql: an image, or its
+// colour when it has none), their pseudo, the banner's name, and the belts they hold (their image).
+// Never their cards: those are revealed when they turn. A white slash splits the panels; « VS » slams
+// down in the middle (a flash, a ring, sparks, the screen shakes); then everything slides away.
 //
 // Its parts, by time: panels in (PANEL_IN ms), the slam, a hold (HOLD ms), panels out (PANEL_OUT ms).
 // Positions are on the 1920 x 1080 stream.
 
-import { Container, Graphics, Rectangle, Sprite, Text, Texture } from 'pixi.js';
-import { RARITIES } from '../config/rarities.ts';
+import { Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
 import { particleCount } from '../config/quality.ts';
 import { Particles } from '../engine/particles.ts';
 import { glowTexture } from '../engine/textures.ts';
 import { detach, tween, wait } from '../engine/time.ts';
-import { natureKey } from './natures.ts';
+import { beltKey } from './belts.ts';
 
 const W = 1920;
 const H = 1080;
@@ -27,25 +27,19 @@ const BAND_H = 660;
 // What the screen shows of one side.
 export type VersusSide = {
   pseudo: string;
-  fighter: string;
-  rarity: string | null; // raretes.nom
-  drawing: Texture | null; // the fighter's drawing, when loaded
-  flat?: boolean; // the drawing is the card's flattened image: only its art (its top) shows
-  natures: readonly string[];
+  banner: string; // the banner's name ('' : none shown)
+  colour: string; // #rrggbb: the banner's colour, its whole look when it has no image
+  image: Texture | null; // the banner's image (no text on it), when loaded
+  belts: readonly string[]; // the belts the player holds: 'rare', 'epique', 'libre'
 };
 
-// A rarity's colour, by its name (config/rarities.ts); a common's grey when unknown.
-function colourOf(rarity: string | null): number {
-  const n = (rarity ?? '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
-  const tier = (['ggez', 'legendaire', 'epique', 'rare', 'commun'] as const).find((k) =>
-    n.includes(k),
-  );
-  const hex = (tier && RARITIES[tier]?.colour) || RARITIES.commun.colour;
-  return parseInt(hex.slice(1), 16);
-}
+const hex = (c: string): number => parseInt(c.slice(1), 16) || 0x1e3a2f;
+// a colour, lighter (k > 0) or darker (k < 0)
+const shade = (c: number, k: number): number => {
+  const f = (v: number) =>
+    Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))));
+  return (f((c >> 16) & 255) << 16) | (f((c >> 8) & 255) << 8) | f(c & 255);
+};
 
 export class CombatVersus {
   private readonly root = new Container({ label: 'versus' });
@@ -79,12 +73,12 @@ export class CombatVersus {
     });
   }
 
-  // One side's panel: a parallelogram from its edge past the middle, its drawing inside.
+  // One side's panel: a parallelogram from its edge past the middle, the banner inside.
   private panel(side: 0 | 1, s: VersusSide): Container {
     const c = new Container();
-    const colour = colourOf(s.rarity);
+    const colour = hex(s.colour);
     const left = side === 0;
-    // the shape, in the panel's own frame (x from 0 at the outer edge toward the middle)
+    // the shape, in screen space (x from the outer edge to past the middle)
     const shape = (g: Graphics) => {
       if (left)
         g.poly([0, BAND_Y, PANEL_W, BAND_Y, PANEL_W - SLANT, BAND_Y + BAND_H, 0, BAND_Y + BAND_H]);
@@ -101,42 +95,49 @@ export class CombatVersus {
         ]);
       return g;
     };
-    const base = shape(new Graphics()).fill({ color: 0x0b1020, alpha: 0.96 });
-    const tint = shape(new Graphics()).fill({ color: colour, alpha: 0.28 });
-    c.addChild(base, tint);
-    // the drawing, big, toward the middle, cut by the shape
-    if (s.drawing) {
-      // a flattened card: its art only, above the plaque and the text
-      const tex = s.flat
-        ? new Texture({
-            source: s.drawing.source,
-            frame: new Rectangle(
-              s.drawing.frame.x,
-              s.drawing.frame.y + s.drawing.frame.height * 0.06,
-              s.drawing.frame.width,
-              s.drawing.frame.height * 0.46,
-            ),
-          })
-        : s.drawing;
-      const art = new Sprite({ texture: tex, anchor: 0.5 });
-      const k = Math.max(
-        (BAND_H * 1.15) / art.texture.height,
-        (PANEL_W * 0.75) / art.texture.width,
-      );
-      art.scale.set(k);
-      art.position.set(left ? PANEL_W * 0.5 : W - PANEL_W * 0.5, BAND_Y + BAND_H * 0.5);
-      art.alpha = 0.9;
-      const mask = shape(new Graphics()).fill({ color: 0xffffff });
-      art.mask = mask;
-      c.addChild(art, mask);
+    const inside = new Container();
+    const mask = shape(new Graphics()).fill({ color: 0xffffff });
+    inside.mask = mask;
+    c.addChild(inside, mask);
+    inside.addChild(shape(new Graphics()).fill({ color: shade(colour, -0.65) }));
+    if (s.image) {
+      // the banner's image, covering the panel
+      const art = new Sprite({ texture: s.image, anchor: 0.5 });
+      art.scale.set(Math.max(BAND_H / art.texture.height, PANEL_W / art.texture.width));
+      art.position.set(left ? PANEL_W / 2 : W - PANEL_W / 2, BAND_Y + BAND_H / 2);
+      inside.addChild(art);
+    } else {
+      // no image: its colour, lit from the outer side, crossed by slanted streaks
+      const glow = new Sprite({ texture: glowTexture(), anchor: 0.5, tint: colour });
+      glow.blendMode = 'add';
+      glow.position.set(left ? 220 : W - 220, BAND_Y + BAND_H * 0.45);
+      glow.width = 1500;
+      glow.height = 1100;
+      const streaks = new Graphics();
+      for (let i = -4; i < 14; i++) {
+        const x = (left ? 0 : W - PANEL_W) + i * 110;
+        streaks.poly([
+          x,
+          BAND_Y,
+          x + 46,
+          BAND_Y,
+          x + 46 - SLANT,
+          BAND_Y + BAND_H,
+          x - SLANT,
+          BAND_Y + BAND_H,
+        ]);
+      }
+      streaks.fill({ color: shade(colour, 0.35), alpha: 0.12 });
+      inside.addChild(glow, streaks);
     }
-    // its colour's glow along the band, and a bright edge
-    const glow = new Sprite({ texture: glowTexture(), anchor: 0.5, tint: colour });
-    glow.blendMode = 'add';
-    glow.position.set(left ? 260 : W - 260, BAND_Y + BAND_H * 0.75);
-    glow.width = 900;
-    glow.height = 500;
-    glow.alpha = 0.55;
+    // a shade at the bottom, for the text
+    const foot = new Sprite({ texture: glowTexture(), anchor: 0.5, tint: 0x000000 });
+    foot.position.set(left ? 260 : W - 260, BAND_Y + BAND_H - 60);
+    foot.width = 1100;
+    foot.height = 420;
+    foot.alpha = 0.75;
+    inside.addChild(foot);
+    // a bright edge in its colour
     const edge = new Graphics();
     if (left)
       edge
@@ -150,29 +151,42 @@ export class CombatVersus {
         .lineTo(W - PANEL_W + SLANT, BAND_Y)
         .moveTo(W, BAND_Y + BAND_H)
         .lineTo(W - PANEL_W, BAND_Y + BAND_H);
-    edge.stroke({ width: 6, color: colour, alpha: 1 });
-    c.addChild(glow, edge);
-    // the player, the fighter, its natures: on the outer side, low
+    edge.stroke({ width: 6, color: shade(colour, 0.45), alpha: 1 });
+    c.addChild(edge);
+    // the player, the banner's name, the belts: on the outer side, low
     const x0 = left ? 70 : W - 70;
-    const pseudo = this.text(s.pseudo, 76, 0xffffff, 10);
+    const pseudo = this.text(s.pseudo, 92, 0xffffff, 12);
     pseudo.anchor.set(left ? 0 : 1, 1);
-    pseudo.position.set(x0, BAND_Y + BAND_H - 120);
-    const name = this.text(s.fighter, 46, 0xfef3c7, 9);
-    name.anchor.set(left ? 0 : 1, 1);
-    name.position.set(x0, BAND_Y + BAND_H - 60);
-    c.addChild(pseudo, name);
-    s.natures
-      .filter((k) => this.textures[natureKey(k)])
-      .forEach((k, i) => {
-        const icon = new Sprite({ texture: this.textures[natureKey(k)]!, anchor: 0.5 });
-        icon.width = icon.height = 72;
-        icon.position.set(left ? x0 + 36 + i * 84 : x0 - 36 - i * 84, BAND_Y + BAND_H - 230);
-        c.addChild(icon);
+    pseudo.position.set(x0, BAND_Y + BAND_H - 92);
+    c.addChild(pseudo);
+    if (s.banner) {
+      const name = this.text(s.banner, 38, 0xfef3c7, 8);
+      name.anchor.set(left ? 0 : 1, 1);
+      name.position.set(x0, BAND_Y + BAND_H - 42);
+      c.addChild(name);
+    }
+    s.belts
+      .filter((d) => this.textures[beltKey(d)])
+      .forEach((d, i) => {
+        const belt = new Sprite({
+          texture: this.textures[beltKey(d)]!,
+          anchor: { x: left ? 0 : 1, y: 1 },
+        });
+        const k = 300 / belt.texture.width;
+        belt.scale.set(k);
+        belt.position.set(left ? x0 + i * 315 : x0 - i * 315, BAND_Y + BAND_H - 210);
+        const halo = new Sprite({ texture: glowTexture(), anchor: 0.5, tint: 0xfde68a });
+        halo.blendMode = 'add';
+        halo.alpha = 0.55;
+        halo.width = 330;
+        halo.height = 200;
+        halo.position.set(belt.x + (left ? 150 : -150), belt.y - (belt.texture.height * k) / 2);
+        c.addChild(halo, belt);
       });
     return c;
   }
 
-  // The whole screen, awaited: the deal starts once it is gone.
+  // The whole screen, awaited: the combat goes on once it is gone.
   async show(sides: readonly [VersusSide, VersusSide]): Promise<void> {
     this.root.parent?.addChild(this.root); // above the cards
     const back = new Graphics().rect(0, 0, W, H).fill({ color: 0x000000 });

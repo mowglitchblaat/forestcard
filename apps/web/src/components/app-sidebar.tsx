@@ -98,6 +98,7 @@ const ADMIN_ICONS: Record<AdminView, LucideIcon> = {
   raretes: ICONS.rarities,
   cadeaux: ICONS.gifts,
   dos: ICONS.backs,
+  bandeaux: ICONS.vsBanner,
   arsenal: ICONS.arsenal,
   natures: ICONS.natures,
   test: ICONS.testCombat,
@@ -237,6 +238,7 @@ const SITE_ICONS: Record<SitePage, LucideIcon> = {
   votes: ICONS.votes,
   atelier: ICONS.workshop,
   inventaire: ICONS.inventory,
+  ecranvs: ICONS.vsBanner,
 };
 
 function SiteLink({ page, isAdmin }: { page: SitePage; isAdmin: boolean }) {

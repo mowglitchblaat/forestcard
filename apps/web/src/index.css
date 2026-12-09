@@ -780,6 +780,40 @@
 @utility rarity-glow {
   box-shadow: 0 0 6px var(--rarity, transparent);
 }
+/* The « VS » screen's preview (views/vs): a slanted panel per player, in its banner's colour
+   (--banner) or image (--banner-image), as the overlay draws it (scenes/versus.ts). */
+@utility vs-panel-left {
+  clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%);
+}
+@utility vs-panel-right {
+  clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
+}
+@utility vs-banner {
+  background-color: color-mix(in srgb, var(--banner) 35%, #000);
+  background-image:
+    radial-gradient(ellipse at var(--banner-light, 15%) 45%, var(--banner), transparent 70%),
+    repeating-linear-gradient(
+      105deg,
+      transparent 0 3.2rem,
+      color-mix(in srgb, var(--banner) 30%, #fff 8%) 3.2rem 4.6rem
+    );
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--banner) 55%, #fff);
+}
+@utility vs-banner-image {
+  background-image: var(--banner-image);
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--banner) 55%, #fff);
+}
+@utility vs-foot {
+  background-image: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent 60%);
+}
+@utility vs-title {
+  font-family: 'Lilita One', 'Arial Black', sans-serif;
+  color: #fde047;
+  -webkit-text-stroke: 2px #7c2d12;
+  text-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+}
 /* A ticket cell: its border and a 13 % tint in its colour (--cell). */
 @utility cell-tint {
   border-color: var(--cell);
