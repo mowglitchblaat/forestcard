@@ -190,6 +190,7 @@ export const PLACE_NAMES: Record<number, string> = {
 };
 
 const Trophy = z.looseObject({
+  id: NumOrNull.optional(),
   place: Num,
   nom: z.string(),
   ceinture: Text,

@@ -805,6 +805,25 @@
   background-position: center;
   box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--banner) 55%, #fff);
 }
+/* A reward tier's frame on a banner: bands of metal on its top and bottom, as the overlay draws them
+   (scenes/versus.ts METAL); gold glows. */
+@utility vs-frame-bronze {
+  border-block: 0.4rem solid #b06a2c;
+}
+@utility vs-frame-argent {
+  border-block: 0.4rem solid #aeb8c6;
+}
+@utility vs-frame-or {
+  border-block: 0.4rem solid #e0a612;
+  box-shadow:
+    0 0 1.2rem rgba(250, 204, 21, 0.55),
+    inset 0 0 1.5rem rgba(253, 230, 138, 0.35);
+}
+/* An empty place for a belt, on the preview: what a champion would show there. */
+@utility vs-slot {
+  border: 2px dashed rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.25);
+}
 @utility vs-foot {
   background-image: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent 60%);
 }

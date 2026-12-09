@@ -2,7 +2,8 @@
 // sql, overlay scenes/versus.ts). On top, the « VS » screen as it will show, with the banner tried;
 // below, every banner: the ones unlocked, and the rewards to win, by collection, with the player's
 // progress (wins with that collection's fighters). Trying a banner writes nothing; only « Utiliser
-// ce bandeau » does. The belts the player holds show on their panel by themselves.
+// ce bandeau » does. The belts the player holds show on their panel by themselves (3 places); the
+// showcase holds 3 of their tournament trophies, chosen here (none chosen: the best ones).
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -13,13 +14,43 @@ import { Progress } from '@/components/ui/progress';
 import { beltKeys, fetchBelts } from '@/data/belts';
 import { fetchMirror, imageKeys, imageUrl } from '@/data/images';
 import { fetchPlayer, playerKeys } from '@/data/player';
-import { chooseBanner, fetchMyBanners, type VsBanner, vsKeys } from '@/data/vs-banners';
+import { fetchTrophies, PLACES, tournamentKeys, type Trophy } from '@/data/tournaments';
+import {
+  chooseBanner,
+  chooseShowcase,
+  fetchMyBanners,
+  fetchShowcase,
+  type VsBanner,
+  vsKeys,
+} from '@/data/vs-banners';
+import { TrophyArt } from '@/components/tournament';
 import { ICONS } from '@/lib/icons';
 import { useSession } from '@/lib/session';
-import { VsPreview } from './preview';
+import { FRAME_CLASS, VsPreview } from './preview';
 
 // The opponent of the preview: a stranger, in the default banner's colours.
-const OPPONENT = { pseudo: 'Adversaire', banner: '', colour: '#334155', image: null, belts: [] };
+const OPPONENT = {
+  pseudo: 'Adversaire',
+  banner: '',
+  colour: '#334155',
+  image: null,
+  frame: null,
+  trophies: [],
+  belts: [],
+};
+
+// A trophy as the showcase knows it: one with an id (installed with 47-trophees-par-place.sql).
+type Shown = Trophy & { id: number };
+// The best ones, when none are chosen (as _vitrine_de): podiums first, then scarves, latest first.
+const best = (list: Shown[]): Shown[] =>
+  [...list]
+    .sort(
+      (a, b) =>
+        Number(a.place === 0) - Number(b.place === 0) ||
+        a.place - b.place ||
+        b.le.localeCompare(a.le),
+    )
+    .slice(0, 3);
 
 export function VsPage() {
   const session = useSession();
@@ -37,7 +68,26 @@ export function VsPage() {
     queryFn: fetchMirror,
     staleTime: Infinity,
   });
+  const trophies = useQuery({
+    queryKey: tournamentKeys.trophies(me),
+    queryFn: () => fetchTrophies(me),
+    enabled: !!me,
+  });
+  const showcase = useQuery({
+    queryKey: vsKeys.showcase(me),
+    queryFn: () => fetchShowcase(me),
+    enabled: !!me,
+  });
   const [tried, setTried] = useState<number | null>(null);
+  // the showcase being composed (null: untouched, the one saved)
+  const [picking, setPicking] = useState<number[] | null>(null);
+  const saveShowcase = useMutation({
+    mutationFn: chooseShowcase,
+    onSuccess: async () => {
+      setPicking(null);
+      await client.invalidateQueries({ queryKey: vsKeys.showcase(me) });
+    },
+  });
   const use = useMutation({
     mutationFn: chooseBanner,
     onSuccess: () => client.invalidateQueries({ queryKey: vsKeys.mine }),
@@ -56,6 +106,17 @@ export function VsPage() {
   const pseudo = player.data?.pseudo ?? 'Toi';
   const held = (belts.data?.belts ?? []).filter((b) => b.champion === me).map((b) => b.division);
 
+  const mine = (trophies.data ?? []).filter((t): t is Shown => typeof t.id === 'number');
+  const saved = showcase.data ?? null;
+  const chosenIds = picking ?? saved;
+  const shelf = chosenIds ? chosenIds.flatMap((id) => mine.filter((t) => t.id === id)) : best(mine);
+  const toggle = (id: number) => {
+    const now = picking ?? saved ?? [];
+    setPicking(
+      now.includes(id) ? now.filter((x) => x !== id) : now.length < 3 ? [...now, id] : now,
+    );
+  };
+
   const unlocked = list.filter((b) => b.debloque);
   // the rewards to win, by collection
   const byCollection = new Map<string, VsBanner[]>();
@@ -68,8 +129,9 @@ export function VsPage() {
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
         <p className="text-muted-foreground">
-          Avant chacun de tes combats sur le stream, l'écran VS montre ton bandeau, ton pseudo et
-          tes ceintures de champion. Tes cartes restent secrètes jusqu'à leur retournement.
+          Avant chacun de tes combats sur le stream, l'écran VS montre ton bandeau, ta vitrine de
+          trophées, tes ceintures de champion (trois places) et ton pseudo. Tes cartes restent
+          secrètes jusqu'à leur retournement.
         </p>
         <VsPreview
           left={{
@@ -77,6 +139,8 @@ export function VsPage() {
             banner: shown?.nom ?? '',
             colour: shown?.couleur ?? '#1e3a2f',
             image: shown?.image ? imageUrl(shown.image, images) : null,
+            frame: shown?.cadre ?? null,
+            trophies: shelf.map((t) => ({ id: t.id, image: t.image ?? null, place: t.place })),
             belts: held,
           }}
           right={OPPONENT}
@@ -106,6 +170,70 @@ export function VsPage() {
           <p role="alert" className="text-sm text-destructive">
             {use.error.message}
           </p>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">Ma vitrine</h2>
+          <p className="text-sm text-muted-foreground">
+            Choisis jusqu'à 3 trophées de tournoi à montrer, dans l'ordre. Sans choix, tes meilleurs
+            y sont : les podiums d'abord, puis les écharpes.
+          </p>
+        </div>
+        {mine.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Pas encore de trophée : participe à un tournoi pour remplir ta vitrine.
+          </p>
+        ) : (
+          <>
+            <div className="grid grid-tiles gap-3">
+              {mine.map((t) => {
+                const rank = (chosenIds ?? []).indexOf(t.id);
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    aria-pressed={rank >= 0}
+                    onClick={() => toggle(t.id)}
+                    className="group flex flex-col items-center gap-1 text-center"
+                  >
+                    <span
+                      className={`relative block aspect-square w-full rounded-lg bg-muted p-2 transition group-hover:-translate-y-1 ${rank >= 0 ? 'ring-4 ring-primary' : ''}`}
+                    >
+                      <TrophyArt image={t.image} place={t.place} />
+                      {rank >= 0 && <Badge className="absolute top-1.5 left-1.5">{rank + 1}</Badge>}
+                    </span>
+                    <b className="text-xs leading-tight">{t.nom}</b>
+                    <span className="text-xs text-muted-foreground">
+                      {PLACES[t.place]?.label ?? `${t.place}e place`}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                disabled={picking === null || saveShowcase.isPending}
+                onClick={() => saveShowcase.mutate(picking?.length ? picking : null)}
+              >
+                <ICONS.save />
+                Enregistrer ma vitrine
+              </Button>
+              <Button
+                variant="outline"
+                disabled={saveShowcase.isPending || (saved === null && picking === null)}
+                onClick={() => saveShowcase.mutate(null)}
+              >
+                Mes meilleurs, automatiquement
+              </Button>
+            </div>
+            {saveShowcase.error && (
+              <p role="alert" className="text-sm text-destructive">
+                {saveShowcase.error.message}
+              </p>
+            )}
+          </>
         )}
       </section>
 
@@ -176,7 +304,7 @@ function BannerTile({
       className="group flex flex-col gap-1.5 text-left"
     >
       <span
-        className={`relative block aspect-video overflow-hidden rounded-lg transition group-hover:-translate-y-1 ${image ? 'vs-banner-image' : 'vs-banner'} ${picked ? 'ring-4 ring-primary' : ''} ${banner.debloque ? '' : 'opacity-60 grayscale'}`}
+        className={`relative block aspect-video overflow-hidden rounded-lg transition group-hover:-translate-y-1 ${image ? 'vs-banner-image' : 'vs-banner'} ${banner.cadre ? FRAME_CLASS[banner.cadre] : ''} ${picked ? 'ring-4 ring-primary' : ''} ${banner.debloque ? '' : 'opacity-60 grayscale'}`}
         style={style}
       >
         {!banner.debloque && (

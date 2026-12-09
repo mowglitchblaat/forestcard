@@ -26,15 +26,18 @@ import {
   addBanner,
   type BannerForm,
   deleteBanner,
+  FRAME_NAMES,
   fetchBannersAdmin,
   giveBanner,
   removeBannerImage,
   saveBanner,
   takeBanner,
   type VsBannerRow,
+  type VsFrame,
   vsKeys,
 } from '@/data/vs-banners';
 import { ICONS } from '@/lib/icons';
+import { FRAME_CLASS } from '../vs/preview';
 import { AdminError, AdminSection, Choice, Field, NoticeView, useAction } from './kit';
 
 const EMPTY: BannerForm = {
@@ -42,6 +45,7 @@ const EMPTY: BannerForm = {
   couleur: '#1e3a2f',
   collection: null,
   victoires: null,
+  cadre: null,
   par_defaut: false,
   actif: true,
 };
@@ -51,6 +55,7 @@ const formOf = (b: VsBannerRow): BannerForm => ({
   couleur: b.couleur,
   collection: b.basique ? 'basique' : b.collection_id,
   victoires: b.victoires,
+  cadre: b.cadre,
   par_defaut: b.par_defaut,
   actif: b.actif,
 });
@@ -76,7 +81,7 @@ export function VsBannersAdmin() {
     <div className="flex flex-col gap-6">
       <AdminSection
         title="Ajouter un bandeau"
-        description="L'image : une illustration large (16/9, 1920 × 1080 conseillé) sans texte : l'overlay y écrit le pseudo, le nom du bandeau et les ceintures, en bas du côté du bord. Sans image, il est dessiné dans sa couleur. Une récompense de collection se débloque toute seule au nombre de victoires avec les combattants de cette collection ; elle reste cachée tant que la collection n'a aucune carte active."
+        description="L'image : une illustration large (16/9, 1920 × 1080 conseillé) sans texte : l'overlay y écrit le pseudo, le nom du bandeau et les ceintures, en bas du côté du bord. Sans image, il est dessiné dans sa couleur. Le cadre (Bronze, Argent, Or) borde le bandeau dans l'overlay ; l'Or scintille. Une récompense de collection se débloque toute seule au nombre de victoires avec les combattants de cette collection ; elle reste cachée tant que la collection n'a aucune carte active."
       >
         <BannerEditor
           form={EMPTY}
@@ -185,6 +190,19 @@ function BannerEditor({
           />
         </Field>
       )}
+      <Field label="Cadre">
+        <NativeSelect
+          value={f.cadre ?? ''}
+          onChange={(e) => set({ cadre: (e.target.value || null) as VsFrame })}
+        >
+          <option value="">Aucun</option>
+          {Object.entries(FRAME_NAMES).map(([k, name]) => (
+            <option key={k} value={k}>
+              {name}
+            </option>
+          ))}
+        </NativeSelect>
+      </Field>
       <Field label="Image (sans texte)">
         <Input ref={file} type="file" accept="image/*" className="w-60" />
       </Field>
@@ -239,12 +257,13 @@ function BannerCard({
     <Card>
       <CardContent className="flex flex-col gap-2">
         <div
-          className={`aspect-video w-full rounded-lg ${image ? 'vs-banner-image' : 'vs-banner'} ${banner.actif ? '' : 'opacity-50'}`}
+          className={`aspect-video w-full rounded-lg ${image ? 'vs-banner-image' : 'vs-banner'} ${banner.cadre ? FRAME_CLASS[banner.cadre] : ''} ${banner.actif ? '' : 'opacity-50'}`}
           style={style}
         />
         <b>{banner.nom}</b>
         <div className="flex flex-wrap gap-1">
           {banner.par_defaut && <Badge variant="warning">★ Par défaut</Badge>}
+          {banner.cadre && <Badge variant="outline">Cadre {FRAME_NAMES[banner.cadre]}</Badge>}
           {collection && banner.victoires !== null && (
             <Badge variant="outline">
               {collection} · {banner.victoires} victoires

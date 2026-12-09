@@ -1,41 +1,69 @@
 // A small « VS » screen, as the overlay draws it before a combat (packages/overlay-3d scenes/
-// versus.ts): two slanted panels, the player's on the left, an opponent on the right. The player's
-// panel shows the banner tried, their pseudo, the banner's name and the belts they hold.
+// versus.ts): two slanted panels, the player's on the left, an opponent on the right. Each panel:
+// the banner (its image, or its colour), edged in its tier's metal; the showcase of trophies, high
+// on the outer side (3 at most); the belts, low, one per row (3 at most); the pseudo and the
+// banner's name. With `slots`, the belts not held show as empty places (on the site only).
 
 import type { CSSProperties } from 'react';
+import { TrophyArt } from '@/components/tournament';
+import type { VsFrame } from '@/data/vs-banners';
 
 export type PreviewSide = {
   pseudo: string;
   banner: string;
   colour: string;
   image: string | null; // the banner's image address
+  frame: VsFrame;
+  trophies: readonly { id: number; image: string | null; place: number }[];
   belts: readonly string[];
 };
 
 const beltImage = (division: string) => `cadres/ceinture-${division}.webp`;
+export const FRAME_CLASS = {
+  bronze: 'vs-frame-bronze',
+  argent: 'vs-frame-argent',
+  or: 'vs-frame-or',
+};
 
-function Panel({ side, right }: { side: PreviewSide; right?: boolean }) {
+function Panel({ side, right, slots }: { side: PreviewSide; right?: boolean; slots?: boolean }) {
   const style = {
     '--banner': side.colour,
     '--banner-light': right ? '85%' : '15%',
     '--banner-image': side.image ? `url("${side.image}")` : 'none',
   } as CSSProperties;
+  const belts = side.belts.slice(0, 3);
+  const empty = slots ? 3 - belts.length : 0;
   return (
     <div
-      className={`absolute inset-y-0 w-7/12 ${right ? 'right-0 vs-panel-right' : 'left-0 vs-panel-left'} ${side.image ? 'vs-banner-image' : 'vs-banner'}`}
-      style={style}
+      className={`absolute inset-y-0 w-7/12 ${right ? 'right-0 vs-panel-right' : 'left-0 vs-panel-left'}`}
     >
+      <div
+        className={`absolute inset-0 ${side.image ? 'vs-banner-image' : 'vs-banner'} ${side.frame ? FRAME_CLASS[side.frame] : ''}`}
+        style={style}
+      />
       <div className="absolute inset-0 vs-foot" />
+      {side.trophies.length > 0 && (
+        <div
+          className={`absolute top-3 flex h-1/4 gap-2 ${right ? 'right-4 flex-row-reverse' : 'left-4'}`}
+        >
+          {side.trophies.slice(0, 3).map((t) => (
+            <span key={t.id} className="block aspect-square h-full drop-shadow">
+              <TrophyArt image={t.image} place={t.place} />
+            </span>
+          ))}
+        </div>
+      )}
       <div
         className={`absolute bottom-3 flex flex-col gap-1 ${right ? 'right-4 items-end text-right' : 'left-4 items-start'}`}
       >
-        {side.belts.length > 0 && (
-          <div className="flex gap-2">
-            {side.belts.map((d) => (
-              <img key={d} src={beltImage(d)} alt={`Ceinture ${d}`} className="w-20 drop-shadow" />
-            ))}
-          </div>
-        )}
+        <div className="flex flex-col-reverse gap-1">
+          {belts.map((d) => (
+            <img key={d} src={beltImage(d)} alt={`Ceinture ${d}`} className="w-32 drop-shadow" />
+          ))}
+          {Array.from({ length: empty }, (_, i) => (
+            <span key={i} className="block h-3 w-32 rounded-full vs-slot" />
+          ))}
+        </div>
         <span className="text-2xl font-black text-white drop-shadow sm:text-3xl">
           {side.pseudo}
         </span>
@@ -51,7 +79,7 @@ export function VsPreview({ left, right }: { left: PreviewSide; right: PreviewSi
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
       <div className="absolute inset-x-0 top-1/5 bottom-1/5">
-        <Panel side={left} />
+        <Panel side={left} slots />
         <Panel side={right} right />
       </div>
       <div className="absolute inset-0 flex items-center justify-center">

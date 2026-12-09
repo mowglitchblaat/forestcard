@@ -103,7 +103,10 @@ export function combatTextures(m: CombatMessage, keys: TextureKeys): string[] {
   for (const l of m.journal)
     for (const p of l.players ?? []) for (const k of p.natures ?? []) out.add(natureKey(k));
   // the players' banners on the « VS » screen (scenes/versus.ts)
-  for (const b of m.vs ?? []) if (b?.image) out.add(keys.imageKey(b.image));
+  for (const b of m.vs ?? []) {
+    if (b?.image) out.add(keys.imageKey(b.image));
+    for (const t of b?.trophies ?? []) if (t.image) out.add(keys.imageKey(t.image));
+  }
   // the championship's belts (scenes/belts.ts)
   for (const d of [...(m.belts?.[0] ?? []), ...(m.belts?.[1] ?? []), m.title?.division ?? null])
     if (d) out.add(beltKey(d));
@@ -836,6 +839,11 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
       banner: b?.name ?? '',
       colour: b?.colour ?? '#1e3a2f',
       image: (b?.image && ctx.deps.textures[ctx.keys.imageKey(b.image)]) || null,
+      frame: b?.frame ?? null,
+      trophies: (b?.trophies ?? []).flatMap((t) => {
+        const tex = t.image ? ctx.deps.textures[ctx.keys.imageKey(t.image)] : undefined;
+        return tex ? [{ image: tex, place: t.place }] : [];
+      }),
       belts: m.belts?.[i] ?? [],
     };
   };

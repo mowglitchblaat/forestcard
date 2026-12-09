@@ -1,6 +1,8 @@
 // The « VS » screen, before a combat's first deal: like a fighting game's. Two slanted panels slide
 // in from each edge, one per player: the banner they chose (db 115-ecran-vs.sql: an image, or its
-// colour when it has none), their pseudo, the banner's name, and the belts they hold (their image).
+// colour when it has none, edged in its tier's metal: bronze, silver, gold that sparkles), their
+// showcase of tournament trophies (top, 3 at most), the belts they hold (low, one per row, 3 at
+// most), their pseudo and the banner's name.
 // Never their cards: those are revealed when they turn. A white slash splits the panels; « VS » slams
 // down in the middle (a flash, a ring, sparks, the screen shakes); then everything slides away.
 //
@@ -30,8 +32,21 @@ export type VersusSide = {
   banner: string; // the banner's name ('' : none shown)
   colour: string; // #rrggbb: the banner's colour, its whole look when it has no image
   image: Texture | null; // the banner's image (no text on it), when loaded
+  frame: 'bronze' | 'argent' | 'or' | null; // a reward's tier
+  trophies: readonly { image: Texture; place: number }[]; // shown, 3 at most (place 0: a scarf)
   belts: readonly string[]; // the belts the player holds: 'rare', 'epique', 'libre'
 };
+
+// A tier's metal: the edge's colour and its highlight.
+const METAL = {
+  bronze: { edge: 0xb06a2c, light: 0xf2b27a },
+  argent: { edge: 0xaeb8c6, light: 0xffffff },
+  or: { edge: 0xe0a612, light: 0xfff1a8 },
+} as const;
+// the light under a trophy, by place
+const PODIUM: Record<number, number> = { 1: 0xfde047, 2: 0xe2e8f0, 3: 0xf2a65a };
+const TROPHY_H = 170; // px: a trophy's height in the showcase
+const BELT_W = 420; // px: a belt's width (they are long and thin)
 
 const hex = (c: string): number => parseInt(c.slice(1), 16) || 0x1e3a2f;
 // a colour, lighter (k > 0) or darker (k < 0)
@@ -137,52 +152,79 @@ export class CombatVersus {
     foot.height = 420;
     foot.alpha = 0.75;
     inside.addChild(foot);
-    // a bright edge in its colour
-    const edge = new Graphics();
-    if (left)
-      edge
-        .moveTo(0, BAND_Y)
-        .lineTo(PANEL_W, BAND_Y)
-        .moveTo(0, BAND_Y + BAND_H)
-        .lineTo(PANEL_W - SLANT, BAND_Y + BAND_H);
-    else
-      edge
-        .moveTo(W, BAND_Y)
-        .lineTo(W - PANEL_W + SLANT, BAND_Y)
-        .moveTo(W, BAND_Y + BAND_H)
-        .lineTo(W - PANEL_W, BAND_Y + BAND_H);
-    edge.stroke({ width: 6, color: shade(colour, 0.45), alpha: 1 });
-    c.addChild(edge);
-    // the player, the banner's name, the belts: on the outer side, low
+    // the edge: in its tier's metal (a wide band, a bright thread on it), else a bright line in its
+    // colour
+    const metal = s.frame ? METAL[s.frame] : null;
+    const rim = (g: Graphics) =>
+      left
+        ? g
+            .moveTo(0, BAND_Y)
+            .lineTo(PANEL_W, BAND_Y)
+            .moveTo(0, BAND_Y + BAND_H)
+            .lineTo(PANEL_W - SLANT, BAND_Y + BAND_H)
+        : g
+            .moveTo(W, BAND_Y)
+            .lineTo(W - PANEL_W + SLANT, BAND_Y)
+            .moveTo(W, BAND_Y + BAND_H)
+            .lineTo(W - PANEL_W, BAND_Y + BAND_H);
+    if (metal) {
+      c.addChild(rim(new Graphics()).stroke({ width: 16, color: metal.edge }));
+      const thread = rim(new Graphics()).stroke({ width: 4, color: metal.light });
+      thread.blendMode = 'add';
+      c.addChild(thread);
+    } else c.addChild(rim(new Graphics()).stroke({ width: 6, color: shade(colour, 0.45) }));
+
     const x0 = left ? 70 : W - 70;
+    const towardIn = left ? 1 : -1;
+    // the showcase, high on the outer side: the trophies, each on a light of its place
+    s.trophies.slice(0, 3).forEach((t, i) => {
+      const k = TROPHY_H / t.image.height;
+      const w = t.image.width * k;
+      const x = x0 + towardIn * (i * 190 + w / 2);
+      const y = BAND_Y + 40 + TROPHY_H;
+      const tint = PODIUM[t.place];
+      if (tint) {
+        const halo = new Sprite({ texture: glowTexture(), anchor: 0.5, tint });
+        halo.blendMode = 'add';
+        halo.alpha = 0.6;
+        halo.width = 240;
+        halo.height = 240;
+        halo.position.set(x, y - TROPHY_H / 2);
+        c.addChild(halo);
+      }
+      const art = new Sprite({ texture: t.image, anchor: { x: 0.5, y: 1 } });
+      art.scale.set(k);
+      art.position.set(x, y);
+      c.addChild(art);
+    });
+    // the player and the banner's name, low; the belts above them, one per row
     const pseudo = this.text(s.pseudo, 92, 0xffffff, 12);
     pseudo.anchor.set(left ? 0 : 1, 1);
     pseudo.position.set(x0, BAND_Y + BAND_H - 92);
     c.addChild(pseudo);
     if (s.banner) {
-      const name = this.text(s.banner, 38, 0xfef3c7, 8);
+      const name = this.text(s.banner, 38, metal ? metal.light : 0xfef3c7, 8);
       name.anchor.set(left ? 0 : 1, 1);
       name.position.set(x0, BAND_Y + BAND_H - 42);
       c.addChild(name);
     }
-    s.belts
-      .filter((d) => this.textures[beltKey(d)])
-      .forEach((d, i) => {
-        const belt = new Sprite({
-          texture: this.textures[beltKey(d)]!,
-          anchor: { x: left ? 0 : 1, y: 1 },
-        });
-        const k = 300 / belt.texture.width;
-        belt.scale.set(k);
-        belt.position.set(left ? x0 + i * 315 : x0 - i * 315, BAND_Y + BAND_H - 210);
-        const halo = new Sprite({ texture: glowTexture(), anchor: 0.5, tint: 0xfde68a });
-        halo.blendMode = 'add';
-        halo.alpha = 0.55;
-        halo.width = 330;
-        halo.height = 200;
-        halo.position.set(belt.x + (left ? 150 : -150), belt.y - (belt.texture.height * k) / 2);
-        c.addChild(halo, belt);
-      });
+    let y = BAND_Y + BAND_H - 210;
+    for (const d of s.belts.slice(0, 3)) {
+      const tex = this.textures[beltKey(d)];
+      if (!tex) continue;
+      const belt = new Sprite({ texture: tex, anchor: { x: left ? 0 : 1, y: 1 } });
+      const k = BELT_W / tex.width;
+      belt.scale.set(k);
+      belt.position.set(x0, y);
+      const halo = new Sprite({ texture: glowTexture(), anchor: 0.5, tint: 0xfde68a });
+      halo.blendMode = 'add';
+      halo.alpha = 0.5;
+      halo.width = BELT_W + 80;
+      halo.height = 150;
+      halo.position.set(x0 + towardIn * (BELT_W / 2), y - (tex.height * k) / 2);
+      c.addChild(halo, belt);
+      y -= tex.height * k + 14;
+    }
     return c;
   }
 
@@ -219,7 +261,11 @@ export class CombatVersus {
     );
     await wait(120);
     await this.slam();
+    const glitter = sides.flatMap((x, i) =>
+      x.frame === 'or' ? [this.glitter(panels[i]!, i === 0 ? 0 : 1)] : [],
+    );
     await wait(HOLD);
+    glitter.forEach((g) => g.stop());
     // out: the panels slide back, the rest fades
     await tween(PANEL_OUT, (u) => {
       const e = u * u;
@@ -228,6 +274,42 @@ export class CombatVersus {
       slash.alpha = 1 - u;
     });
     this.root.removeChildren().forEach((c) => c.destroy({ children: true }));
+  }
+
+  // A gold banner sparkles: glints rise along its edges, a few at a time, until stopped.
+  private glitter(panel: Container, side: 0 | 1): { stop: () => void } {
+    const ps = new Particles(panel);
+    let on = true;
+    const burst = () => {
+      for (let i = 0; i < particleCount(10); i++) {
+        const top = Math.random() < 0.5;
+        const along = Math.random() * (top ? PANEL_W : PANEL_W - SLANT);
+        ps.add({
+          x: side === 0 ? along : W - along,
+          y: top ? BAND_Y : BAND_Y + BAND_H,
+          vx: (Math.random() - 0.5) * 60,
+          vy: -40 - Math.random() * 120,
+          life: 0.7 + Math.random() * 0.9,
+          size: 6 + Math.random() * 8,
+          tint: i % 3 ? 0xfde68a : 0xffffff,
+          drag: 1,
+        });
+      }
+    };
+    detach(
+      (async () => {
+        while (on && !panel.destroyed) {
+          burst();
+          await wait(260);
+        }
+      })(),
+    );
+    return {
+      stop: () => {
+        on = false;
+        ps.stop();
+      },
+    };
   }
 
   // « VS » slams down in the middle: a flash, a ring, sparks, the screen shakes.

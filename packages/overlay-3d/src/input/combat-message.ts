@@ -69,8 +69,19 @@ export type CombatMessage = {
   vs?: readonly [VsBanner | null, VsBanner | null];
 };
 
-// A player's banner on the « VS » screen: its name, its image (none: drawn in its colour).
-export type VsBanner = { name: string; image: string | null; colour: string };
+// A player's banner on the « VS » screen: its name, its image (none: drawn in its colour), the
+// frame of a reward's tier, and the tournament trophies the player shows (3 at most; place 0: a
+// participant's scarf).
+export type VsFrame = 'bronze' | 'argent' | 'or';
+export type VsTrophy = { image: string | null; place: number };
+export type VsBanner = {
+  name: string;
+  image: string | null;
+  colour: string;
+  frame: VsFrame | null;
+  trophies: readonly VsTrophy[];
+};
+const FRAMES: readonly string[] = ['bronze', 'argent', 'or'];
 
 const DIVISIONS = ['rare', 'epique', 'libre'];
 const division = (v: unknown): string | null =>
@@ -90,7 +101,15 @@ function readVs(v: unknown): [VsBanner | null, VsBanner | null] {
       typeof o['couleur'] === 'string' && /^#[0-9a-f]{6}$/i.test(o['couleur'])
         ? o['couleur']
         : '#1e3a2f';
-    return { name, image, colour };
+    const frame = FRAMES.includes(o['cadre'] as string) ? (o['cadre'] as VsFrame) : null;
+    const trophies = (Array.isArray(o['trophees']) ? (o['trophees'] as unknown[]) : [])
+      .filter(isObj)
+      .slice(0, 3)
+      .map((t) => ({
+        image: typeof t['image'] === 'string' && t['image'] ? t['image'] : null,
+        place: typeof t['place'] === 'number' ? t['place'] : 0,
+      }));
+    return { name, image, colour, frame, trophies };
   };
   return Array.isArray(v) ? [one(v[0]), one(v[1])] : [null, null];
 }
