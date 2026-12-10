@@ -32,8 +32,11 @@ const CENTRES = {
 function Panel({ side, right, slots }: { side: PreviewSide; right?: boolean; slots?: boolean }) {
   const belts = side.belts.slice(0, 3);
   const empty = slots ? 3 - belts.length : 0;
-  // a centrepiece takes more of the edges: what's inside keeps clear of it
-  const tall = Boolean(side.frame && side.frameImage && side.frame.centree);
+  // what's inside keeps clear of the frame's inner half: a centrepiece's (a tenth of the height),
+  // a strip's (a 28th), a plain band's (a line)
+  const edge = !side.frame || !side.frameImage ? 'plain' : side.frame.centree ? 'piece' : 'strip';
+  const top = { plain: 'top-3', strip: 'top-1/16', piece: 'top-1/8' }[edge];
+  const bottom = { plain: 'bottom-3', strip: 'bottom-1/16', piece: 'bottom-1/8' }[edge];
   return (
     <div
       className={`absolute inset-y-0 w-6/11 ${right ? 'right-0 vs-panel-right' : 'left-0 vs-panel-left'}`}
@@ -46,11 +49,12 @@ function Panel({ side, right, slots }: { side: PreviewSide; right?: boolean; slo
         frameImage={side.frameImage}
         frameBar={side.frameBar}
         centres={right ? CENTRES.right : CENTRES.left}
+        straddle
       />
       <div className="absolute inset-0 vs-foot" />
       {side.trophies.length > 0 && (
         <div
-          className={`absolute ${tall ? 'top-1/6' : 'top-3'} flex h-1/4 gap-2 ${right ? 'right-4 flex-row-reverse' : 'left-4'}`}
+          className={`absolute ${top} flex h-1/4 gap-2 ${right ? 'right-4 flex-row-reverse' : 'left-4'}`}
         >
           {side.trophies.slice(0, 3).map((t) => (
             <span key={t.id} className="block aspect-square h-full drop-shadow">
@@ -60,7 +64,7 @@ function Panel({ side, right, slots }: { side: PreviewSide; right?: boolean; slo
         </div>
       )}
       <div
-        className={`absolute ${tall ? 'bottom-1/8' : 'bottom-3'} flex flex-col gap-1 ${right ? 'right-4 items-end text-right' : 'left-4 items-start'}`}
+        className={`absolute ${bottom} flex flex-col gap-1 ${right ? 'right-4 items-end text-right' : 'left-4 items-start'}`}
       >
         <div className="flex flex-col-reverse gap-1">
           {belts.map((d) => (
