@@ -3042,3 +3042,30 @@ test('natures Démon et Céleste : cycle Machine > Démon > Céleste > Mort-viva
   const r = combat([C('A', 1, SOLIDE, { passif: { type: 'glas', chance: 100, niveau: 1 } })], [C('B', 1, SOLIDE, { natures: ['celeste'] })], { regles: { maxTours: 2, maxProlong: 0 } });
   assert.ok(lignes(r, e => e.k === 'nature_immunite' && e.s === 'knell').length >= 1);
 });
+
+test('vol de vie brut : ni réduction de soins, ni soins des natures ; ne déclenche pas « quand l\'adversaire se soigne »', () => {
+  const regles = { maxTours: 2, maxProlong: 0 };
+  // A perd des PV, saigne (soins réduits), puis vole 20 PV
+  const r = combat([C('A', 1, 1000, { ultime: { type: 'vol_vie', val: 20, apres_tours: 2, utilisations: 1 }, natures: ['sylvestre'] })],
+    [C('B', 100, SOLIDE), MAG('Plaie', { type: 'saignement', ciblem: 'adversaire', niveau: 3, tours: 9 }), PIE('Anti-soin', { type: 'adv_soigne' }, { type: 'degats', val: 300 })], { regles });
+  const vol = lignes(r, e => e.t === 'soin' && e.c === 0);
+  assert.equal(vol.length, 1);
+  assert.equal(vol[0].n, 20, '20 volés = 20 repris');
+  assert.ok(!r.journal.some(e => /Anti-soin !/.test(e.txt || '')), 'un vol de vie n\'est pas un soin');
+  // un vrai soin, lui, déclenche le piège
+  const s = combat([C('A', 1, 1000, { ultime: { type: 'soin', val: 20, apres_tours: 2, utilisations: 1 } })],
+    [C('B', 100, SOLIDE), PIE('Anti-soin', { type: 'adv_soigne' }, { type: 'degats', val: 300 })], { regles });
+  assert.ok(s.journal.some(e => /Anti-soin !/.test(e.txt || '')), 'un soin le déclenche');
+});
+
+test('vol de vie : les PV volés passent avant le piège que ses dégâts déclenchent', () => {
+  // A, à 20 PV, en vole 20 ; B passe sous 50 % et son piège riposte de 30 : sans les PV volés, A tombait (A joue en premier)
+  for (const seed of [2, 3, 4]) {
+    const r = combat([C('A', 1, 70, { ultime: { type: 'vol_vie', val: 20, apres_tours: 2, utilisations: 1 } })],
+      [C('B', 50, 39), PIE('Riposte', { type: 'proprio_pv_sous', seuilpv: 50 }, { type: 'degats', val: 30 })], { seed, regles: { maxTours: 2, maxProlong: 0 } });
+    const j = r.journal, vol = j.findIndex(e => e.t === 'soin' && e.c === 0), rip = j.findIndex(e => /Riposte !/.test(e.txt || ''));
+    assert.ok(vol > 0 && rip > vol, 'le vol passe avant la riposte');
+    const coup = j.findIndex((e, k) => k > rip && e.t === 'degats' && e.c === 0);
+    assert.equal(j[coup].pv[0], 10, '20 + 20 − 30');
+  }
+});

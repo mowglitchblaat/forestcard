@@ -34,11 +34,22 @@ export function heal(c: Combat, s: Side, n: number): void {
   n = Math.min(n - parts.reduce((q, z) => q + z.amount, 0), s.maxHp - s.hp);
   if (n > 0) {
     s.hp += n;
-    emit(c, { type: 'healed', side: id(c, s), amount: n, revive: !!c.reviving });
+    emit(c, { type: 'healed', side: id(c, s), amount: n, revive: !!c.reviving, stolen: false });
     furyOnHeal(c, s); // an incandescent fury loses a gain (mechanics/fury.ts)
     scan(c, { kind: 'heal', who: id(c, s) });
   }
   shareHeal(c, s, parts, heal);
+}
+
+// Life steal (December 2026): n HP taken back raw, not a heal. Nothing reduces it or raises it (healing
+// reduction, a nature's heals), nothing shares it (parasite), and it triggers nothing a heal triggers
+// (fury, « when … heals » conditions). Only the max HP caps it.
+export function steal(c: Combat, s: Side, n: number): void {
+  if (s.hp <= 0) return;
+  n = Math.min(n, s.maxHp - s.hp);
+  if (n <= 0) return;
+  s.hp += n;
+  emit(c, { type: 'healed', side: id(c, s), amount: n, revive: false, stolen: true });
 }
 
 // Applies n damage from src to dst and returns the damage actually dealt. The caller emits the

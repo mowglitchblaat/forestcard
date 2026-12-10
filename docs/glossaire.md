@@ -83,7 +83,7 @@ Clés de `EFFECT_TYPES`, exécutées par `applyEffect` (`packages/engine/src/com
 | `soin` | soin immédiat | `healing.ts` |
 | `soin_tours` | régénération : soin au début de chaque tour, pendant X tours | `healing.ts` |
 | `degats` | dégâts directs | `direct-damage.ts` |
-| `vol_vie` | dégâts directs, puis soin du même montant | `life-steal.ts` |
+| `vol_vie` | dégâts directs, repris en entier en PV. **Vol de vie brut** (décembre 2026, tous les vols de vie : cet effet, `vol_pct_atq`, la transcendance) : ce n'est pas un soin ; rien ne le réduit ni ne l'augmente (réduction de soins, soins des natures ; seul le bonus de vol `bonus.vol_de_vie` compte), rien ne le partage (parasite), il ne déclenche rien de ce qu'un soin déclenche (fureur, « quand … se soigne ») ; seuls les PV max le plafonnent. Les PV volés passent avant ce que ses dégâts déclenchent (piège de la victime, mort évitée). Journal : la même ligne « récupère X PV » ; événement `healed` avec `stolen` | `life-steal.ts`, `steal` (`damage.ts`) |
 | `degats_tours` | dégâts différés, infligés après X tours de la cible | `direct-damage.ts` |
 | `double_degats` | dégâts de l'attaque doublés pendant X tours | `double-damage.ts` |
 | `renvoi` | renvoie X % des dégâts reçus pendant X tours | `reflect.ts` |
@@ -184,7 +184,7 @@ Clés de `PASSIVE_TYPES`, lues par le moteur au moment indiqué.
 | `renvoi` | renvoie une part des dégâts reçus | `reflect.ts` |
 | `multi_frappe` | X % de chances de frapper plusieurs fois | `strikes.ts` |
 | `enchainement` | X % de chances d'une frappe de plus, retentée jusqu'à l'échec (10 au plus par défaut) | `strikes.ts` |
-| `vol_pct_atq` | X % de chances de se soigner d'une part des dégâts infligés | `life-steal.ts` |
+| `vol_pct_atq` | X % de chances de reprendre une part des dégâts infligés (vol de vie brut, voir `vol_vie`) | `life-steal.ts` |
 | `etourdir` | X % de chances d'étourdir à chaque coup | `stun.ts` |
 | `brulure`, `poison`, `saignement`, `malediction`, `fracture`, `gel`, `glas`, `fatigue`, `enracinement`, `contamination` | X % de chances de poser ce statut à chaque coup | `dot.ts`, `bleed.ts`, `curse.ts`, `fracture.ts`, `frost.ts`, `knell.ts`, `fatigue.ts`, `rooting.ts`, `contamination.ts` |
 | `sedimentation` | **sédimentation** (Terre, compétence) : chaque frappe reçue qui touche (dégâts, ou prise toute par ses propres défenses : blocage, réduction, bouclier ; pas une esquive, ni une frappe sans dégâts) donne une couche de roche ; à 3 couches, un **bouclier** se lève (`val`, unité `u` : points ou % de ses PV max ; 20 % si vide) et les couches repartent de zéro. Le bouclier, des PV temporaires, encaisse les coups (et souffles, missiles) avant le blocage et les réductions, jusqu'à être épuisé ; deux boucliers s'additionnent. S'il prend tout un coup bloqué, le blocage ne riposte pas sur ce coup. Une mue retire les couches | `earth.ts` |

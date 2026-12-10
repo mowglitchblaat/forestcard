@@ -515,7 +515,13 @@ export type DomainEvent =
       bites?: number; // chew: bites before spitting out
       single?: boolean; // chew: a single bite (statuses transferred)
     }
-  | { type: 'healed'; side: SideIndex; amount: number; revive: boolean }
+  | {
+      type: 'healed';
+      side: SideIndex;
+      amount: number;
+      revive: boolean;
+      stolen: boolean; // life steal: HP taken back raw, not a heal (combat/damage.ts, steal)
+    }
   | { type: 'deathAvoided'; side: SideIndex; source: 'magic' | 'passive' | 'trap' }
   | { type: 'avoidDeathBroken'; side: SideIndex } // an execution spends it without saving the card
   | { type: 'avoidDeathGranted'; side: SideIndex }

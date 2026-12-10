@@ -6,7 +6,7 @@
 
 import type { Attack, Strike } from '../combat/attack.ts';
 import { emit, id, round, type Combat } from '../combat/combat.ts';
-import { heal } from '../combat/damage.ts';
+import { steal } from '../combat/damage.ts';
 import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
 import type { Flow, StrikeFlow } from '../combat/flow.ts';
 import type { Side } from '../combat/state.ts';
@@ -101,7 +101,7 @@ export function transcendencePurifies(c: Combat, { a, d }: Attack): StrikeFlow {
 export function transcendenceLifeSteal(c: Combat, { a }: Attack, st: Strike): StrikeFlow {
   if (st.n > 0 && a.status.transcendenceLevel && a.status.transcendence) {
     const p = a.status.transcendence.lifeSteal[a.status.transcendenceLevel - 1] || 0;
-    if (p > 0) heal(c, a, round((st.n * p) / 100));
+    if (p > 0) steal(c, a, round((st.n * p) / 100));
   }
   return undefined;
 }

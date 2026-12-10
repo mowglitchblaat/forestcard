@@ -359,7 +359,11 @@ export const EDITOR_PASSIVES: Record<PassiveType, EditorEntry> = {
     'essais',
     'tours',
   ],
-  vol_pct_atq: ["À X % de chances, vole X % de l'ATQ infligée (soin)", 'chance', 'pctatq'],
+  vol_pct_atq: [
+    "À X % de chances, vole X % de l'ATQ infligée (vol brut, pas un soin)",
+    'chance',
+    'pctatq',
+  ],
   brulure: [
     'À X % de chances, applique une brûlure de niveau I, II ou III (% des PV max par tour, qui calcine les PV max)',
     'chance',

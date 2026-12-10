@@ -142,7 +142,7 @@ export const TRIGGER_FACT: { [K in EventType]: Classify<K> | null } = {
     e.cause !== 'storm' // the storm triggers nothing (mechanics/storm.ts)
       ? { kind: 'hit', who: e.side, amount: e.amount }
       : null,
-  healed: fact('heal'),
+  healed: (e) => (e.stolen ? null : { kind: 'heal', who: e.side }), // a life steal is no heal
   deathAvoided: fact('avoidDeath'),
   avoidDeathBroken: null,
   avoidDeathGranted: null,

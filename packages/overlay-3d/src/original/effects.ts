@@ -7,7 +7,7 @@
 // programming are drawn by modern/ (meshes, shaders, particles), with the same story, words and
 // timings: this file still says when they play, and on which card.
 
-import { Container, Graphics, Sprite, Text, Texture, type Application } from 'pixi.js';
+import { Container, Graphics, Sprite, Text, type Application } from 'pixi.js';
 import { H, W } from '@forestcard/layout';
 import { glowTexture } from '../engine/textures.ts';
 import { every, tween, wait, type Stoppable } from '../engine/time.ts';
