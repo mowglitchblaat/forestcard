@@ -15,6 +15,7 @@ export const Achievement = z.object({
   categorie: z.enum(['combat', 'championnat', 'collection']).catch('combat'),
   compteur: z.string().catch('victoires'), // what it counts
   image: z.string().nullable().catch(null), // its logo (Admin > Succès), else its counter's icon
+  revocable: z.boolean().catch(false), // taken back while no longer met (a collection that grew)
   collection: z.string().nullable(),
   seuil: z.number(),
   progres: z.number(),
@@ -31,7 +32,7 @@ export type Achievement = z.infer<typeof Achievement>;
 export const CATEGORY_NAMES: Record<Achievement['categorie'], string> = {
   combat: 'Combats',
   championnat: 'Championnat et tournois',
-  collection: 'Maîtres de collection',
+  collection: 'Collection',
 };
 
 // An achievement's logo while it has no image: its counter's icon.
@@ -46,9 +47,16 @@ export const COUNTER_ICONS: Record<string, keyof typeof ICONS> = {
   defenses: 'achievementDefense',
   podiums: 'achievementPodium',
   tournois: 'achievementTournament',
+  cartes: 'achievementCards',
+  complete: 'achievementComplete',
+  completes: 'achievementCompletes',
+  tout: 'achievementAll',
 };
 
+// The collection changes outside the combats (boosters, trades): checked first, which unlocks what
+// it now meets and takes back what it no longer does (verifier_mes_succes, 118-cadres-speciaux.sql).
 export async function fetchAchievements(): Promise<Achievement[]> {
+  await supabase.rpc('verifier_mes_succes'); // not installed yet: the list still shows
   const { data, error } = await supabase.rpc('mes_succes');
   if (error) throw new Error(achievementError(error.message));
   return z.array(Achievement).parse(data ?? []);

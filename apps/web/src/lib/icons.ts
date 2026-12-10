@@ -10,7 +10,11 @@ import {
   ArrowLeftRight,
   ArrowRight,
   ArrowUp,
+  Archive,
   Award,
+  BookCheck,
+  BookCopy,
+  Boxes,
   BicepsFlexed,
   Dumbbell,
   FlameKindling,
@@ -223,6 +227,10 @@ export const ICONS = {
   achievementDefense: ShieldPlus,
   achievementPodium: Ribbon,
   achievementTournament: Landmark,
+  achievementCards: BookCopy, // different cards owned
+  achievementComplete: BookCheck, // a whole collection owned
+  achievementCompletes: Archive, // collections complete
+  achievementAll: Boxes, // every card of the game
   vsBanner: IdCard, // the « VS » screen's banners (db 115-ecran-vs.sql)
   tournaments: Medal,
   rewards: Award, // the tournaments' rewards (admin)
