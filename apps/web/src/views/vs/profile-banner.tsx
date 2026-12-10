@@ -37,6 +37,7 @@ export function ProfileBanner({ player }: { player: string }) {
       image={v.image ? imageUrl(v.image, images) : null}
       frame={v.cadre_style}
       frameImage={v.cadre_style?.image ? imageUrl(v.cadre_style.image, images) : null}
+      frameBar={v.cadre_style?.barre ? imageUrl(v.cadre_style.barre, images) : null}
     >
       <div className="absolute inset-0 vs-foot" />
       {v.trophees.length > 0 && (

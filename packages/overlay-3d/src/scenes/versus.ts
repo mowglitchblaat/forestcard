@@ -45,6 +45,7 @@ export type VersusSide = {
     sparkle: boolean;
     image: Texture | null;
     centred: boolean; // the image is a centrepiece: laid once in the middle of each edge
+    bar: Texture | null; // a slice of the centrepiece's bar, repeated on each side of it
   } | null;
 };
 
@@ -202,12 +203,33 @@ export class CombatVersus {
     const topLen = W / 2;
     const bottomLen = left ? W / 2 - SLANT : W / 2 + SLANT;
     if (strip && s.frameStyle?.centred && metal) {
-      // a centrepiece: the band of metal, and the piece in the middle of each edge (turned over at
-      // the bottom)
-      deco.addChild(rim(new Graphics()).stroke({ width: 16, color: metal.edge }));
+      // a centrepiece in the middle of each edge (turned over at the bottom), its bar prolonged on
+      // each side: a slice of it repeated (as high as the piece, scaled alike), else bright rails
+      // around a core in the frame's colour
+      const scaleOf = (len: number) => Math.min(130 / strip.height, (len * 0.7) / strip.width);
+      const bar = s.frameStyle.bar;
+      if (bar) {
+        const along = (y: number, len: number, flip: boolean) => {
+          const k = scaleOf(len) * (strip.height / bar.height);
+          const t = new TilingSprite({ texture: bar, width: W / 2 + far, height: bar.height * k });
+          t.tileScale.set(k);
+          t.anchor.set(left ? 0 : 1, 0.5);
+          t.position.set(left ? 0 : W, y);
+          if (flip) t.scale.y = -1;
+          deco.addChild(t);
+        };
+        along(BAND_Y, topLen, false);
+        along(BAND_Y + BAND_H, bottomLen, true);
+      } else
+        deco.addChild(
+          rim(new Graphics()).stroke({ width: 30, color: shade(metal.light, 0.55) }),
+          rim(new Graphics()).stroke({ width: 24, color: metal.light }),
+          rim(new Graphics()).stroke({ width: 16, color: shade(metal.edge, 0.5) }),
+          rim(new Graphics()).stroke({ width: 10, color: metal.edge }),
+        );
       const piece = (y: number, len: number, flip: boolean) => {
         const p = new Sprite({ texture: strip, anchor: 0.5 });
-        const k = Math.min(130 / strip.height, (len * 0.7) / strip.width);
+        const k = scaleOf(len);
         p.scale.set(k, flip ? -k : k);
         p.position.set(left ? len / 2 : W - len / 2, y);
         deco.addChild(p);

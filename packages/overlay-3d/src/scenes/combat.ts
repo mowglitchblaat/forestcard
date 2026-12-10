@@ -108,6 +108,7 @@ export function combatTextures(m: CombatMessage, keys: TextureKeys): string[] {
     if (b?.image) out.add(keys.imageKey(b.image));
     for (const t of b?.trophies ?? []) if (t.image) out.add(keys.imageKey(t.image));
     if (b?.frameStyle?.image) out.add(keys.imageKey(b.frameStyle.image));
+    if (b?.frameStyle?.bar) out.add(keys.imageKey(b.frameStyle.bar));
   }
   // the achievements' logos (scenes/achievements.ts)
   for (const side of m.achievements ?? [])
@@ -859,6 +860,8 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
             light: b.frameStyle.light,
             sparkle: b.frameStyle.sparkle,
             centred: b.frameStyle.centred,
+            bar:
+              (b.frameStyle.bar && ctx.deps.textures[ctx.keys.imageKey(b.frameStyle.bar)]) || null,
             image:
               (b.frameStyle.image && ctx.deps.textures[ctx.keys.imageKey(b.frameStyle.image)]) ||
               null,

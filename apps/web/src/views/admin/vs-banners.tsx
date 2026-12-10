@@ -389,6 +389,7 @@ function FramesAdmin({ players }: { players: PlayerRow[] }) {
             key={f.cle}
             frame={f}
             image={f.image ? imageUrl(f.image, images) : null}
+            bar={f.image_barre ? imageUrl(f.image_barre, images) : null}
             players={players}
             owners={frames.data.owners
               .filter((o) => o.cadre === f.cle)
@@ -412,6 +413,7 @@ function FramesAdmin({ players }: { players: PlayerRow[] }) {
 function FrameCard({
   frame,
   image,
+  bar,
   players,
   owners,
   pending,
@@ -419,6 +421,7 @@ function FrameCard({
 }: {
   frame: FrameRow;
   image: string | null;
+  bar: string | null;
   players: PlayerRow[];
   owners: PlayerRow[];
   pending: boolean;
@@ -441,8 +444,10 @@ function FrameCard({
               scintille: frame.scintille,
               image: frame.image,
               centree: frame.image_centree,
+              barre: frame.image_barre,
             }}
             frameImage={image}
+            frameBar={bar}
           />
         )}
         {frame.couleur && (

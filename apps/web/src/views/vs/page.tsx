@@ -163,6 +163,7 @@ export function VsPage() {
             image: shown?.image ? imageUrl(shown.image, images) : null,
             frame: frameStyle(frameShown),
             frameImage: frameShown?.image ? imageUrl(frameShown.image, images) : null,
+            frameBar: frameShown?.barre ? imageUrl(frameShown.barre, images) : null,
             title: achievements.data?.find((a) => a.titre_actif)?.titre ?? null,
             trophies: shelf.map((t) => ({ id: t.id, image: t.image ?? null, place: t.place })),
             belts: held,
@@ -219,6 +220,7 @@ export function VsPage() {
                 image={shown?.image ? imageUrl(shown.image, images) : null}
                 frame={frameStyle(f)}
                 frameImage={f.image ? imageUrl(f.image, images) : null}
+                frameBar={f.barre ? imageUrl(f.barre, images) : null}
               >
                 {!f.debloque && (
                   <span className="absolute inset-0 flex items-center justify-center text-3xl">

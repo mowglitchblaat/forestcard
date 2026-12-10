@@ -817,6 +817,11 @@
   background-repeat: repeat-x;
   background-size: auto 100%;
 }
+@utility vs-frame-bar {
+  background-image: var(--frame-bar);
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+}
 @utility vs-frame-glow {
   box-shadow:
     0 0 1.2rem color-mix(in srgb, var(--frame-light) 55%, transparent),

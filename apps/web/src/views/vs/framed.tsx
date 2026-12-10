@@ -10,6 +10,7 @@ export function Framed({
   image,
   frame,
   frameImage,
+  frameBar,
   className = '',
   children,
 }: {
@@ -17,6 +18,7 @@ export function Framed({
   image: string | null; // the banner's image address
   frame: FrameStyle | null; // null: Basique, a plain line in the banner's colour
   frameImage?: string | null; // the frame's strip address
+  frameBar?: string | null; // a centrepiece's bar address
   className?: string;
   children?: ReactNode;
 }) {
@@ -26,6 +28,7 @@ export function Framed({
     '--frame': frame?.couleur,
     '--frame-light': frame?.lumiere ?? frame?.couleur,
     '--frame-image': frameImage ? `url("${frameImage}")` : 'none',
+    '--frame-bar': frameBar ? `url("${frameBar}")` : 'none',
   } as CSSProperties;
   return (
     <div
@@ -35,9 +38,19 @@ export function Framed({
       {frame &&
         (frameImage && frame.centree ? (
           <>
-            {/* a centrepiece: a band in the frame's colour, the piece in the middle of each edge */}
-            <span className="absolute inset-x-0 top-0 h-2 vs-frame-band" />
-            <span className="absolute inset-x-0 bottom-0 h-2 rotate-180 vs-frame-band" />
+            {/* a centrepiece in the middle of each edge, its bar prolonged on each side (a slice of
+                it repeated, as high as the piece), else a band in the frame's colour */}
+            {frameBar ? (
+              <>
+                <span className="absolute inset-x-0 top-0 h-1/4 vs-frame-bar" />
+                <span className="absolute inset-x-0 bottom-0 h-1/4 rotate-180 vs-frame-bar" />
+              </>
+            ) : (
+              <>
+                <span className="absolute inset-x-0 top-0 h-2 vs-frame-band" />
+                <span className="absolute inset-x-0 bottom-0 h-2 rotate-180 vs-frame-band" />
+              </>
+            )}
             <img
               src={frameImage}
               alt=""

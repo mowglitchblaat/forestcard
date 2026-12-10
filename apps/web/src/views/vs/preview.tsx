@@ -16,6 +16,7 @@ export type PreviewSide = {
   image: string | null; // the banner's image address
   frame: FrameStyle | null;
   frameImage?: string | null; // the frame's strip address
+  frameBar?: string | null; // a centrepiece's bar address
   trophies: readonly { id: number; image: string | null; place: number }[];
   belts: readonly string[];
   title?: string | null; // an achievement's title, shown instead of the banner's name
@@ -35,6 +36,7 @@ function Panel({ side, right, slots }: { side: PreviewSide; right?: boolean; slo
         image={side.image}
         frame={side.frame}
         frameImage={side.frameImage}
+        frameBar={side.frameBar}
       />
       <div className="absolute inset-0 vs-foot" />
       {side.trophies.length > 0 && (

@@ -19,6 +19,7 @@ export type FrameStyle = {
   scintille: boolean;
   image: string | null;
   centree: boolean; // its image is a centrepiece, not a strip to repeat
+  barre: string | null; // a centrepiece's bar: a slice of it, repeated on each side
 };
 const Hex = z
   .string()
@@ -33,6 +34,7 @@ export const MyFrame = z.object({
   scintille: z.boolean().catch(false),
   image: z.string().nullable().catch(null),
   centree: z.boolean().catch(false),
+  barre: z.string().nullable().catch(null),
   debloque: z.boolean(),
   actif: z.boolean(),
   succes: z.string().nullable().catch(null), // the achievement that unlocks it
@@ -46,6 +48,7 @@ export const frameStyle = (f: MyFrame | null | undefined): FrameStyle | null =>
         scintille: f.scintille,
         image: f.image,
         centree: f.centree,
+        barre: f.barre,
       }
     : null;
 
@@ -62,6 +65,7 @@ const Profile = z.object({
       scintille: z.boolean().catch(false),
       image: z.string().nullable().catch(null),
       centree: z.boolean().catch(false),
+      barre: z.string().nullable().catch(null),
     })
     .nullable()
     .catch(null),
@@ -263,6 +267,7 @@ const FrameRow = z.object({
   scintille: z.boolean(),
   image: z.string().nullable(),
   image_centree: z.boolean().catch(false),
+  image_barre: z.string().nullable().catch(null),
   pour_tous: z.boolean(),
   ordre: z.number(),
   actif: z.boolean(),

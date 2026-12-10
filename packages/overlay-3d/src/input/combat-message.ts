@@ -117,6 +117,7 @@ export type VsFrameStyle = {
   sparkle: boolean;
   image: string | null;
   centred: boolean; // the image is a centrepiece, not a strip to repeat
+  bar: string | null; // a centrepiece's bar: a slice of it, repeated on each side
 };
 const HEX = /^#[0-9a-f]{6}$/i;
 function readFrameStyle(v: unknown): VsFrameStyle | null {
@@ -127,6 +128,7 @@ function readFrameStyle(v: unknown): VsFrameStyle | null {
     sparkle: v['scintille'] === true,
     image: typeof v['image'] === 'string' && v['image'] ? v['image'] : null,
     centred: v['centree'] === true,
+    bar: typeof v['barre'] === 'string' && v['barre'] ? v['barre'] : null,
   };
 }
 const FRAMES: readonly string[] = ['bronze', 'argent', 'or'];
