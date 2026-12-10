@@ -315,4 +315,5 @@ update public.succes s set image = 'https://mowglitchblaat.github.io/forestcard/
 where s.image is null and s.cle in ('premieres_armes', 'bagarreur', 'guerrier', 'legende', 'veteran', 'en_feu',
   'invaincu', 'brasier', 'eclair', 'tempete', 'marathon', 'diamant', 'champion', 'rempart', 'royal', 'medaille',
   'conquerant', 'legendaire', 'collectionneur', 'archiviste', 'conservateur', 'collection_ultime',
-  'complete_0', 'complete_1', 'complete_4', 'complete_5');
+  'complete_0', 'complete_1', 'complete_4', 'complete_5', 'complete_6', 'complete_7', 'complete_8', 'complete_10',
+  'complete_11', 'complete_14', 'complete_15');
