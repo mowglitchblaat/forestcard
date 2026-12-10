@@ -138,3 +138,8 @@ as $$
   select public.bandeaux_vs_de(array[p_joueur]) -> p_joueur::text
 $$;
 grant execute on function public.profil_vs(uuid) to anon, authenticated;
+
+-- Les premiers logos des succès (décembre 2026), servis par le site (assets/cadres/succes/).
+update public.succes s set image = 'https://mowglitchblaat.github.io/forestcard/cadres/succes/' || s.cle || '.webp'
+where s.image is null and s.cle in ('premieres_armes', 'bagarreur', 'guerrier', 'legende', 'veteran', 'en_feu',
+  'invaincu', 'brasier', 'eclair', 'tempete', 'marathon', 'diamant', 'champion');
