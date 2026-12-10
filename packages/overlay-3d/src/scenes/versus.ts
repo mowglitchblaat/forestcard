@@ -174,18 +174,19 @@ export class CombatVersus {
       left
         ? g
             .moveTo(0, BAND_Y)
-            .lineTo(PANEL_W, BAND_Y)
+            .lineTo(W / 2, BAND_Y)
             .moveTo(0, BAND_Y + BAND_H)
-            .lineTo(PANEL_W - SLANT, BAND_Y + BAND_H)
+            .lineTo(W / 2 - SLANT, BAND_Y + BAND_H)
         : g
             .moveTo(W, BAND_Y)
             .lineTo(W - PANEL_W + SLANT, BAND_Y)
             .moveTo(W, BAND_Y + BAND_H)
             .lineTo(W - PANEL_W, BAND_Y + BAND_H);
     const strip = s.frameStyle?.image ?? null;
-    // each edge's length, up to the slash between the panels (it leans: further right at the top)
-    const topLen = left ? W / 2 + SLANT / 2 : W / 2 - SLANT / 2;
-    const bottomLen = left ? W / 2 - SLANT / 2 : W / 2 + SLANT / 2;
+    // each edge's visible length, up to where the panels meet: the right one lies over the left one,
+    // its inner edge from the middle at the top to SLANT left of it at the bottom
+    const topLen = W / 2;
+    const bottomLen = left ? W / 2 - SLANT : W / 2 + SLANT;
     if (strip && s.frameStyle?.centred && metal) {
       // a centrepiece: the band of metal, and the piece in the middle of each edge (turned over at
       // the bottom)
@@ -295,9 +296,11 @@ export class CombatVersus {
       const e = 1 - (1 - u) * (1 - u) * (1 - u);
       panels.forEach((p, i) => (p.x = away[i]! * (1 - e)));
     });
-    // the slash between them, drawn top to bottom
-    const sx0 = W / 2 + SLANT / 2;
-    const sx1 = W / 2 - SLANT / 2;
+    // the slash, drawn top to bottom along where the panels meet (from the middle at the band's top
+    // to SLANT left of it at its bottom), 60 px past each end
+    const over = (SLANT * 60) / BAND_H;
+    const sx0 = W / 2 + over;
+    const sx1 = W / 2 - SLANT - over;
     detach(
       tween(160, (u) => {
         slash.clear();
