@@ -170,55 +170,69 @@ export class CombatVersus {
       : s.frame
         ? METAL[s.frame]
         : null;
+    // the frame's decorations, cut along where the panels meet: the right panel lies over the left
+    // one, their junction leaning from the middle at the band's top to SLANT left of it at its
+    // bottom; the decorations go past it and a mask cuts them on that slant, above and below the band
+    const deco = new Container();
+    const junction = (y: number) => W / 2 - (SLANT * (y - BAND_Y)) / BAND_H;
+    const cut = new Graphics()
+      .poly(
+        left
+          ? [0, 0, junction(0), 0, junction(H), H, 0, H]
+          : [junction(0), 0, W, 0, W, H, junction(H), H],
+      )
+      .fill({ color: 0xffffff });
+    deco.mask = cut;
+    c.addChild(deco, cut);
+    const far = SLANT + 120; // past the junction, whatever the edge
     const rim = (g: Graphics) =>
       left
         ? g
             .moveTo(0, BAND_Y)
-            .lineTo(W / 2, BAND_Y)
+            .lineTo(W / 2 + far, BAND_Y)
             .moveTo(0, BAND_Y + BAND_H)
-            .lineTo(W / 2 - SLANT, BAND_Y + BAND_H)
+            .lineTo(W / 2 + far, BAND_Y + BAND_H)
         : g
             .moveTo(W, BAND_Y)
-            .lineTo(W - PANEL_W + SLANT, BAND_Y)
+            .lineTo(W / 2 - far, BAND_Y)
             .moveTo(W, BAND_Y + BAND_H)
-            .lineTo(W - PANEL_W, BAND_Y + BAND_H);
+            .lineTo(W / 2 - far, BAND_Y + BAND_H);
     const strip = s.frameStyle?.image ?? null;
-    // each edge's visible length, up to where the panels meet: the right one lies over the left one,
-    // its inner edge from the middle at the top to SLANT left of it at the bottom
+    // each edge's visible length, up to the junction (for a centrepiece's middle)
     const topLen = W / 2;
     const bottomLen = left ? W / 2 - SLANT : W / 2 + SLANT;
     if (strip && s.frameStyle?.centred && metal) {
       // a centrepiece: the band of metal, and the piece in the middle of each edge (turned over at
       // the bottom)
-      c.addChild(rim(new Graphics()).stroke({ width: 16, color: metal.edge }));
+      deco.addChild(rim(new Graphics()).stroke({ width: 16, color: metal.edge }));
       const piece = (y: number, len: number, flip: boolean) => {
         const p = new Sprite({ texture: strip, anchor: 0.5 });
         const k = Math.min(130 / strip.height, (len * 0.7) / strip.width);
         p.scale.set(k, flip ? -k : k);
         p.position.set(left ? len / 2 : W - len / 2, y);
-        c.addChild(p);
+        deco.addChild(p);
       };
       piece(BAND_Y, topLen, false);
       piece(BAND_Y + BAND_H, bottomLen, true);
     } else if (strip) {
       // the ornate strip: tiled along the top edge, and turned over along the bottom one
       const h = 46;
-      const along = (y: number, w: number, flip: boolean) => {
-        const t = new TilingSprite({ texture: strip, width: w, height: h });
+      const along = (y: number, flip: boolean) => {
+        const t = new TilingSprite({ texture: strip, width: W / 2 + far, height: h });
         t.tileScale.set(h / strip.height);
         t.anchor.set(left ? 0 : 1, 0.5);
         t.position.set(left ? 0 : W, y);
         if (flip) t.scale.y = -1;
-        c.addChild(t);
+        deco.addChild(t);
       };
-      along(BAND_Y, topLen, false);
-      along(BAND_Y + BAND_H, bottomLen, true);
+      along(BAND_Y, false);
+      along(BAND_Y + BAND_H, true);
     } else if (metal) {
-      c.addChild(rim(new Graphics()).stroke({ width: 16, color: metal.edge }));
+      deco.addChild(rim(new Graphics()).stroke({ width: 16, color: metal.edge }));
       const thread = rim(new Graphics()).stroke({ width: 4, color: metal.light });
       thread.blendMode = 'add';
-      c.addChild(thread);
-    } else c.addChild(rim(new Graphics()).stroke({ width: 6, color: shade(colour, 0.45) }));
+      deco.addChild(thread);
+    } else deco.addChild(rim(new Graphics()).stroke({ width: 6, color: shade(colour, 0.45) }));
 
     const x0 = left ? 70 : W - 70;
     const towardIn = left ? 1 : -1;
