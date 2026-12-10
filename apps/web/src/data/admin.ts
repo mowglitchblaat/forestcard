@@ -191,9 +191,10 @@ export async function giveBackTitleFight(division: string, player: string | null
 
 // Images of the storage (public `cartes`, players' `propositions`) cited by no column of the
 // database (65-images-inutilisees-generique.sql). Never listed either, a second safety net: the
-// composed cards' bare drawings still in use, the tournaments' images (cups, scarves, the trophies
-// given to players), the announcements', puzzles' and lore's, the Arsenal's. If one of those lists cannot be read,
-// nothing is listed.
+// composed cards' bare drawings still in use, the announcements', puzzles' and lore's, the Arsenal's.
+// If one of those lists cannot be read, nothing is listed. The tables closed to every account
+// (tournois, trophees, evenements_options) are protected by the database's function alone, which
+// reads every text column.
 const UnusedImage = z.object({
   chemin: z.string().nullable(),
   octets: NumOrNull,
@@ -206,38 +207,25 @@ export type UnusedImages = {
   byBucket: Record<string, string[]>;
 };
 export async function fetchUnusedImages(): Promise<UnusedImages> {
-  const [unused, drawings, tournaments, trophies, announcements, options, puzzle, ...lore] =
-    await Promise.all([
-      call(supabase.rpc('admin_images_inutilisees')),
-      call(supabase.from('variantes_carte').select('dessin_path').not('dessin_path', 'is', null)),
-      call(supabase.from('tournois').select('trophee,trophee_2,trophee_3,echarpe')),
-      call(supabase.from('trophees').select('image')),
-      call(supabase.from('annonces').select('image_path')),
-      call(supabase.from('annonces_options').select('image_path')),
-      // the puzzles' pieces and blurred backgrounds (63-puzzle-pieces-secretes.sql)
-      call(supabase.from('annonces_puzzle_images').select('image_path:image')),
-      ...[
-        'lore_chapitres',
-        'lore_carte',
-        'lore_lieux',
-        'lore_calques',
-        'evenements',
-        'evenements_options',
-      ].map((t) => call(supabase.from(t).select('image_path'))),
-      call(supabase.from('annonces').select('image_path:puzzle_fond')),
-      // the Arsenal's equipment (106-arsenal.sql)
-      call(supabase.from('equipements').select('image_path:image')),
-    ]);
+  const [unused, drawings, announcements, options, puzzle, ...lore] = await Promise.all([
+    call(supabase.rpc('admin_images_inutilisees')),
+    call(supabase.from('variantes_carte').select('dessin_path').not('dessin_path', 'is', null)),
+    call(supabase.from('annonces').select('image_path')),
+    call(supabase.from('annonces_options').select('image_path')),
+    // the puzzles' pieces and blurred backgrounds (63-puzzle-pieces-secretes.sql)
+    call(supabase.from('annonces_puzzle_images').select('image_path:image')),
+    ...['lore_chapitres', 'lore_carte', 'lore_lieux', 'lore_calques', 'evenements'].map((t) =>
+      call(supabase.from(t).select('image_path')),
+    ),
+    call(supabase.from('annonces').select('image_path:puzzle_fond')),
+    // the Arsenal's equipment (106-arsenal.sql)
+    call(supabase.from('equipements').select('image_path:image')),
+  ]);
   const kept = new Set<string>();
   const keep = (path: string | null | undefined) => {
     if (path) kept.add(path);
   };
   for (const d of z.array(z.object({ dessin_path: Path })).parse(drawings)) keep(d.dessin_path);
-  for (const t of z
-    .array(z.object({ trophee: Path, trophee_2: Path, trophee_3: Path, echarpe: Path }))
-    .parse(tournaments))
-    [t.trophee, t.trophee_2, t.trophee_3, t.echarpe].forEach(keep);
-  for (const t of z.array(z.object({ image: Path })).parse(trophies)) keep(t.image);
   for (const a of z
     .array(z.object({ image_path: Path }))
     .parse(
