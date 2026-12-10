@@ -405,7 +405,8 @@ export class CombatVersus {
 
   // « VS » slams down in the middle: a flash, a ring, sparks, the screen shakes.
   private async slam(): Promise<void> {
-    const cx = W / 2;
+    // on the panels' junction, at the band's middle (it leans: SLANT / 2 left of the screen's middle)
+    const cx = W / 2 - SLANT / 2;
     const cy = BAND_Y + BAND_H / 2;
     const vs = this.text('VS', 240, 0xfde047, 22, 0x7c2d12);
     vs.anchor.set(0.5);
