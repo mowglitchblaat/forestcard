@@ -28,7 +28,7 @@ function Panel({ side, right, slots }: { side: PreviewSide; right?: boolean; slo
   const empty = slots ? 3 - belts.length : 0;
   return (
     <div
-      className={`absolute inset-y-0 w-7/12 ${right ? 'right-0 vs-panel-right' : 'left-0 vs-panel-left'}`}
+      className={`absolute inset-y-0 w-6/11 ${right ? 'right-0 vs-panel-right' : 'left-0 vs-panel-left'}`}
     >
       <Framed
         className="absolute inset-0"

@@ -24,6 +24,10 @@ const HOLD = 1900;
 const PANEL_OUT = 500;
 const SLANT = 160; // px: how far a panel's inner edge leans
 const PANEL_W = W / 2 + SLANT; // each panel reaches past the middle, under the slash
+// Where the panels meet: a slash through the screen's middle, leaning SLANT over the band's height
+// (SLANT / 2 right of the middle at its top, SLANT / 2 left at its bottom), so both players get the
+// same room. The right panel lies over the left one along it.
+const junction = (y: number): number => W / 2 + SLANT / 2 - (SLANT * (y - BAND_Y)) / BAND_H;
 const BAND_Y = 210; // the panels' band, top and height
 const BAND_H = 660;
 
@@ -111,13 +115,13 @@ export class CombatVersus {
         g.poly([0, BAND_Y, PANEL_W, BAND_Y, PANEL_W - SLANT, BAND_Y + BAND_H, 0, BAND_Y + BAND_H]);
       else
         g.poly([
-          W - PANEL_W + SLANT,
+          junction(BAND_Y),
           BAND_Y,
           W,
           BAND_Y,
           W,
           BAND_Y + BAND_H,
-          W - PANEL_W,
+          junction(BAND_Y + BAND_H),
           BAND_Y + BAND_H,
         ]);
       return g;
@@ -171,11 +175,9 @@ export class CombatVersus {
       : s.frame
         ? METAL[s.frame]
         : null;
-    // the frame's decorations, cut along where the panels meet: the right panel lies over the left
-    // one, their junction leaning from the middle at the band's top to SLANT left of it at its
-    // bottom; the decorations go past it and a mask cuts them on that slant, above and below the band
+    // the frame's decorations, cut along where the panels meet (junction): they go past it and a
+    // mask cuts them on that slant, above and below the band
     const deco = new Container();
-    const junction = (y: number) => W / 2 - (SLANT * (y - BAND_Y)) / BAND_H;
     const cut = new Graphics()
       .poly(
         left
@@ -200,8 +202,8 @@ export class CombatVersus {
             .lineTo(W / 2 - far, BAND_Y + BAND_H);
     const strip = s.frameStyle?.image ?? null;
     // each edge's visible length, up to the junction (for a centrepiece's middle)
-    const topLen = W / 2;
-    const bottomLen = left ? W / 2 - SLANT : W / 2 + SLANT;
+    const topLen = left ? junction(BAND_Y) : W - junction(BAND_Y);
+    const bottomLen = left ? junction(BAND_Y + BAND_H) : W - junction(BAND_Y + BAND_H);
     if (strip && s.frameStyle?.centred && metal) {
       // a centrepiece in the middle of each edge (turned over at the bottom), its bar prolonged on
       // each side: a slice of it repeated (as high as the piece, scaled alike), else bright rails
@@ -332,11 +334,9 @@ export class CombatVersus {
       const e = 1 - (1 - u) * (1 - u) * (1 - u);
       panels.forEach((p, i) => (p.x = away[i]! * (1 - e)));
     });
-    // the slash, drawn top to bottom along where the panels meet (from the middle at the band's top
-    // to SLANT left of it at its bottom), 60 px past each end
-    const over = (SLANT * 60) / BAND_H;
-    const sx0 = W / 2 + over;
-    const sx1 = W / 2 - SLANT - over;
+    // the slash, drawn top to bottom along where the panels meet, 60 px past each end
+    const sx0 = junction(BAND_Y - 60);
+    const sx1 = junction(BAND_Y + BAND_H + 60);
     detach(
       tween(160, (u) => {
         slash.clear();
@@ -405,8 +405,8 @@ export class CombatVersus {
 
   // « VS » slams down in the middle: a flash, a ring, sparks, the screen shakes.
   private async slam(): Promise<void> {
-    // on the panels' junction, at the band's middle (it leans: SLANT / 2 left of the screen's middle)
-    const cx = W / 2 - SLANT / 2;
+    // on the panels' junction, at the band's middle: the screen's middle
+    const cx = junction(BAND_Y + BAND_H / 2);
     const cy = BAND_Y + BAND_H / 2;
     const vs = this.text('VS', 240, 0xfde047, 22, 0x7c2d12);
     vs.anchor.set(0.5);

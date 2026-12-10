@@ -782,11 +782,13 @@
 }
 /* The « VS » screen's preview (views/vs): a slanted panel per player, in its banner's colour
    (--banner) or image (--banner-image), as the overlay draws it (scenes/versus.ts). */
+/* Each panel is 6/11 of the width; they meet on a slash through the middle (54 % of the width at
+   the top, 46 % at the bottom), so both players get the same room. */
 @utility vs-panel-left {
-  clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%);
+  clip-path: polygon(0 0, 99% 0, 84% 100%, 0 100%);
 }
 @utility vs-panel-right {
-  clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
+  clip-path: polygon(16% 0, 100% 0, 100% 100%, 1% 100%);
 }
 @utility vs-banner {
   background-color: color-mix(in srgb, var(--banner) 35%, #000);
