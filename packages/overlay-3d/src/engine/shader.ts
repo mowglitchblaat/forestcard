@@ -6,7 +6,16 @@
 // Uniforms are written from a values object ({ uTime: 0, uOrigin: [x, y] }): declared in GLSL for you,
 // typed as f32 / vecN<f32> for Pixi, read and written through `u`.
 
-import { Filter, Geometry, GlProgram, Mesh, Shader, type BLEND_MODES } from 'pixi.js';
+import {
+  Filter,
+  Geometry,
+  GlProgram,
+  Mesh,
+  Shader,
+  type BLEND_MODES,
+  type Texture,
+  type TextureSource,
+} from 'pixi.js';
 import { destroyWith } from './dispose.ts';
 import { shaderDefines } from '../config/quality.ts';
 
@@ -143,17 +152,30 @@ export function makeMesh<V extends UniformValues>(
   name: string,
   body: string,
   values: V,
-  { geometry = centredQuad(), blend = 'add' }: { geometry?: Geometry; blend?: BLEND_MODES } = {},
+  {
+    geometry = centredQuad(),
+    blend = 'add',
+    textures = {},
+  }: {
+    geometry?: Geometry;
+    blend?: BLEND_MODES;
+    textures?: Readonly<Record<string, Texture>>; // sampled by name in the body (sampler2D)
+  } = {},
 ): ShaderHandle<V> & { mesh: Mesh<Geometry, Shader> } {
   const fragment = `precision highp float;
 ${shaderDefines()}in vec2 vUV;
 out vec4 finalColor;
+${Object.keys(textures)
+  .map((n) => `uniform sampler2D ${n};`)
+  .join('\n')}
 ${declare(values)}
 ${LIB}
 ${body}`;
+  const samplers: Record<string, TextureSource> = {};
+  for (const [n, t] of Object.entries(textures)) samplers[n] = t.source;
   const shader = Shader.from({
     gl: { vertex: MESH_VERTEX, fragment, name },
-    resources: { params: resources(values) },
+    resources: { params: resources(values), ...samplers },
   });
   const mesh = new Mesh({ geometry, shader });
   destroyWith(mesh, shader);

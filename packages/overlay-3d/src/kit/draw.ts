@@ -39,7 +39,8 @@ export function icon(svg: string, size: number, viewW: number, viewH = viewW): G
 // ---- textures ----------------------------------------------------------------------------------------
 
 const cache = new Map<string, Texture>();
-function canvasTexture(
+/** A texture drawn once in Canvas 2D, kept under `key`. */
+export function canvasTexture(
   key: string,
   w: number,
   h: number,

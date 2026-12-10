@@ -84,6 +84,9 @@ export class LegacyCanvas {
   private readonly x: CanvasRenderingContext2D;
   private readonly sprite: Sprite;
   private readonly texture: Texture;
+  /** Where the modern effects stand (modern/): over the scene, under the canvas's words, in the same
+   * screen pixels; it goes with the canvas. */
+  readonly layer = new Container({ label: 'modern-fx' });
   private fx: Fx[] = [];
   private persist = new Set<(x: CanvasRenderingContext2D) => boolean>();
   private loop: Stoppable | null = null;
@@ -101,12 +104,17 @@ export class LegacyCanvas {
     this.sprite.label = 'legacy-fx';
     this.sprite.eventMode = 'none';
     this.sprite.visible = false;
-    parent.addChild(this.sprite);
+    this.layer.eventMode = 'none';
+    parent.addChild(this.layer, this.sprite);
   }
 
   /** The screen's height / 100 (the legacy's vh). */
   get vh(): number {
     return this.app.screen.height / 100;
+  }
+
+  get width(): number {
+    return this.app.screen.width;
   }
 
   private resize(): void {
@@ -186,7 +194,7 @@ export class LegacyCanvas {
   /** Brings the canvas back on top (a scene added after it). */
   raise(): void {
     const p = this.sprite.parent;
-    if (p) p.addChild(this.sprite);
+    if (p) p.addChild(this.layer, this.sprite);
   }
 
   destroy(): void {
@@ -194,6 +202,7 @@ export class LegacyCanvas {
     for (const f of this.fx) f.done();
     this.fx = [];
     this.persist.clear();
+    this.layer.destroy({ children: true });
     this.sprite.destroy();
     this.texture.destroy(true);
   }
@@ -210,8 +219,10 @@ export function boxOf(face: Container): Box {
  * pops in, rises and fades over 1.5 s. `big`: the legacy's .fl.big (15vh instead of 10vh).
  */
 export function flot(fx: LegacyCanvas, K: Box, txt: string, col: string, big = false): void {
-  const vh = fx.vh,
-    size = (big ? 15 : 10) * vh;
+  const vh = fx.vh;
+  // a long word is written smaller, so that it stays on screen
+  const room = 2 * Math.min(K.cx, fx.width - K.cx) * 0.98;
+  const size = Math.min((big ? 15 : 10) * vh, Math.max(6 * vh, room / (0.64 * txt.length)));
   void fx.add(1.5, (x, t) => {
     const k = t / 1.5;
     // 0: scale .3, 12 %: 1.35, 25 %: 1, then it rises to -12vh while it fades after 70 %
@@ -244,32 +255,4 @@ export function flot(fx: LegacyCanvas, K: Box, txt: string, col: string, big = f
     x.fillText(txt, 0, 0);
     x.restore();
   });
-}
-
-/** An SVG drawn by the browser into a texture (the legacy's inline SVGs, gradients included). */
-const svgCache = new Map<string, Promise<Texture>>();
-export function svgTexture(svg: string, w: number, h: number): Promise<Texture> {
-  const key = `${w}x${h}:${svg}`;
-  let p = svgCache.get(key);
-  if (!p) {
-    p = new Promise((ok, ko) => {
-      const img = new Image();
-      img.onload = () => {
-        const c = document.createElement('canvas');
-        c.width = w;
-        c.height = h;
-        c.getContext('2d')!.drawImage(img, 0, 0, w, h);
-        ok(Texture.from(c));
-      };
-      img.onerror = ko;
-      // an SVG without a size gets the one asked
-      const sized = svg.replace(
-        '<svg ',
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `,
-      );
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sized);
-    });
-    svgCache.set(key, p);
-  }
-  return p;
 }

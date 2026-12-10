@@ -745,7 +745,7 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
   const terrain = new CombatTerrain(terrainLayer, stage.width, stage.height);
   // the legacy's canvas over the screen, for the author's effects (original/)
   const legacyCanvas = new LegacyCanvas(app);
-  const legacy = legacyEffects(app, legacyCanvas);
+  const legacy = legacyEffects(app, legacyCanvas, { shake: (amp, ms) => shakeStage(amp, ms) });
   const mechanics = mechanicsOf({
     legacy,
     app,
@@ -812,23 +812,27 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
   // A fighter takes a form, or its base one back (scenes/transform.ts): its face is rebuilt at the
   // animation's heart, the form's image flat with its numbers written live over it.
   const transformFx = new TransformFx(scene);
+  // Several at once: each leaves from where the scene stands at rest, and the last one puts it back.
+  let shakes = 0,
+    rest = { x: 0, y: 0 };
   const shakeStage = (amp: number, ms: number): void => {
-    const x0 = scene.x,
-      y0 = scene.y;
+    if (!shakes++) rest = { x: scene.x, y: scene.y };
     detach(
       tween(
         ms,
         (u) => {
           const k = amp * (1 - u);
           scene.position.set(
-            x0 + (Math.random() - 0.5) * 2 * k,
-            y0 + (Math.random() - 0.5) * 2 * k,
+            rest.x + (Math.random() - 0.5) * 2 * k,
+            rest.y + (Math.random() - 0.5) * 2 * k,
           );
         },
         'linear',
         scene,
       ),
-      () => scene.position.set(x0, y0),
+      () => {
+        if (!--shakes && !scene.destroyed) scene.position.set(rest.x, rest.y);
+      },
     );
   }; // the « VS » screen before a combat's first deal (scenes/versus.ts)
   const versus = new CombatVersus({

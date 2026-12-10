@@ -19,6 +19,10 @@ Les tailles sont celles de l'ancien overlay : cartes de combat de 540 px de haut
 - `?qualite=eco` : la qualité éco (moins de travail pour la carte graphique, voir `packages/overlay-3d/src/config/quality.ts`).
 - `?local` : pas de connexion à Streamer.bot.
 
+## Effets hérités, modernisés
+
+Les effets dont l'identité vient de l'ancien overlay (`packages/overlay-3d/src/original/effects.ts`) gardent leur histoire, leurs mots et leurs durées. Dix d'entre eux sont dessinés par `packages/overlay-3d/src/modern/` (matières en shaders, lumières, particules) au lieu du canvas 2D : fracture, exécution, avalage, Glas, cendres, lien parasitaire, brume, charme, peaux, programmation. Ils vivent sur un calque au-dessus de la scène, sous les mots, et ne coûtent rien au repos.
+
 ## Images
 
 Les cadres et les écriteaux viennent du site (`cadres/`), gardés pour toute la vie de la page. Les images des cartes viennent du miroir GitHub (`img/`, copié chaque nuit) quand elles y sont, sinon de Supabase, comme pour `combat.html`.
