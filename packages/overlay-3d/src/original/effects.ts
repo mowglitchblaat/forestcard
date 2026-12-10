@@ -18,7 +18,7 @@ import { charmCast, charmHeld } from '../modern/charm.ts';
 import { ashes, knellBell, knellDeath } from '../modern/deaths.ts';
 import { programActivate, programGear } from '../modern/gears.ts';
 import { dots, skinContact, type SkinKind } from '../modern/skins.ts';
-import { FxStage } from '../modern/stage.ts';
+import { faceTexture, FxStage } from '../modern/stage.ts';
 import { bellyMesh, crunch, gulp, inCard, spat, tongue, transfer } from '../modern/swallow.ts';
 import { teethTexture } from '../modern/textures.ts';
 
@@ -504,7 +504,7 @@ export function legacyEffects(
       d = 0.4 * bw;
     const holder = new Container({ label: 'ventre' });
     holder.position.set(a.box.x + bw / 2, H * 1.09 - d / 2);
-    const picture = Texture.from(faceCanvas(app, v));
+    const picture = faceTexture(faceCanvas(app, v));
     const pic = bellyMesh(picture, d);
     pic.mesh.once('destroyed', () => picture.destroy(true));
     const plate = new Text({ text: '🍽️', style: { fontSize: d * 0.32 }, anchor: 0.5 });

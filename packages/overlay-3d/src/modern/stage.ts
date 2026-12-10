@@ -12,7 +12,6 @@
 
 import { Container, Geometry, Texture } from 'pixi.js';
 import { particleCount } from '../config/quality.ts';
-import { glowTexture } from '../engine/textures.ts';
 import { Particles } from '../engine/particles.ts';
 import { detach, tween } from '../engine/time.ts';
 import {
@@ -168,6 +167,9 @@ export function ribbon(n: number): {
   };
 }
 
-/** A card's face as a texture of its own (`destroy(true)` it after use). */
-export const faceTexture = (face: HTMLCanvasElement): Texture => Texture.from(face);
-export { glowTexture };
+/**
+ * A card's face as a texture of its own (`destroy(true)` it after use). Not through Pixi's cache: two
+ * effects on one face (a card cut, then brought back) would share it, and the first to end would
+ * destroy it under the other.
+ */
+export const faceTexture = (face: HTMLCanvasElement): Texture => Texture.from(face, true);
