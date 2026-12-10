@@ -314,4 +314,5 @@ update public.succes set revocable = true where cle = 'grand_maitre';
 update public.succes s set image = 'https://mowglitchblaat.github.io/forestcard/cadres/succes/' || s.cle || '.webp'
 where s.image is null and s.cle in ('premieres_armes', 'bagarreur', 'guerrier', 'legende', 'veteran', 'en_feu',
   'invaincu', 'brasier', 'eclair', 'tempete', 'marathon', 'diamant', 'champion', 'rempart', 'royal', 'medaille',
-  'conquerant', 'legendaire', 'collectionneur', 'archiviste', 'conservateur', 'collection_ultime');
+  'conquerant', 'legendaire', 'collectionneur', 'archiviste', 'conservateur', 'collection_ultime',
+  'complete_0', 'complete_1', 'complete_4', 'complete_5');
