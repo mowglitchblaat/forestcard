@@ -1,5 +1,32 @@
 [
   {
+    "date": "2026-12-10",
+    "intro": "Les combats s’ouvrent maintenant sur un écran VS à tes couleurs, et les Succès arrivent avec leurs récompenses.",
+    "groupes": [
+      {
+        "titre": "Animations",
+        "points": [
+          "Avant chaque combat entre deux joueurs, un écran VS présente les adversaires face à face : bandeau, cadre, titre, trophées et ceintures.",
+          "En combat, les pastilles de nature entrent avec leur propre effet et s’allument en cas de faiblesse, de résistance ou de proie ; les natures rivales se font face au début du combat."
+        ]
+      },
+      {
+        "titre": "Site",
+        "points": [
+          "Nouvelle page Écran VS : choisis ton bandeau, ton cadre et les trophées de ta vitrine, avec un aperçu comme sur le stream ; ta bannière s’affiche aussi en haut de ton profil.",
+          "Nouvelle page Succès : des objectifs de combat, de championnat et de collection, comptés depuis leur lancement, qui débloquent des cadres, des bandeaux spéciaux et des titres.",
+          "Un succès débloqué en combat est annoncé sur le stream."
+        ]
+      },
+      {
+        "titre": "Admin",
+        "points": [
+          "De quoi créer et offrir des bandeaux et des cadres, et choisir le logo de chaque succès."
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-12-09",
     "intro": "Arrivée des Natures : chaque combattant a désormais une identité (Dragon, Bête, Machine, Mort-vivant…) avec ses forces, ses faiblesses et ses rivalités.",
     "groupes": [
