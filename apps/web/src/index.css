@@ -843,11 +843,6 @@
     0 0 1.2rem color-mix(in srgb, var(--frame-light) 55%, transparent),
     inset 0 0 1.5rem color-mix(in srgb, var(--frame-light) 35%, transparent);
 }
-/* An empty place for a belt, on the preview: what a champion would show there. */
-@utility vs-slot {
-  border: 2px dashed rgba(255, 255, 255, 0.35);
-  background: rgba(0, 0, 0, 0.25);
-}
 @utility vs-foot {
   background-image: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent 60%);
 }

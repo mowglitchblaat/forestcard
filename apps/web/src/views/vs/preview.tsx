@@ -3,7 +3,7 @@
 // the banner (its image, or its colour), edged by the player's frame (Basique: a plain line; Bronze,
 // Argent, Or: metal); the showcase of trophies, high
 // on the outer side (3 at most); the belts, low, one per row (3 at most); the pseudo and the
-// banner's name. With `slots`, the belts not held show as empty places (on the site only).
+// banner's name. With `slots`, the belts not held show as faded, greyed belts (on the site only).
 
 import { TrophyArt } from '@/components/tournament';
 import type { FrameStyle } from '@/data/vs-banners';
@@ -67,7 +67,12 @@ function Panel({ side, right, slots }: { side: PreviewSide; right?: boolean; slo
             <img key={d} src={beltImage(d)} alt={`Ceinture ${d}`} className="w-32 drop-shadow" />
           ))}
           {Array.from({ length: empty }, (_, i) => (
-            <span key={i} className="block h-3 w-32 rounded-full vs-slot" />
+            <img
+              key={i}
+              src={beltImage('libre')}
+              alt="Emplacement de ceinture libre"
+              className="w-32 opacity-25 grayscale"
+            />
           ))}
         </div>
         <span className="text-2xl font-black text-white drop-shadow sm:text-3xl">
