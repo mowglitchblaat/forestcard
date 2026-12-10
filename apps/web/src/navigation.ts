@@ -26,10 +26,7 @@ export const PLAYER_GROUPS: { label: string; items: NavItem[] }[] = [
     ],
   },
   { label: 'Gold', items: [...views('jeux', 'boutique'), { site: 'atelier' }] },
-  {
-    label: 'Combats',
-    items: [...views('historique', 'classement', 'ceintures', 'tournois'), { site: 'succes' }],
-  },
+  { label: 'Combats', items: views('historique', 'classement', 'ceintures', 'tournois') },
   {
     label: 'Encyclopédie',
     items: [
@@ -41,7 +38,10 @@ export const PLAYER_GROUPS: { label: string; items: NavItem[] }[] = [
       { page: 'natures' },
     ],
   },
-  { label: 'Communauté', items: [...views('profil', 'propos', 'patch'), { site: 'votes' }] },
+  {
+    label: 'Communauté',
+    items: [...views('profil'), { site: 'succes' }, ...views('propos', 'patch'), { site: 'votes' }],
+  },
 ];
 
 // At the bottom of the sidebar.
