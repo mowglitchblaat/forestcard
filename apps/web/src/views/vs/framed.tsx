@@ -19,7 +19,7 @@ export function Framed({
   frame: FrameStyle | null; // null: Basique, a plain line in the banner's colour
   frameImage?: string | null; // the frame's strip address
   frameBar?: string | null; // a centrepiece's bar address
-  className?: string;
+  className?: string; // placed by its parent when it says « absolute », else relative (for its frame)
   children?: ReactNode;
 }) {
   const style = {
@@ -32,7 +32,7 @@ export function Framed({
   } as CSSProperties;
   return (
     <div
-      className={`relative overflow-hidden ${image ? 'vs-banner-image' : 'vs-banner'} ${className}`}
+      className={`${/\babsolute\b/.test(className) ? '' : 'relative'} overflow-hidden ${image ? 'vs-banner-image' : 'vs-banner'} ${className}`}
       style={style}
     >
       {frame &&
