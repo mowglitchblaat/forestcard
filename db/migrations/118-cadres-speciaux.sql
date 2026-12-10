@@ -126,11 +126,6 @@ as $$
 $$;
 grant execute on function public.profil_vs(uuid) to anon, authenticated;
 
--- Les premiers logos des succès (décembre 2026), servis par le site (assets/cadres/succes/).
-update public.succes s set image = 'https://mowglitchblaat.github.io/forestcard/cadres/succes/' || s.cle || '.webp'
-where s.image is null and s.cle in ('premieres_armes', 'bagarreur', 'guerrier', 'legende', 'veteran', 'en_feu',
-  'invaincu', 'brasier', 'eclair', 'tempete', 'marathon', 'diamant', 'champion', 'rempart', 'royal', 'medaille',
-  'conquerant', 'legendaire');
 
 
 -- Les versions (variantes) des cartes actives, avec leur collection (0 : sans collection).
@@ -314,3 +309,9 @@ on conflict (cle) do nothing;
 
 -- Grand Maître : compléter 5 collections (révocable, comme elles).
 update public.succes set revocable = true where cle = 'grand_maitre';
+
+-- Les premiers logos des succès (décembre 2026), servis par le site (assets/cadres/succes/).
+update public.succes s set image = 'https://mowglitchblaat.github.io/forestcard/cadres/succes/' || s.cle || '.webp'
+where s.image is null and s.cle in ('premieres_armes', 'bagarreur', 'guerrier', 'legende', 'veteran', 'en_feu',
+  'invaincu', 'brasier', 'eclair', 'tempete', 'marathon', 'diamant', 'champion', 'rempart', 'royal', 'medaille',
+  'conquerant', 'legendaire', 'collectionneur', 'archiviste', 'conservateur', 'collection_ultime');
