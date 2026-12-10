@@ -23,9 +23,17 @@ export type PreviewSide = {
 };
 
 const beltImage = (division: string) => `cadres/ceinture-${division}.webp`;
+// the middle of what shows of each edge (vs-panel-left, vs-panel-right): for a centrepiece
+const CENTRES = {
+  left: { top: '49.5%', bottom: '42%' },
+  right: { top: '58%', bottom: '50.5%' },
+};
+
 function Panel({ side, right, slots }: { side: PreviewSide; right?: boolean; slots?: boolean }) {
   const belts = side.belts.slice(0, 3);
   const empty = slots ? 3 - belts.length : 0;
+  // a centrepiece takes more of the edges: what's inside keeps clear of it
+  const tall = Boolean(side.frame && side.frameImage && side.frame.centree);
   return (
     <div
       className={`absolute inset-y-0 w-6/11 ${right ? 'right-0 vs-panel-right' : 'left-0 vs-panel-left'}`}
@@ -37,11 +45,12 @@ function Panel({ side, right, slots }: { side: PreviewSide; right?: boolean; slo
         frame={side.frame}
         frameImage={side.frameImage}
         frameBar={side.frameBar}
+        centres={right ? CENTRES.right : CENTRES.left}
       />
       <div className="absolute inset-0 vs-foot" />
       {side.trophies.length > 0 && (
         <div
-          className={`absolute top-3 flex h-1/4 gap-2 ${right ? 'right-4 flex-row-reverse' : 'left-4'}`}
+          className={`absolute ${tall ? 'top-1/6' : 'top-3'} flex h-1/4 gap-2 ${right ? 'right-4 flex-row-reverse' : 'left-4'}`}
         >
           {side.trophies.slice(0, 3).map((t) => (
             <span key={t.id} className="block aspect-square h-full drop-shadow">
@@ -51,7 +60,7 @@ function Panel({ side, right, slots }: { side: PreviewSide; right?: boolean; slo
         </div>
       )}
       <div
-        className={`absolute bottom-3 flex flex-col gap-1 ${right ? 'right-4 items-end text-right' : 'left-4 items-start'}`}
+        className={`absolute ${tall ? 'bottom-1/8' : 'bottom-3'} flex flex-col gap-1 ${right ? 'right-4 items-end text-right' : 'left-4 items-start'}`}
       >
         <div className="flex flex-col-reverse gap-1">
           {belts.map((d) => (

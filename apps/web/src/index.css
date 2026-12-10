@@ -824,6 +824,20 @@
   background-repeat: repeat-x;
   background-size: auto 100%;
 }
+/* A centrepiece's place on an edge (--frame-top-x, --frame-bottom-x: framed.tsx): from it rightward,
+   or from the left up to it. */
+@utility vs-from-top {
+  left: var(--frame-top-x);
+}
+@utility vs-to-top {
+  right: calc(100% - var(--frame-top-x));
+}
+@utility vs-from-bottom {
+  left: var(--frame-bottom-x);
+}
+@utility vs-to-bottom {
+  right: calc(100% - var(--frame-bottom-x));
+}
 @utility vs-frame-glow {
   box-shadow:
     0 0 1.2rem color-mix(in srgb, var(--frame-light) 55%, transparent),

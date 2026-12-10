@@ -12,6 +12,7 @@ export function Framed({
   frameImage,
   frameBar,
   className = '',
+  centres,
   children,
 }: {
   colour: string;
@@ -20,6 +21,9 @@ export function Framed({
   frameImage?: string | null; // the frame's strip address
   frameBar?: string | null; // a centrepiece's bar address
   className?: string; // placed by its parent when it says « absolute », else relative (for its frame)
+  // where a centrepiece sits on the top and bottom edges (the middle of what shows of each edge,
+  // on a slanted panel), as a share of the width: the middle by default
+  centres?: { top: string; bottom: string };
   children?: ReactNode;
 }) {
   const style = {
@@ -29,6 +33,8 @@ export function Framed({
     '--frame-light': frame?.lumiere ?? frame?.couleur,
     '--frame-image': frameImage ? `url("${frameImage}")` : 'none',
     '--frame-bar': frameBar ? `url("${frameBar}")` : 'none',
+    '--frame-top-x': centres?.top ?? '50%',
+    '--frame-bottom-x': centres?.bottom ?? '50%',
   } as CSSProperties;
   return (
     <div
@@ -38,12 +44,15 @@ export function Framed({
       {frame &&
         (frameImage && frame.centree ? (
           <>
-            {/* a centrepiece in the middle of each edge, its bar prolonged on each side (a slice of
-                it repeated, as high as the piece), else a band in the frame's colour */}
+            {/* a centrepiece in the middle of each edge, its bar prolonged on each side: the bar's
+                slice (symmetric about its ends) repeated from the piece's middle outward, mirrored
+                on its left, so it joins the piece without a seam; else a band in the frame's colour */}
             {frameBar ? (
               <>
-                <span className="absolute inset-x-0 top-0 h-1/4 vs-frame-bar" />
-                <span className="absolute inset-x-0 bottom-0 h-1/4 rotate-180 vs-frame-bar" />
+                <span className="absolute top-0 right-0 h-1/6 vs-from-top vs-frame-bar" />
+                <span className="absolute top-0 left-0 h-1/6 -scale-x-100 vs-to-top vs-frame-bar" />
+                <span className="absolute right-0 bottom-0 h-1/6 -scale-y-100 vs-from-bottom vs-frame-bar" />
+                <span className="absolute bottom-0 left-0 h-1/6 -scale-100 vs-to-bottom vs-frame-bar" />
               </>
             ) : (
               <>
@@ -54,12 +63,12 @@ export function Framed({
             <img
               src={frameImage}
               alt=""
-              className="absolute top-0 left-1/2 h-1/4 max-w-3/5 -translate-x-1/2 object-contain drop-shadow"
+              className="absolute top-0 h-1/6 max-w-3/5 -translate-x-1/2 object-contain drop-shadow vs-from-top"
             />
             <img
               src={frameImage}
               alt=""
-              className="absolute bottom-0 left-1/2 h-1/4 max-w-3/5 -translate-x-1/2 rotate-180 object-contain drop-shadow"
+              className="absolute bottom-0 h-1/6 max-w-3/5 -translate-x-1/2 rotate-180 object-contain drop-shadow vs-from-bottom"
             />
           </>
         ) : (
