@@ -20,6 +20,7 @@ export async function fetchMirror(): Promise<Set<string>> {
 
 export function imageUrl(path: string | null, mirror: Set<string>): string | null {
   if (!path) return null;
+  if (/^https?:/.test(path)) return path; // a full address (the site's own files)
   if (mirror.has(path)) return MIRROR_URL + encodeURI(path);
   return supabase.storage.from('cartes').getPublicUrl(path).data.publicUrl;
 }

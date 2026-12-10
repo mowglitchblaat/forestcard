@@ -32,6 +32,7 @@ import {
   type FrameRow,
   frameKeys,
   giveFrame,
+  setFrameCentred,
   setFrameImage,
   takeFrame,
   fetchBannersAdmin,
@@ -379,7 +380,7 @@ function FramesAdmin({ players }: { players: PlayerRow[] }) {
   return (
     <AdminSection
       title="Cadres"
-      description="Le cadre borde le bandeau sur l'écran VS : une bande de sa couleur en haut et en bas, ou son image (une bande horizontale ornée sur fond transparent, 2048 × 128 conseillé, posée en haut et retournée en bas) ; certains scintillent. Basique est à tous ; les autres se gagnent avec les succès, et tu peux aussi les offrir ici."
+      description="Le cadre borde le bandeau sur l'écran VS : une bande de sa couleur en haut et en bas, ou son image (une bande horizontale ornée sur fond transparent, 2048 × 128 conseillé, posée en haut et retournée en bas, ou une pièce centrale posée au milieu de chaque bord) ; certains scintillent. Basique est à tous ; les autres se gagnent avec les succès, et tu peux aussi les offrir ici."
     >
       <NoticeView notice={action.notice} />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -439,6 +440,7 @@ function FrameCard({
               lumiere: frame.lumiere,
               scintille: frame.scintille,
               image: frame.image,
+              centree: frame.image_centree,
             }}
             frameImage={image}
           />
@@ -463,6 +465,16 @@ function FrameCard({
                 <ICONS.save />
                 Image
               </Button>
+              {frame.image && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={pending}
+                  onClick={() => run(() => setFrameCentred(frame.cle, !frame.image_centree))}
+                >
+                  {frame.image_centree ? 'Image : pièce centrale' : 'Image : bande répétée'}
+                </Button>
+              )}
               {frame.image && (
                 <Button
                   size="sm"

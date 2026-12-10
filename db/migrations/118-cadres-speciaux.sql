@@ -4,6 +4,10 @@
 -- dessus), scintille (des étincelles montent le long des bords), et une image facultative : une bande
 -- horizontale ornée, sur fond transparent (2048 × 128 conseillé), posée en haut et en bas du bandeau
 -- à la place de la bande de couleur. L'admin la téléverse (Admin > Bandeaux VS, Cadres).
+-- image_centree : l'image n'est pas une bande qui se répète mais une pièce centrale (des dragons,
+-- une couronne) : posée au milieu du bord, sur une bande de la couleur du cadre.
+-- Les premières images (décembre 2026) sont servies par le site (assets/cadres/vs/), d'où leur
+-- adresse complète ; celles téléversées ensuite vont dans le stockage.
 -- Les nouveaux cadres sont les récompenses de succès difficiles ; un nouveau compteur, maitres, compte
 -- les succès « Maître » d'un joueur.
 -- bandeaux_vs_de envoie en plus « cadre_style » (couleur, lumiere, scintille, image) à l'overlay.
@@ -12,6 +16,7 @@ alter table public.cadres_vs add column if not exists couleur text;
 alter table public.cadres_vs add column if not exists lumiere text;
 alter table public.cadres_vs add column if not exists scintille boolean not null default false;
 alter table public.cadres_vs add column if not exists image text;
+alter table public.cadres_vs add column if not exists image_centree boolean not null default false;
 
 update public.cadres_vs set couleur = '#b06a2c', lumiere = '#f2b27a' where cle = 'bronze' and couleur is null;
 update public.cadres_vs set couleur = '#aeb8c6', lumiere = '#ffffff' where cle = 'argent' and couleur is null;
@@ -26,6 +31,11 @@ insert into public.cadres_vs (cle, nom, couleur, lumiere, scintille, ordre) valu
   ('legendaire', 'Légendaire', '#dc2626', '#fde68a', true, 15),
   ('diamant', 'Diamant', '#22d3ee', '#ffffff', true, 16)
 on conflict (cle) do nothing;
+
+update public.cadres_vs c set image = 'https://mowglitchblaat.github.io/forestcard/cadres/vs/' || c.cle || '.webp',
+  image_centree = c.cle in ('royal', 'legendaire', 'grand_maitre')
+where c.image is null and c.cle in ('bronze', 'argent', 'or', 'tempete', 'brasier', 'marathon', 'royal',
+  'legendaire', 'grand_maitre');
 
 alter table public.succes drop constraint if exists succes_compteur_check;
 alter table public.succes add constraint succes_compteur_check check (compteur in ('victoires', 'combats',
@@ -66,7 +76,7 @@ create or replace function public.mes_cadres()
 as $$
   select coalesce(jsonb_agg(jsonb_build_object(
       'cle', c.cle, 'nom', c.nom, 'couleur', c.couleur, 'lumiere', c.lumiere,
-      'scintille', c.scintille, 'image', c.image,
+      'scintille', c.scintille, 'image', c.image, 'centree', c.image_centree,
       'debloque', c.pour_tous or exists (
         select 1 from public.joueurs_cadres x where x.joueur_id = auth.uid() and x.cadre = c.cle),
       'actif', coalesce(public._cadre_de(auth.uid()), 'basique') = c.cle,
@@ -89,7 +99,7 @@ as $$
     order by (b.id = j.bandeau_vs) desc, b.ordre limit 1), '{}'::jsonb)
     || jsonb_build_object('cadre', coalesce(public._cadre_de(j.id), 'basique'),
          'cadre_style', (select jsonb_build_object('couleur', c.couleur, 'lumiere', c.lumiere,
-             'scintille', c.scintille, 'image', c.image)
+             'scintille', c.scintille, 'image', c.image, 'centree', c.image_centree)
            from public.cadres_vs c where c.cle = public._cadre_de(j.id) and c.couleur is not null),
          'trophees', public._vitrine_de(j.id),
          'titre', (select s.titre from public.succes s

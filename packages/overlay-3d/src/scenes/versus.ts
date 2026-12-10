@@ -44,6 +44,7 @@ export type VersusSide = {
     light: string | null;
     sparkle: boolean;
     image: Texture | null;
+    centred: boolean; // the image is a centrepiece: laid once in the middle of each edge
   } | null;
 };
 
@@ -182,7 +183,23 @@ export class CombatVersus {
             .moveTo(W, BAND_Y + BAND_H)
             .lineTo(W - PANEL_W, BAND_Y + BAND_H);
     const strip = s.frameStyle?.image ?? null;
-    if (strip) {
+    // each edge's length, up to the slash between the panels (it leans: further right at the top)
+    const topLen = left ? W / 2 + SLANT / 2 : W / 2 - SLANT / 2;
+    const bottomLen = left ? W / 2 - SLANT / 2 : W / 2 + SLANT / 2;
+    if (strip && s.frameStyle?.centred && metal) {
+      // a centrepiece: the band of metal, and the piece in the middle of each edge (turned over at
+      // the bottom)
+      c.addChild(rim(new Graphics()).stroke({ width: 16, color: metal.edge }));
+      const piece = (y: number, len: number, flip: boolean) => {
+        const p = new Sprite({ texture: strip, anchor: 0.5 });
+        const k = Math.min(130 / strip.height, (len * 0.7) / strip.width);
+        p.scale.set(k, flip ? -k : k);
+        p.position.set(left ? len / 2 : W - len / 2, y);
+        c.addChild(p);
+      };
+      piece(BAND_Y, topLen, false);
+      piece(BAND_Y + BAND_H, bottomLen, true);
+    } else if (strip) {
       // the ornate strip: tiled along the top edge, and turned over along the bottom one
       const h = 46;
       const along = (y: number, w: number, flip: boolean) => {
@@ -193,9 +210,8 @@ export class CombatVersus {
         if (flip) t.scale.y = -1;
         c.addChild(t);
       };
-      // up to the slash between the panels (it leans: further right at the top)
-      along(BAND_Y, left ? W / 2 + SLANT / 2 : W / 2 - SLANT / 2, false);
-      along(BAND_Y + BAND_H, left ? W / 2 - SLANT / 2 : W / 2 + SLANT / 2, true);
+      along(BAND_Y, topLen, false);
+      along(BAND_Y + BAND_H, bottomLen, true);
     } else if (metal) {
       c.addChild(rim(new Graphics()).stroke({ width: 16, color: metal.edge }));
       const thread = rim(new Graphics()).stroke({ width: 4, color: metal.light });

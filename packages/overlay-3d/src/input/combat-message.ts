@@ -116,6 +116,7 @@ export type VsFrameStyle = {
   light: string | null;
   sparkle: boolean;
   image: string | null;
+  centred: boolean; // the image is a centrepiece, not a strip to repeat
 };
 const HEX = /^#[0-9a-f]{6}$/i;
 function readFrameStyle(v: unknown): VsFrameStyle | null {
@@ -125,6 +126,7 @@ function readFrameStyle(v: unknown): VsFrameStyle | null {
     light: typeof v['lumiere'] === 'string' && HEX.test(v['lumiere']) ? v['lumiere'] : null,
     sparkle: v['scintille'] === true,
     image: typeof v['image'] === 'string' && v['image'] ? v['image'] : null,
+    centred: v['centree'] === true,
   };
 }
 const FRAMES: readonly string[] = ['bronze', 'argent', 'or'];

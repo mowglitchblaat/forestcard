@@ -858,6 +858,7 @@ export async function playCombat(ctx: CombatContext, m: CombatMessage): Promise<
             colour: b.frameStyle.colour,
             light: b.frameStyle.light,
             sparkle: b.frameStyle.sparkle,
+            centred: b.frameStyle.centred,
             image:
               (b.frameStyle.image && ctx.deps.textures[ctx.keys.imageKey(b.frameStyle.image)]) ||
               null,

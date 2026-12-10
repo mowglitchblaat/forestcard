@@ -18,6 +18,7 @@ export type FrameStyle = {
   lumiere: string | null;
   scintille: boolean;
   image: string | null;
+  centree: boolean; // its image is a centrepiece, not a strip to repeat
 };
 const Hex = z
   .string()
@@ -31,6 +32,7 @@ export const MyFrame = z.object({
   lumiere: Hex.optional().transform((v) => v ?? null),
   scintille: z.boolean().catch(false),
   image: z.string().nullable().catch(null),
+  centree: z.boolean().catch(false),
   debloque: z.boolean(),
   actif: z.boolean(),
   succes: z.string().nullable().catch(null), // the achievement that unlocks it
@@ -38,7 +40,13 @@ export const MyFrame = z.object({
 export type MyFrame = z.infer<typeof MyFrame>;
 export const frameStyle = (f: MyFrame | null | undefined): FrameStyle | null =>
   f?.couleur
-    ? { couleur: f.couleur, lumiere: f.lumiere, scintille: f.scintille, image: f.image }
+    ? {
+        couleur: f.couleur,
+        lumiere: f.lumiere,
+        scintille: f.scintille,
+        image: f.image,
+        centree: f.centree,
+      }
     : null;
 
 // A player's VS profile (profil_vs): what the « VS » screen shows before their combats, also the
@@ -53,6 +61,7 @@ const Profile = z.object({
       lumiere: z.string().nullable().catch(null),
       scintille: z.boolean().catch(false),
       image: z.string().nullable().catch(null),
+      centree: z.boolean().catch(false),
     })
     .nullable()
     .catch(null),
@@ -253,6 +262,7 @@ const FrameRow = z.object({
   lumiere: z.string().nullable(),
   scintille: z.boolean(),
   image: z.string().nullable(),
+  image_centree: z.boolean().catch(false),
   pour_tous: z.boolean(),
   ordre: z.number(),
   actif: z.boolean(),
@@ -294,4 +304,9 @@ export const frameKeys = { admin: ['admin', 'vsFrames'] as const };
 export async function setFrameImage(key: string, file: File | null): Promise<void> {
   const image = file ? await uploadImage(file, { maxHeight: 256, quality: 0.92 }) : null;
   await call(supabase.from('cadres_vs').update({ image }).eq('cle', key));
+}
+
+// Its image is a centrepiece (laid once, in the middle of each edge) rather than a strip to repeat.
+export async function setFrameCentred(key: string, centred: boolean): Promise<void> {
+  await call(supabase.from('cadres_vs').update({ image_centree: centred }).eq('cle', key));
 }
