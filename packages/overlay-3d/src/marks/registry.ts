@@ -13,6 +13,7 @@ import { shield } from './shield.ts';
 import { swallow } from './swallow.ts';
 import { target } from './target.ts';
 import { threads } from './threads.ts';
+import { winded } from './winded.ts';
 
 export type MarkKind =
   | 'execution'
@@ -26,7 +27,8 @@ export type MarkKind =
   | 'guard'
   | 'forge'
   | 'blades'
-  | 'charges';
+  | 'charges'
+  | 'winded';
 
 export const MARK_FX: Readonly<Record<MarkKind, MarkFxDef>> = {
   execution,
@@ -41,6 +43,7 @@ export const MARK_FX: Readonly<Record<MarkKind, MarkFxDef>> = {
   forge,
   blades,
   charges,
+  winded,
 };
 
 // The name of each mark, as the bench says it.
@@ -57,4 +60,5 @@ export const MARK_LABELS: Readonly<Record<MarkKind, string>> = {
   forge: 'Forge',
   blades: 'Lames',
   charges: 'Charges',
+  winded: 'Essoufflement',
 };

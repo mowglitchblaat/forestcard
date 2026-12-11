@@ -10,6 +10,7 @@ export type Rules = {
   perte: number; // reward for a loss
   nul: number; // reward for a draw
   plafondEsquive: number; // dodge chance cap, in percent
+  essoufflement: number; // winded: dodge points lost per notch of the breath gauge (mechanics/winded.ts); 0: none
   maxProlong: number; // overtimes after the first period
   equipe?: number; // relay combat (relay.ts): fighters per player (3)
   niveaux?: Partial<StatusLevels>; // what each status level does (model/levels.ts); defaults when absent
@@ -76,5 +77,6 @@ export const DEFAULT_RULES: Rules = {
   perte: 10,
   nul: 20,
   plafondEsquive: 75,
+  essoufflement: 10,
   maxProlong: 3,
 };

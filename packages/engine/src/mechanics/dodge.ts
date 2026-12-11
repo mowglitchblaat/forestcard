@@ -1,6 +1,6 @@
 // Dodge: a chance to avoid a strike, a breath or a missile, and everything it carries. Chances of
 // the dodge passives and of the dodge bonus (esquive_mod) add up, capped by the rules
-// (plafondEsquive).
+// (plafondEsquive). Each dodge winds the card (mechanics/winded.ts): fewer points to dodge with.
 
 import type { Attack } from '../combat/attack.ts';
 import { emit, id, over, roll, type Combat } from '../combat/combat.ts';
@@ -11,6 +11,7 @@ import { frostDodgeMalus } from './frost.ts';
 import { gagOnDodge } from './gag.ts';
 import { terrainDodge } from './terrain.ts';
 import { natureDodge } from './nature.ts';
+import { windedMalus, windedOnDodge, windedTargeted } from './winded.ts';
 
 // Its part of a card's status (combat/state.ts).
 export type DodgeState = {
@@ -26,17 +27,21 @@ const dodgeChance = (c: Combat, d: Side): number =>
       d.status.dodgeBonus +
       terrainDodge(c, d) + // the sakura garden (mechanics/terrain.ts)
       natureDodge(c, d) - // its natures, and its hunter's tracking (mechanics/nature.ts)
-      frostDodgeMalus(c, d), // a frozen card dodges less
+      frostDodgeMalus(c, d) - // a frozen card dodges less
+      windedMalus(c, d), // a winded card too (mechanics/winded.ts)
   );
 
 // One draw (if the chance is above 0): does d dodge? A stunned card cannot dodge (no draw).
 export function dodges(c: Combat, d: Side): boolean {
+  windedTargeted(d);
   if (d.status.stunTurns > 0) {
     if (dodgeChance(c, d) > 0) emit(c, { type: 'stunnedCannot', side: id(c, d), what: 'dodge' });
     return false;
   }
   const chance = dodgeChance(c, d);
-  return chance > 0 && roll(c, chance);
+  const dodged = chance > 0 && roll(c, chance);
+  if (dodged) windedOnDodge(c, d);
+  return dodged;
 }
 
 // Each strike, first: a dodge cancels the strike and its effects.

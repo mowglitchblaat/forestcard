@@ -266,14 +266,14 @@ test('gel : ses valeurs sont celles du tableau des niveaux, pas celles de la car
 test('gel : la carte gelée perd autant de points d\'esquive que sa chance d\'attaque annulée', () => {
   // esquive 50 % : au niveau 2 (−50 points par défaut), elle n'esquive plus jamais
   for (const seed of [1, 2, 3, 4, 5, 6]) {
-    const r = combat([C('Golem', 10, SOLIDE, { passif: GEL({ tours: 99 }) })], [C('b', 10, SOLIDE, { passif: { type: 'esquive', chance: 50 } })], { seed, regles: { maxTours: 10, maxProlong: 0 } });
+    const r = combat([C('Golem', 10, SOLIDE, { passif: GEL({ tours: 99 }) })], [C('b', 10, SOLIDE, { passif: { type: 'esquive', chance: 50 } })], { seed, regles: { maxTours: 10, maxProlong: 0, essoufflement: 0 } });
     const i2 = r.journal.findIndex(e => e.k === 'gel' && e.n === 2);
     if (i2 < 0) continue;
     const i3 = r.journal.findIndex(e => e.k === 'gel' && e.n === 3);
     assert.ok(!r.journal.slice(i2, i3 < 0 ? undefined : i3).some(e => e.t === 'esquive' && e.c === 1), `seed ${seed} : plus d'esquive au niveau 2`);
   }
   // niveau 1 seulement (une magie gèle une fois au début) : esquive 60 % → 30 % avec un gel I à 30 %
-  const taux = (deckA) => { let att = 0, esq = 0; for (let seed = 1; seed <= 200; seed++) { const g = combat(deckA, [C('b', 1, SOLIDE, { passif: { type: 'esquive', chance: 60 } })], { seed, regles: { maxTours: 4, maxProlong: 0, niveaux: { gel: [30, 75, 75] } } }); g.journal.forEach(e => { if (e.t === 'attaque' && e.c === 0) att++; if (e.t === 'esquive' && e.c === 1) esq++; }); } return esq / att; };
+  const taux = (deckA) => { let att = 0, esq = 0; for (let seed = 1; seed <= 200; seed++) { const g = combat(deckA, [C('b', 1, SOLIDE, { passif: { type: 'esquive', chance: 60 } })], { seed, regles: { maxTours: 4, maxProlong: 0, essoufflement: 0, niveaux: { gel: [30, 75, 75] } } }); g.journal.forEach(e => { if (e.t === 'attaque' && e.c === 0) att++; if (e.t === 'esquive' && e.c === 1) esq++; }); } return esq / att; };
   const gele = taux([C('a', 1, SOLIDE), MAG('Givre', { type: 'gel', ciblem: 'adversaire', tours: 99 })]);
   const libre = taux([C('a', 1, SOLIDE)]);
   assert.ok(Math.abs(libre - 0.6) < 0.08 && Math.abs(gele - 0.3) < 0.08, `esquive ${Math.round(libre * 100)} % sans gel, ${Math.round(gele * 100)} % au niveau 1 (attendu 60 et 30)`);
@@ -658,7 +658,7 @@ test('souffle et missiles : esquivables, souffle réduit et renvoyé (dégâts s
   assert.ok(lignes(ren, e => e.txt === 'a subit 40 dégâts renvoyés').length > 0, 'renvoi de 50 %');
   assert.ok(!lignes(ren, e => e.t === 'statut' && e.c === 0 && e.k === 'poison').length, 'le statut n\'est pas renvoyé');
   const mis = { type: 'missiles', frappes: 4, val: 100, recul: 50, apres_tours: 1, utilisations: 1 };
-  const m1 = combat([C('a', 0, 5000, { ultime: mis })], [C('b', 0, 5000, { passif: { type: 'esquive', chance: 100 } })], { regles: { maxTours: 2, maxProlong: 0 } });
+  const m1 = combat([C('a', 0, 5000, { ultime: mis })], [C('b', 0, 5000, { passif: { type: 'esquive', chance: 100 } })], { regles: { maxTours: 2, maxProlong: 0, essoufflement: 0 } });
   assert.ok(lignes(m1, e => e.k === 'missile_esq').length > 0, 'missile esquivé');
   const i = m1.journal.findIndex(e => e.k === 'missile_esq');
   assert.deepEqual(m1.journal.slice(i, i + 4).filter(e => e.t === 'degats').map(e => [e.c, e.n]), [[1, 50], [0, 50]], 'esquivé : le souffle de l\'explosion touche les deux');
@@ -3068,4 +3068,25 @@ test('vol de vie : les PV volés passent avant le piège que ses dégâts décle
     const coup = j.findIndex((e, k) => k > rip && e.t === 'degats' && e.c === 0);
     assert.equal(j[coup].pv[0], 10, '20 + 20 − 30');
   }
+});
+
+test('essoufflement : chaque esquive retire 10 points d\'esquive (3 crans au plus), chaque coup encaissé en rend un', () => {
+  let vu3 = false, vuReprise = false;
+  for (let seed = 1; seed <= 40; seed++) {
+    const r = combat([C('a', 2, SOLIDE)], [C('b', 2, SOLIDE, { passif: { type: 'esquive', chance: 75 } })], { seed, regles: { maxTours: 12, maxProlong: 0 } });
+    let lvl = 0;
+    for (const e of r.journal) {
+      if (e.t === 'esquive' && e.c === 1) {
+        const next = r.journal[r.journal.indexOf(e) + 1];
+        if (lvl < 3) { lvl++; assert.equal(next.t, 'essouffle', `seed ${seed} : une esquive essouffle`); assert.match(next.txt, new RegExp(`esquive −${lvl * 10}\\)`)); }
+        if (lvl === 3) vu3 = vu3 || /à bout de souffle/.test(r.journal.find(x => x.t === 'essouffle' && x.lvl === 3)?.txt ?? '');
+      }
+      if (e.t === 'reprise' && e.c === 1) { assert.ok(e.lvl === lvl - 1, `seed ${seed} : un cran rendu`); lvl--; vuReprise = true; }
+    }
+  }
+  assert.ok(vu3 && vuReprise, 'à bout de souffle, puis reprise');
+  // à 75 % au départ, l'essoufflement fait baisser le taux réel d'esquive
+  const taux = (essoufflement) => { let att = 0, esq = 0; for (let seed = 1; seed <= 200; seed++) { const g = combat([C('a', 1, SOLIDE)], [C('b', 1, SOLIDE, { passif: { type: 'esquive', chance: 75 } })], { seed, regles: { maxTours: 10, maxProlong: 0, essoufflement } }); g.journal.forEach(e => { if (e.t === 'attaque' && e.c === 0) att++; if (e.t === 'esquive' && e.c === 1) esq++; }); } return esq / att; };
+  const sans = taux(0), avec = taux(10);
+  assert.ok(Math.abs(sans - 0.75) < 0.06 && avec < sans - 0.08 && avec > 0.4, `esquive ${Math.round(sans * 100)} % sans, ${Math.round(avec * 100)} % avec l'essoufflement`);
 });

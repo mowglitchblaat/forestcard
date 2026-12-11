@@ -94,6 +94,7 @@ import { gagEnd, gagHammer } from '../mechanics/gag.ts';
 import { charmedStrike, charmEnd } from '../mechanics/charm.ts';
 import { skinContact, skinsEnd } from '../mechanics/skin.ts';
 import { natureRageAtStart, natureStrike } from '../mechanics/nature.ts';
+import { windedEnd } from '../mechanics/winded.ts';
 
 type TurnStep = Step<Side>;
 
@@ -232,6 +233,7 @@ const END_OF_TURN: TurnStep[] = [
   summonsEnd, // its creatures' turns count down
   equipmentEnd, // a worn-out weapon breaks
   transformEnd, // a timed form counts down (mechanics/transformation.ts)
+  windedEnd, // its opponent, left alone this turn, gets its breath back (mechanics/winded.ts)
 ];
 
 // ── The skeletons ──

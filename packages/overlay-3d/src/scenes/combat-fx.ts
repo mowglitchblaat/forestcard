@@ -136,6 +136,16 @@ export function mechanicsOf(ctx: MechanicsContext) {
       }
       case 'detonation':
         return move(c, 'detonate');
+      case 'essouffle': {
+        // winded (engine: mechanics/winded.ts): a pip of its breath gauge empties
+        if (!f) return;
+        const lvl = Number(raw['lvl']) || 0;
+        if (lvl >= 3) ctx.legacy.say(f.card, 'ESSOUFFLÉ !', '#ef4444', true);
+        return f.marks.set('winded', lvl);
+      }
+      case 'reprise':
+        if (!f) return;
+        return f.marks.set('winded', Number(raw['lvl']) || 0);
       case 'autodestruction': {
         // a machine's self-destruct: it blows up, the blast crosses onto the opponent
         const to = sideOf(raw['to']) ?? (c === null ? null : other(c));

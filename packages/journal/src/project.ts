@@ -1360,6 +1360,26 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
       };
     case 'shattered':
       return { t: 'reanim_mort', txt: `${name(e.side)} est détruit !`, o: { c: e.side } };
+    case 'winded':
+      return e.level >= 3
+        ? {
+            t: 'essouffle',
+            txt: `${name(e.side)} est à bout de souffle ! (esquive −${e.pts})`,
+            o: { c: e.side, lvl: e.level },
+          }
+        : {
+            t: 'essouffle',
+            txt: `${name(e.side)} s'essouffle (esquive −${e.pts})`,
+            o: { c: e.side, lvl: e.level },
+          };
+    case 'breathRecovered':
+      return {
+        t: 'reprise',
+        txt: e.level
+          ? `${name(e.side)} reprend son souffle (esquive −${e.pts})`
+          : `${name(e.side)} a repris tout son souffle`,
+        o: { c: e.side, lvl: e.level },
+      };
     case 'selfDestructed':
       return {
         t: 'autodestruction',

@@ -10,6 +10,7 @@ import { type CounterState, counterState } from '../mechanics/counter.ts';
 import { type CurseState, curseState } from '../mechanics/curse.ts';
 import { type DirectDamageState, directDamageState } from '../mechanics/direct-damage.ts';
 import { type SelfDestructState, selfDestructState } from '../mechanics/self-destruct.ts';
+import { type WindedState, windedState } from '../mechanics/winded.ts';
 import { type DodgeState, dodgeState } from '../mechanics/dodge.ts';
 import { type DotState, dotState } from '../mechanics/dot.ts';
 import { type DoubleDamageState, doubleDamageState } from '../mechanics/double-damage.ts';
@@ -109,6 +110,7 @@ export type Status = { turnsPlayed: number } & RageState &
   TrapImmunityState &
   DirectDamageState &
   SelfDestructState &
+  WindedState &
   TheftState &
   SwallowState &
   AvoidDeathState &
@@ -225,6 +227,7 @@ export const newStatus = (passives: EffectData[]): Status => ({
   ...trapImmunityState(),
   ...directDamageState(),
   ...selfDestructState(),
+  ...windedState(),
   ...theftState(),
   ...swallowState(),
   ...avoidDeathState(passives),

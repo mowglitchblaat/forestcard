@@ -179,7 +179,7 @@ Clés de `PASSIVE_TYPES`, lues par le moteur au moment indiqué.
 
 | Clé | Sens | Mécanique (`packages/engine/src/mechanics/`) |
 |---|---|---|
-| `esquive` | X % de chances d'esquiver chaque frappe (cumul plafonné à 75 %) | `dodge.ts` |
+| `esquive` | X % de chances d'esquiver chaque frappe (cumul plafonné à 75 %). **Essoufflement** (décembre 2026) : chaque esquive (frappe, souffle, missile, lame…) ajoute un cran à la jauge de souffle de la carte (3 au plus), et chaque cran retire `essoufflement` points d'esquive (règles, 10 par défaut ; 0 : pas de jauge). Elle récupère un cran à chaque coup encaissé (même bloqué) et à chaque tour adverse où rien n'a tenté de la toucher ; jamais pour de bon (un combattant qui entre en relais repart à zéro). Événements `winded` / `breathRecovered` (`level`, `pts`) ; journal `t: 'essouffle'` / `'reprise'` (`lvl`) ; overlay : 3 pastilles de souffle au bord gauche de la carte (`marks/winded.ts`) | `dodge.ts`, `winded.ts` |
 | `reduc_degats` | X % de chances de réduire les dégâts reçus | `block.ts` |
 | `renvoi` | renvoie une part des dégâts reçus | `reflect.ts` |
 | `multi_frappe` | X % de chances de frapper plusieurs fois | `strikes.ts` |

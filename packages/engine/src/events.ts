@@ -548,6 +548,9 @@ export type DomainEvent =
   | { type: 'shattered'; side: SideIndex }
   // Self-destruct (mechanics/self-destruct.ts): down for good, the card explodes on its opponent.
   | { type: 'selfDestructed'; side: SideIndex; target: SideIndex; pct: number }
+  // Winded (mechanics/winded.ts): its breath gauge, in notches (0 to 3), after a dodge / a recovery.
+  | { type: 'winded'; side: SideIndex; level: number; pts: number }
+  | { type: 'breathRecovered'; side: SideIndex; level: number; pts: number }
   | { type: 'revived'; side: SideIndex; hp: number; pct: Num }
   | { type: 'reviveDenied'; side: SideIndex; by?: 'knell' } // killed by a detonation or the knell: no revive
   // Stats

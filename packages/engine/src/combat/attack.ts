@@ -31,6 +31,7 @@ import { shearOnHit } from '../mechanics/blades.ts';
 import { lightningOnHit } from '../mechanics/lightning.ts';
 import { parasiteOnHit } from '../mechanics/parasite.ts';
 import { threadsOnHit } from '../mechanics/threads.ts';
+import { windedOnHit } from '../mechanics/winded.ts';
 
 // What an attack carries from one step to the next (the legacy engine's local variables).
 export type Attack = {
@@ -88,6 +89,7 @@ export function strikePower(
 
 export function hit(c: Combat, { a, d, idd }: Attack, st: Strike): StrikeFlow {
   countHit(d);
+  windedOnHit(c, d); // a strike taken: the card gets its breath back (mechanics/winded.ts)
   if (executesNow(d, st.n)) {
     st.n = execute(c, a, d); // the hit is the execution (mechanics/execution.ts)
     return undefined;

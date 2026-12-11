@@ -10,14 +10,17 @@
           "Plus d’échanges de PV ou d’ATQ, ni de soins permanents tirés au hasard : les combats contre les machines ne devraient plus s’éterniser.",
           "Les boosts d’ATQ et de PV s’appliquent pour de bon dès l’activation ; l’étourdissement programmé ne sert qu’une fois.",
           "Autodestruction : une machine qui tombe pour de bon explose sur son adversaire (15 à 25 % de ses PV max, impossible à esquiver ou à bloquer). Si l’explosion l’achève, les deux tombent ensemble : match nul en 1 contre 1.",
-          "Le vol de vie n’est plus un soin : rien ne le réduit (anti-soin) ni ne le partage (lien parasitaire), et il ne déclenche plus ce que déclenche un soin."
+          "Le vol de vie n’est plus un soin : rien ne le réduit (anti-soin) ni ne le partage (lien parasitaire), et il ne déclenche plus ce que déclenche un soin.",
+          "Essoufflement : chaque esquive retire 10 points d’esquive à la carte (3 crans au plus, donc −30 au maximum). Elle reprend son souffle d’un cran à chaque coup encaissé, et à chaque tour où l’adversaire ne l’attaque pas. Rien n’est définitif : un combattant qui entre en relais repart frais."
         ]
       },
       {
         "titre": "Animations",
         "points": [
           "L’autodestruction a son animation : la machine surchauffe, explose, et une boule de feu frappe l’adversaire.",
-          "Dix effets modernisés en combat, en gardant leur identité : fracture, exécution, avalage, Glas, cendres, lien parasitaire, brume, charme, peaux et programmation."
+          "Dix effets modernisés en combat, en gardant leur identité : fracture, exécution, avalage, Glas, cendres, lien parasitaire, brume, charme, peaux et programmation.",
+          "Une jauge de souffle (3 pastilles) apparaît sur le bord gauche des cartes qui esquivent : une pastille se vide à chaque esquive, et à bout de souffle elles passent au rouge.",
+          "Programmation : chaque module a son icône et sa couleur dans son emplacement, son nom s’affiche quand la carte se programme, et il n’y a plus de limite d’emplacements."
         ]
       },
       {
