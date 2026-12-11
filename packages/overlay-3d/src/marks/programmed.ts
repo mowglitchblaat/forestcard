@@ -19,6 +19,92 @@ const GEAR =
 const BOLT = 'M13.5 2 4 14h6.5L9.5 22 20 9.5h-6.6z';
 
 type Look = { icon: string; colour: number; lit: number; litIcon: number; y: number };
+
+// The programming's modules (engine: mechanics/programming.ts, December 2026): each has its own icon
+// (a path in a 24 x 24 box) and colour in its slot, so the stream reads at a glance what is programmed.
+type ModuleLook = { icon: string; lit: number; litIcon: number };
+export const MODULE_ICONS: Readonly<Record<string, ModuleLook>> = {
+  breath: {
+    icon: 'M12 2c1 4 6 6.5 6 12a6 6 0 0 1-12 0c0-3.2 2-5 2.6-7.6C9.8 8 10.6 9.6 10.8 11.6 12.4 9.4 12.6 6 12 2z',
+    lit: 0xfb923c,
+    litIcon: 0xffedd5,
+  },
+  missiles: {
+    icon: 'M12 1.5c3.2 2.3 5 6.3 5 10.5l-1.8 3.5H8.8L7 12c0-4.2 1.8-8.2 5-10.5zM12 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9.5 16.5h5L13.5 22h-3z',
+    lit: 0xf97316,
+    litIcon: 0xfed7aa,
+  },
+  reflect: {
+    icon: 'M3 6.5h12.5l-3-3L14 2l5.5 5.5L14 13l-1.5-1.5 3-3H3zM21 17.5H8.5l3 3L10 22l-5.5-5.5L10 11l1.5 1.5-3 3H21z',
+    lit: 0xc4b5fd,
+    litIcon: 0xede9fe,
+  },
+  multiStrike: {
+    icon: 'M2.5 2.5L5.5 2.5 16.5 13.5 13.5 16.5 2.5 5.5zM11.5 17.5L17.5 11.5 19 13 13 19zM16.2 18.3L18.3 16.2 22 19.9 19.9 22zM 21.5 2.5 L 18.5 2.5 7.5 13.5 10.5 16.5 21.5 5.5 z M 12.5 17.5 L 6.5 11.5 5 13 11 19 z M 7.8 18.3 L 5.7 16.2 2 19.9 4.1 22 z',
+    lit: 0xf87171,
+    litIcon: 0xfee2e2,
+  },
+  stun: {
+    icon: 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z',
+    lit: 0xfacc15,
+    litIcon: 0xfef9c3,
+  },
+  repair: {
+    icon: 'M21.5 6.5a5.5 5.5 0 0 1-7.3 5.2l-8 8a2.1 2.1 0 0 1-3-3l8-8A5.5 5.5 0 0 1 17.5 1.5l-3.3 3.3.9 3.2 3.2.9z',
+    lit: 0x4ade80,
+    litIcon: 0xdcfce7,
+  },
+  skin: {
+    icon: 'M1.5 21.5l3.3-10 3.3 10 3.9-16 3.9 16 3.3-10 3.3 10z',
+    lit: 0xef4444,
+    litIcon: 0xfee2e2,
+  },
+  atqBoost: {
+    icon: 'M12 2l9 9.5h-5.5V22h-7V11.5H3z',
+    lit: 0xfb7185,
+    litIcon: 0xffe4e6,
+  },
+  hpBoost: {
+    icon: 'M12 21.5l-1.5-1.4C5 15.1 2 12.4 2 8.6 2 5.5 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.5 22 8.6c0 3.8-3 6.5-8.5 11.5z',
+    lit: 0x22c55e,
+    litIcon: 0xdcfce7,
+  },
+  selfDestruct: {
+    icon: 'M10.5 22.5a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM14.6 7.9l2.3-2.3 1.6 1.6-2.3 2.3zM19 1.5h2v2.5h-2zM21 5h2.5v2H21zM16.5 2.3l1.4-.8 1.2 2-1.4.8z',
+    lit: 0xdc2626,
+    litIcon: 0xfecaca,
+  },
+  shield: {
+    icon: 'M12 1.5l8.5 3.2V11c0 5.3-3.6 9.9-8.5 11.5C7.1 20.9 3.5 16.3 3.5 11V4.7z',
+    lit: 0x38bdf8,
+    litIcon: 0xe0f2fe,
+  },
+  laser: {
+    icon: 'M1.5 10.8H14v2.4H1.5zM18 6.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z',
+    lit: 0xf43f5e,
+    litIcon: 0xffe4e6,
+  },
+  aim: {
+    icon: 'M10.8 1.5h2.4v7.3h-2.4zM10.8 15.2h2.4v7.3h-2.4zM1.5 10.8h7.3v2.4H1.5zM15.2 10.8h7.3v2.4h-7.3zM10.3 10.3h3.4v3.4h-3.4z',
+    lit: 0xfbbf24,
+    litIcon: 0xfef3c7,
+  },
+  jammer: {
+    icon: 'M10.8 10h2.4v12h-2.4zM5.6 3.6a9 9 0 0 0 0 12.8l1.7-1.7a6.6 6.6 0 0 1 0-9.4zM18.4 3.6l-1.7 1.7a6.6 6.6 0 0 1 0 9.4l1.7 1.7a9 9 0 0 0 0-12.8zM2.3 20.3L20.3 2.3l1.4 1.4-18 18z',
+    lit: 0xa78bfa,
+    litIcon: 0xede9fe,
+  },
+};
+
+// The modules each card is programming, in order, waiting for their slot (combat-fx: queued at the
+// « se programme » line, taken by the slot that lands next).
+const queued = new WeakMap<object, { p: string[]; u: string[] }>();
+export function queueProgramModule(card: object, ultimate: boolean, key: string): void {
+  if (!MODULE_ICONS[key]) return;
+  const q = queued.get(card) ?? { p: [], u: [] };
+  (ultimate ? q.u : q.p).push(key);
+  queued.set(card, q);
+}
 const PASSIVE: Look = { icon: GEAR, colour: 0x38bdf8, lit: 0x38bdf8, litIcon: 0xbae6fd, y: 0.937 };
 const ULTIMATE: Look = { icon: BOLT, colour: 0xfb923c, lit: 0xfb923c, litIcon: 0xfed7aa, y: 0.862 };
 const D = 0.066, // a slot's diameter, in card heights (combat.html's 3.6vh on a 22vw card)
@@ -26,9 +112,18 @@ const D = 0.066, // a slot's diameter, in card heights (combat.html's 3.6vh on a
 const DARK_ICON = 0x5b7486,
   DARK_RING = 0x3b5568;
 
-type Slot = { root: Container; ring: Graphics; icon: Graphics; glow: Sprite; leaving: boolean };
+type Slot = {
+  root: Container;
+  ring: Graphics;
+  icon: Graphics;
+  glow: Sprite;
+  leaving: boolean;
+  lit: number;
+  litIcon: number;
+};
 
-function makeSlot(look: Look, r: number): Slot {
+function makeSlot(base: Look, r: number, module?: ModuleLook): Slot {
+  const look = module ? { ...base, ...module } : base;
   const root = new Container({ label: 'slot' });
   const glow = new Sprite({ texture: glowTexture(), anchor: 0.5, tint: look.lit, alpha: 0 });
   glow.width = glow.height = r * 4;
@@ -44,7 +139,7 @@ function makeSlot(look: Look, r: number): Slot {
   icon.scale.set((r * 2 * 0.68) / 24);
   icon.tint = DARK_ICON;
   root.addChild(glow, disc, ring, icon);
-  return { root, ring, icon, glow, leaving: false };
+  return { root, ring, icon, glow, leaving: false, lit: look.lit, litIcon: look.litIcon };
 }
 
 function view(look: Look, max: number) {
@@ -106,7 +201,9 @@ function view(look: Look, max: number) {
       await scan().finally(() => landing--);
       // asked away while it was scanning in
       if (layer.destroyed || slots.filter((s) => !s.leaving).length >= wanted) return;
-      const s = makeSlot(look, r);
+      const q = queued.get(card);
+      const key = (look === ULTIMATE ? q?.u : q?.p)?.shift();
+      const s = makeSlot(look, r, key ? MODULE_ICONS[key] : undefined);
       s.root.scale.set(0); // pops in from nothing
       slots.push(s);
       layer.addChild(s.root);
@@ -117,8 +214,8 @@ function view(look: Look, max: number) {
     }
 
     function light(s: Slot, flash: boolean) {
-      s.ring.tint = look.lit;
-      s.icon.tint = look.litIcon;
+      s.ring.tint = s.lit;
+      s.icon.tint = s.litIcon;
       s.glow.alpha = 0.45;
       if (!flash) return;
       detach(

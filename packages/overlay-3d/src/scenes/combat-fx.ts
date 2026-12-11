@@ -17,6 +17,7 @@ import { CardMoves } from '../moves/host.ts';
 import type { MoveKind } from '../moves/registry.ts';
 import type { CardStatuses } from '../status/host.ts';
 import { isTerrain, type CombatTerrain } from './terrain.ts';
+import { queueProgramModule } from '../marks/programmed.ts';
 import type { LegacyEffects } from '../original/effects.ts';
 
 // The programming's modules (engine: mechanics/programming.ts), as a programmed card announces them.
@@ -341,6 +342,7 @@ export function mechanicsOf(ctx: MechanicsContext) {
           color: mod?.color ?? (q === 'u' ? '#fdba74' : '#7dd3fc'),
         };
         ctx.legacy.say(f.card, said.txt, said.color, true);
+        if (mod) queueProgramModule(f.card, q === 'u', String(raw['m']));
         const queue = programmedQueue.get(f) ?? [];
         queue.push(said);
         programmedQueue.set(f, queue);
