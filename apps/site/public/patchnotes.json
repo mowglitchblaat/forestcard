@@ -1,5 +1,34 @@
 [
   {
+    "date": "2026-12-11",
+    "intro": "La programmation se renouvelle : fini le tirage dans tout le jeu, les machines piochent désormais dans leurs propres modules, et peuvent s’autodétruire.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Programmation : une programmation pioche maintenant parmi 14 modules, la même liste pour toutes les cartes : souffle de feu, missiles (brûlure ou poison), renvoi de dégâts, multi-attaque, étourdissement, réparation, peau à pics (saignement), boost d’ATQ, boost de PV, autodestruction, bouclier, laser, visée et brouilleur.",
+          "Plus d’échanges de PV ou d’ATQ, ni de soins permanents tirés au hasard : les combats contre les machines ne devraient plus s’éterniser.",
+          "Les boosts d’ATQ et de PV s’appliquent pour de bon dès l’activation ; l’étourdissement programmé ne sert qu’une fois.",
+          "Autodestruction : une machine qui tombe pour de bon explose sur son adversaire (15 à 25 % de ses PV max, impossible à esquiver ou à bloquer). Si l’explosion l’achève, les deux tombent ensemble : match nul en 1 contre 1.",
+          "Le vol de vie n’est plus un soin : rien ne le réduit (anti-soin) ni ne le partage (lien parasitaire), et il ne déclenche plus ce que déclenche un soin."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "L’autodestruction a son animation : la machine surchauffe, explose, et une boule de feu frappe l’adversaire.",
+          "Dix effets modernisés en combat, en gardant leur identité : fracture, exécution, avalage, Glas, cendres, lien parasitaire, brume, charme, peaux et programmation."
+        ]
+      },
+      {
+        "titre": "Admin",
+        "points": [
+          "La recherche des images inutilisées fonctionne de nouveau, et beaucoup plus vite."
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-12-10",
     "intro": "Les combats s’ouvrent maintenant sur un écran VS à tes couleurs, et les Succès arrivent avec leurs récompenses.",
     "groupes": [
