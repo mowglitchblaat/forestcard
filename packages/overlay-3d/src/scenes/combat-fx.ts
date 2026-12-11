@@ -19,6 +19,26 @@ import type { CardStatuses } from '../status/host.ts';
 import { isTerrain, type CombatTerrain } from './terrain.ts';
 import type { LegacyEffects } from '../original/effects.ts';
 
+// The programming's modules (engine: mechanics/programming.ts), as a programmed card announces them.
+const PROGRAM_MODULES: Readonly<Record<string, { name: string; icon: string; color: string }>> = {
+  breath: { name: 'Souffle de feu', icon: '🔥', color: '#fb923c' },
+  missiles: { name: 'Missiles', icon: '🚀', color: '#f97316' },
+  reflect: { name: 'Renvoi de dégâts', icon: '🪞', color: '#c4b5fd' },
+  multiStrike: { name: 'Multi-attaque', icon: '⚔️', color: '#fca5a5' },
+  stun: { name: 'Étourdissement', icon: '💫', color: '#fde047' },
+  repair: { name: 'Réparation', icon: '🔧', color: '#86efac' },
+  skin: { name: 'Peau à pics', icon: '🦔', color: '#f87171' },
+  atqBoost: { name: "Boost d'ATQ", icon: '⬆️', color: '#fb7185' },
+  hpBoost: { name: 'Boost de PV', icon: '❤️', color: '#4ade80' },
+  selfDestruct: { name: 'Autodestruction', icon: '💣', color: '#ef4444' },
+  shield: { name: 'Bouclier', icon: '🛡️', color: '#7dd3fc' },
+  laser: { name: 'Laser', icon: '🔴', color: '#f43f5e' },
+  aim: { name: 'Visée', icon: '🎯', color: '#fbbf24' },
+  jammer: { name: 'Brouilleur', icon: '📡', color: '#a78bfa' },
+};
+// what each card has programmed and not activated yet, announced at its activation
+const programmedQueue = new WeakMap<object, { txt: string; color: string }[]>();
+
 export type FxFighter = { card: Card; statuses: CardStatuses; marks: CardMarks; moves: CardMoves };
 export type FxSide = { fighter: FxFighter; magic: Card | null; trap: Card | null };
 
@@ -311,23 +331,44 @@ export function mechanicsOf(ctx: MechanicsContext) {
         }
         const kind = q === 'u' ? 'programmedUltimate' : 'programmed';
         detach(ctx.legacy.programGear(f.card, q === 'u'));
-        ctx.legacy.say(
-          f.card,
-          q === 'u' ? 'Ultime programmé' : 'Passif programmé',
-          q === 'u' ? '#fdba74' : '#7dd3fc',
-        );
+        // the module drawn, by its name, icon and color (December 2026); else what the journal names
+        const mod = PROGRAM_MODULES[String(raw['m'])];
+        const lib = typeof raw['lib'] === 'string' && raw['lib'] ? raw['lib'] : null;
+        const said = {
+          txt: mod
+            ? `${mod.icon} ${lib ?? mod.name}`
+            : (lib ?? (q === 'u' ? 'Ultime programmé' : 'Passif programmé')),
+          color: mod?.color ?? (q === 'u' ? '#fdba74' : '#7dd3fc'),
+        };
+        ctx.legacy.say(f.card, said.txt, said.color, true);
+        const queue = programmedQueue.get(f) ?? [];
+        queue.push(said);
+        programmedQueue.set(f, queue);
         await wait(1100);
         detach(f.marks.set(kind, f.marks.level(kind) + 1));
         return;
       }
-      case 'prog_act':
+      case 'prog_act': {
         detach(ctx.legacy.programActivate(f.card));
         ctx.legacy.say(f.card, 'ACTIVATION !', '#38bdf8', true);
         await wait(550);
         detach(f.marks.tick('programmed'));
         detach(f.marks.tick('programmedUltimate'));
-        await wait(1350);
+        // what comes on, one after another (at most 4 names, then the count of the rest)
+        const queue = programmedQueue.get(f) ?? [];
+        programmedQueue.delete(f);
+        const shown = queue.slice(0, 4);
+        for (const s of shown) {
+          await wait(420);
+          ctx.legacy.say(f.card, s.txt, s.color);
+        }
+        if (queue.length > shown.length) {
+          await wait(420);
+          ctx.legacy.say(f.card, `+${queue.length - shown.length} autres`, '#94a3b8');
+        }
+        await wait(shown.length ? 700 : 1350);
         return;
+      }
       case 'prog_ult_pret':
         return detach(f.marks.tick('programmedUltimate'));
       // the terrains acting on a card

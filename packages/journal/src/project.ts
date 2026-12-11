@@ -2157,7 +2157,14 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
       return {
         t: 'statut',
         txt: `${name(e.side)} se programme : ${e.what === 'p' ? 'passif' : 'ultime'} « ${programLabel(e.label, e.effectType, e.drawn)} » (en attente)`,
-        o: { c: e.side, k: 'prog', quoi: e.what, n: e.n },
+        o: {
+          c: e.side,
+          k: 'prog',
+          quoi: e.what,
+          n: e.n,
+          lib: programLabel(e.label, e.effectType, e.drawn),
+          ...(e.drawn?.pool === 'modules' ? { m: e.drawn.key } : {}),
+        },
       };
     case 'stunnedCannot':
       return {
