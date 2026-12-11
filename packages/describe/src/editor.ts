@@ -168,6 +168,7 @@ export const EDITOR_FIELDS = {
   vv2: ['Transcendance : vol de vie niveau II (20 par défaut)', 'n'],
   vv3: ['Transcendance : vol de vie niveau III (30 par défaut)', 'n'],
   pctpv: ['% des PV max de la cible perdus par tour', 'n'],
+  pctexplo: ['Autodestruction : % de ses PV max infligés en explosant', 'n'],
   calcine: ['% des dégâts de brûlure retirés aux PV max (100 si vide, 0 = aucun)', 'n'],
   degtour: ['Points de dégâts par tour', 'n'],
   ciblem: ['Cible (adversaire par défaut)', ['adversaire', 'soi']],
@@ -600,6 +601,10 @@ export const EDITOR_PASSIVES: Record<PassiveType, EditorEntry> = {
   ],
   arme_vivante: [
     "⚔️ Arme vivante (réservé aux armes vivantes) : chaque forge de son combattant a 50 % de chances d'être double, jusqu'à 6 forges au lieu de 3 ; la brûlure la forge au lieu de la brûler (rien à 6 forges) ; insensible au saignement, au poison, au gel et à la foudre",
+  ],
+  autodestruction: [
+    "💥 Autodestruction : quand elle tombe pour de bon, explose sur l'adversaire pour X % de ses PV max",
+    'pctexplo',
   ],
   reconstruction: [
     '🔧 Reconstruction : à chaque mort, 65 % de chances de se réanimer avec 70 % de ses PV max ; à chaque reconstruction, −15 points de chance (5 % min) et −10 points de PV (20 % min)',

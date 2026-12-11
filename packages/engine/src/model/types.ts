@@ -184,6 +184,7 @@ export const PASSIVE_TYPES = [
   'peau',
   'invocation',
   'equipement',
+  'autodestruction',
 ] as const;
 export type PassiveType = (typeof PASSIVE_TYPES)[number];
 

@@ -169,6 +169,7 @@ const EFFECT_LABELS: Record<EffectType, (e: Fx) => string> = {
 
 const PASSIVE_LABELS: Record<PassiveType, (p: Fx) => string> = {
   evite_mort: () => 'Évite la mort',
+  autodestruction: () => 'Autodestruction',
   reanimation: () => 'Réanimation',
   multi_frappe: () => 'Frappes multiples',
   enchainement: () => 'Enchaînement',

@@ -13,6 +13,7 @@ import type {
   NatureImmunity,
   MistedStatus,
   ProgrammedDraw,
+  ProgrammingModuleKey,
   ProgrammedTrigger,
   RandomEffectKey,
   ForgeField,
@@ -288,6 +289,24 @@ const RANDOM_PASSIVE_LABELS: Record<RandomPassiveKey, string> = {
   detonation: 'Détonation',
 };
 
+// Names of the programming's modules (mechanics/programming.ts, December 2026).
+const MODULE_LABELS: Record<ProgrammingModuleKey, string> = {
+  breath: 'Souffle de feu',
+  missiles: 'Missiles',
+  reflect: 'Renvoi de dégâts',
+  multiStrike: 'Multi-attaque',
+  stun: 'Étourdissement',
+  repair: 'Réparation',
+  skin: 'Peau à pics',
+  atqBoost: "Boost d'ATQ",
+  hpBoost: 'Boost de PV',
+  selfDestruct: 'Autodestruction',
+  shield: 'Bouclier',
+  laser: 'Laser',
+  aim: 'Visée',
+  jammer: 'Brouilleur',
+};
+
 // A programmed ultimate's trigger, as the journal says it (x: its drawn value).
 const programTrigger = (t: ProgrammedTrigger, x: number): string => {
   const s = x > 1 ? 's' : '';
@@ -319,9 +338,11 @@ const programTrigger = (t: ProgrammedTrigger, x: number): string => {
 // admin label, else its type with spaces (legacy: lib).
 const programLabel = (label: unknown, effectType: unknown, drawn: ProgrammedDraw | undefined) =>
   drawn
-    ? drawn.pool === 'passives'
-      ? RANDOM_PASSIVE_LABELS[drawn.key]
-      : RANDOM_EFFECT_LABELS[drawn.key]
+    ? drawn.pool === 'modules'
+      ? MODULE_LABELS[drawn.key]
+      : drawn.pool === 'passives'
+        ? RANDOM_PASSIVE_LABELS[drawn.key]
+        : RANDOM_EFFECT_LABELS[drawn.key]
     : String((label || String(effectType).replace(/_/g, ' ')) as string);
 
 const BREATH_NAMES: Record<string, string> = {
@@ -1151,6 +1172,12 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
       switch (e.cause) {
         case 'direct':
           return { t: 'degats', txt: `${name(c)} subit ${n} dégâts directs`, o: { c, n } };
+        case 'selfDestruct':
+          return {
+            t: 'degats',
+            txt: `${name(c)} subit ${n} dégâts (autodestruction)`,
+            o: { c, n, k: 'autodestruction' },
+          };
         case 'lifeSteal':
         case 'attack':
           return { t: 'degats', txt: `${name(c)} subit ${n} dégâts`, o: { c, n } };
@@ -1333,6 +1360,12 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
       };
     case 'shattered':
       return { t: 'reanim_mort', txt: `${name(e.side)} est détruit !`, o: { c: e.side } };
+    case 'selfDestructed':
+      return {
+        t: 'autodestruction',
+        txt: `💥 AUTODESTRUCTION ! ${name(e.side)} explose sur ${name(e.target)} (${e.pct} % de ses PV max) !`,
+        o: { c: e.side, to: e.target, k: 'autodestruction' },
+      };
     case 'revived':
       return {
         t: 'reanim',

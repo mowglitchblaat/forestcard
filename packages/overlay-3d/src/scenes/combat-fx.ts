@@ -115,6 +115,16 @@ export function mechanicsOf(ctx: MechanicsContext) {
       }
       case 'detonation':
         return move(c, 'detonate');
+      case 'autodestruction': {
+        // a machine's self-destruct: it blows up, the blast crosses onto the opponent
+        const to = sideOf(raw['to']) ?? (c === null ? null : other(c));
+        if (f) {
+          f.statuses.clear();
+          detach(f.marks.clear());
+        }
+        if (c !== null && to !== null) return ctx.legacy.selfDestruct(c, to);
+        return;
+      }
       case 'reanim_mort':
         f?.statuses.clear();
         if (f) detach(f.marks.clear());

@@ -103,6 +103,7 @@ export const COMBAT: CombatConfig = {
     finstatut: 500,
     stat: 500,
     reanim_mort: 1600,
+    autodestruction: 400, // the blast itself is awaited (modern/deaths.ts: selfDestruct)
     reanim: 1400,
     fin: 2500,
     default: 700,

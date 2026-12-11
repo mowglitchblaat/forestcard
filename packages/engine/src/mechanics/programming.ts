@@ -4,11 +4,13 @@
 //     with nothing asleep: after an activation, at least one passive programming comes first.
 //   - Passive: the card acquires at random a passive or an ultimate from its programmable lists
 //     (`passifs`, `ultimes`); it sleeps (no effect) until the next activation. Without a list, it
-//     draws among all the game's passives (randomPassivePool) or ultimates (randomEffectPool).
+//     draws one of the programming's modules (MODULES, December 2026: the same list for every card,
+//     each with its values drawn in a range).
 //   - Active: what sleeps is installed on the card for good. The passives wake up (each with its own
-//     rules); each ultimate becomes one more ultimate of the card, with a number of uses, a delay
-//     between two uses and a trigger, all drawn at random (PROGRAMMED_TRIGGERS; `pumax` and `pdmax`
-//     cap the uses and the delay). It then fires like the card's own ultimate (mechanics/ultimates.ts).
+//     rules); a boost (ATQ, max HP) applies at once, for good; each ultimate becomes one more
+//     ultimate of the card, with a number of uses, a delay between two uses and a trigger, all drawn
+//     at random (PROGRAMMED_TRIGGERS; `pumax` and `pdmax` cap the uses and the delay; the stun: one
+//     use). It then fires like the card's own ultimate (mechanics/ultimates.ts).
 // An avoid-death or a revive already used does not come back.
 //
 // Effect programmation (a magic's or a trap's): the card playing it gains the programming passive
@@ -21,12 +23,12 @@ import { emit, id, opponent, over, roll, round, type Combat } from '../combat/co
 import { normalizePassives, type Side } from '../combat/state.ts';
 import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
 import type { Flow } from '../combat/flow.ts';
-import type { ProgrammedDraw, ProgrammedTrigger } from '../events.ts';
-import { randomEffectPool, randomPassivePool } from './random.ts';
+import type { ProgrammedDraw, ProgrammedTrigger, ProgrammingModuleKey } from '../events.ts';
+import { applyEffect } from '../combat/effects.ts';
 
 // A programmed effect, asleep until the next activation: `n` is its rank among all that the card
 // programmed (1, 2, 3…), which the overlay uses to find its icon.
-export type Programmed = { q: EffectData; n: number };
+export type Programmed = { q: EffectData; n: number; boost?: boolean; uses?: number };
 
 // Programming passive (legacy: pgm): how many programmings were launched, how many effects were
 // programmed, the passives and ultimates programmed but asleep, and what was drawn for the effects
@@ -79,11 +81,16 @@ export function program(c: Combat, s: Side, p: EffectData): void {
       })),
       ...bricks(p.ultimes as EffectData | null | undefined).map((q) => ({ what: 'u' as const, q })),
     ];
-    const it = pool.length
+    const it: Drawn = pool.length
       ? (pool[Math.floor(c.random() * pool.length)] as (typeof pool)[number])
-      : drawProgrammed(c, s, P);
+      : drawModule(c, P);
     const n = ++P.programmedCount;
-    (it.what === 'p' ? P.asleepPassives : P.asleepUltimates).push({ q: it.q, n });
+    (it.what === 'p' ? P.asleepPassives : P.asleepUltimates).push({
+      q: it.q,
+      n,
+      ...(it.boost ? { boost: true } : {}),
+      ...(it.uses ? { uses: it.uses } : {}),
+    });
     emit(c, {
       type: 'programmed',
       side: id(c, s),
@@ -96,15 +103,18 @@ export function program(c: Combat, s: Side, p: EffectData): void {
     return;
   }
   emit(c, { type: 'programmingActivated', side: id(c, s) });
-  if (P.asleepPassives.length) {
-    const count = P.asleepPassives.length;
-    P.asleepPassives.forEach(({ q }) => s.passives.push(q));
-    P.asleepPassives = [];
-    emit(c, { type: 'programmedPassivesAwake', side: id(c, s), count });
+  const boosts = P.asleepPassives.filter((z) => z.boost);
+  const passives = P.asleepPassives.filter((z) => !z.boost);
+  P.asleepPassives = [];
+  if (passives.length) {
+    passives.forEach(({ q }) => s.passives.push(q));
+    emit(c, { type: 'programmedPassivesAwake', side: id(c, s), count: passives.length });
   }
+  // a boost applies at once, for good (an ultimate's effect: it stays)
+  for (const { q } of boosts) if (s.hp > 0 && !over(c)) applyEffect(c, q, s, opponent(c, s));
   const ultimates = P.asleepUltimates;
   P.asleepUltimates = [];
-  for (const { q, n } of ultimates) install(c, s, p, P, q, n);
+  for (const { q, n, uses } of ultimates) install(c, s, p, P, q, n, uses);
 }
 
 // The triggers a programmed ultimate can draw: those of the admin's list (udecl) that happen in
@@ -136,8 +146,17 @@ const upTo = (c: Combat, v: unknown, d: number): number => {
 
 // An ultimate programmed and now installed: one more ultimate slot of the card, with its uses, its
 // delay and its trigger, drawn in this order.
-function install(c: Combat, s: Side, p: EffectData, P: Programming, q: EffectData, n: number) {
-  const uses = upTo(c, p.pumax, 3);
+function install(
+  c: Combat,
+  s: Side,
+  p: EffectData,
+  P: Programming,
+  q: EffectData,
+  n: number,
+  fixedUses?: number,
+) {
+  const drawnUses = upTo(c, p.pumax, 3);
+  const uses = fixedUses || drawnUses; // drawn anyway: the draws keep their order
   const delay = upTo(c, p.pdmax, 2);
   const k = Math.floor(c.random() * PROGRAMMED_TRIGGERS.length);
   const t = PROGRAMMED_TRIGGERS[k] as (typeof PROGRAMMED_TRIGGERS)[number];
@@ -176,22 +195,96 @@ function install(c: Combat, s: Side, p: EffectData, P: Programming, q: EffectDat
   });
 }
 
-// Without a list: a 50 % draw between a passive and an ultimate, then one entry of that pool, then
-// its values (legacy order: r() < .5, the entry, the maker).
-function drawProgrammed(c: Combat, s: Side, P: Programming): { what: 'p' | 'u'; q: EffectData } {
-  const x = opponent(c, s);
-  if (c.random() < 0.5) {
-    const pool = randomPassivePool(c, s, x);
-    const [key, make] = pool[Math.floor(c.random() * pool.length)] as (typeof pool)[number];
-    const q = make();
-    P.drawn.set(q, { pool: 'passives', key });
-    return { what: 'p', q };
-  }
-  const pool = randomEffectPool(c, s, x);
-  const [key, make] = pool[Math.floor(c.random() * pool.length)] as (typeof pool)[number];
-  const q = make();
-  P.drawn.set(q, { pool: 'effects', key });
-  return { what: 'u', q };
+type Drawn = { what: 'p' | 'u'; q: EffectData; boost?: boolean; uses?: number };
+
+// The programming's modules (December 2026), drawn by a programming without a list. Each one: a
+// passive ('p', woken up for good at the activation), a boost ('p' with boost: applied once, for
+// good, at the activation) or an ultimate ('u', installed with its uses, delay and trigger). Its
+// values are drawn in a range when it is programmed, in property order. Its order is balance.
+type ModuleMaker = (ri: (a: number, b: number) => number, pick: <T>(xs: T[]) => T) => Drawn;
+export const MODULES: [ProgrammingModuleKey, ModuleMaker][] = [
+  [
+    'breath',
+    (ri) => ({
+      what: 'u',
+      q: { type: 'souffle', val: ri(10, 18), statut: 'brulure', chance: ri(40, 70), tours: 2 },
+    }),
+  ],
+  [
+    'missiles',
+    (ri, pick) => ({
+      what: 'u',
+      q: {
+        type: 'missiles',
+        frappes: ri(1, 4),
+        val: ri(8, 18),
+        mstatut: pick(['brulure', 'poison']),
+        chance: 50,
+        niveau: 1,
+        tours: 2,
+        conso: 50,
+        bonus: 0,
+        recul: 0,
+      },
+    }),
+  ],
+  ['reflect', (ri) => ({ what: 'p', q: { type: 'renvoi', val: ri(15, 30), u: 'pct' } })],
+  [
+    'multiStrike',
+    (ri) => ({ what: 'p', q: { type: 'multi_frappe', chance: ri(30, 50), frappes: 2 } }),
+  ],
+  [
+    'stun',
+    () => ({ what: 'u', q: { type: 'etourdir_effet', ciblem: 'adversaire', tours: 1 }, uses: 1 }),
+  ],
+  ['repair', (ri) => ({ what: 'u', q: { type: 'soin', val: ri(10, 20), u: 'pct' } })],
+  [
+    'skin',
+    (ri) => ({
+      what: 'p',
+      q: { type: 'peau', pstatut: 'saignement', chance: ri(40, 70), niveau: 1, stours: 2 },
+    }),
+  ],
+  [
+    'atqBoost',
+    (ri) => ({
+      what: 'p',
+      boost: true,
+      q: { type: 'atq_mod', cible: 'soi', val: ri(15, 30), u: 'pct' },
+    }),
+  ],
+  [
+    'hpBoost',
+    (ri) => ({
+      what: 'p',
+      boost: true,
+      q: { type: 'pv_mod', cible: 'soi', val: ri(15, 30), u: 'pct' },
+    }),
+  ],
+  ['selfDestruct', (ri) => ({ what: 'p', q: { type: 'autodestruction', pctexplo: ri(15, 25) } })],
+  [
+    'shield',
+    (ri) => ({
+      what: 'p',
+      q: { type: 'reduc_degats', chance: ri(30, 50), val: ri(20, 40), u: 'pct' },
+    }),
+  ],
+  ['laser', (ri) => ({ what: 'p', q: { type: 'laser', chance: ri(30, 50), pctmax: ri(50, 100) } })],
+  ['aim', (ri) => ({ what: 'p', q: { type: 'critique', chance: ri(15, 30) } })],
+  [
+    'jammer',
+    (_, pick) => ({ what: 'u', q: { type: 'detruire', carte: pick(['magie', 'piege']) } }),
+  ],
+];
+
+// Without a list: one module, then its values.
+function drawModule(c: Combat, P: Programming): Drawn {
+  const ri = (a: number, b: number) => a + Math.floor(c.random() * (b - a + 1));
+  const pick = <T>(xs: T[]): T => xs[Math.floor(c.random() * xs.length)] as T;
+  const [key, make] = MODULES[Math.floor(c.random() * MODULES.length)] as (typeof MODULES)[number];
+  const it = make(ri, pick);
+  P.drawn.set(it.q, { pool: 'modules', key });
+  return it;
 }
 
 // Programming passive: at the start of its turn, before the attack.

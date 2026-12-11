@@ -18,6 +18,7 @@ import { furyOnHeal, furyOnLoss } from '../mechanics/fury.ts';
 import { weakened } from '../mechanics/contamination.ts';
 import { shareHeal, sharedParts } from '../mechanics/parasite.ts';
 import { reviveOnLethal, reviveTrapOnLethal, type TrapRevive } from '../mechanics/revive.ts';
+import { selfDestructOnLethal } from '../mechanics/self-destruct.ts';
 import { transformOnLethal } from '../mechanics/transformation.ts';
 import { emit, id, round, type Combat } from './combat.ts';
 import type { Side } from './state.ts';
@@ -92,6 +93,7 @@ export function damage(c: Combat, src: Side, dst: Side, n: number): number {
   if (n > 0) furyOnLoss(c, dst); // an incandescent fury gains (mechanics/fury.ts)
   src.damageDealt += n;
   if (lethal) reviveOnLethal(c, dst, trapRevive);
+  if (lethal) selfDestructOnLethal(c, dst); // a machine explodes, once its revives are settled
   if (after) c.pendingEffects.push(after);
   // the knell: HP now under its shadow takes the card, right after the damage line
   if (dst.status.knell && !c.knelling && dst.hp > 0)

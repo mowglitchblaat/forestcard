@@ -394,7 +394,7 @@ function programmingText(p: Fx): string {
   const N = isEmpty(p.nbpassif) ? 2 : nz(p.nbpassif);
   const um = isEmpty(p.pumax) ? 3 : Math.max(1, nz(p.pumax));
   const dm = isEmpty(p.pdmax) ? 2 : Math.max(1, nz(p.pdmax));
-  return `Programmation : à chaque tour, ${ch} % de chances de se programmer (les ${N} premières fois en passif, puis 50 % passif / 50 % actif). Passif : acquiert au hasard ${it.length ? (it as string[]).join(', ') : 'un passif ou un ultime parmi tous ceux du jeu'}, qui reste en attente. Actif (jamais à vide) : les passifs programmés s'activent pour toujours, chaque ultime programmé s'installe avec ${um} utilisation${um > 1 ? 's' : ''} max, ${dm} tour${dm > 1 ? 's' : ''} de délai max et un déclencheur tirés au hasard`;
+  return `Programmation : à chaque tour, ${ch} % de chances de se programmer (les ${N} premières fois en passif, puis 50 % passif / 50 % actif). Passif : acquiert au hasard ${it.length ? (it as string[]).join(', ') : "un module (souffle de feu, missiles, renvoi, multi-attaque, étourdissement, réparation, peau à pics, boost d'ATQ ou de PV, autodestruction, bouclier, laser, visée, brouilleur)"}, qui reste en attente. Actif (jamais à vide) : les passifs programmés s'activent pour toujours, les boosts s'appliquent pour toujours, chaque ultime programmé s'installe avec ${um} utilisation${um > 1 ? 's' : ''} max, ${dm} tour${dm > 1 ? 's' : ''} de délai max et un déclencheur tirés au hasard`;
 }
 
 // Scythe and laser (mechanics/scaling-strikes.ts).
@@ -545,6 +545,8 @@ const PASSIVE_TEXT: Record<PassiveType, (p: Fx, x: PassiveContext) => string> = 
     `Résistance : −${nz(p.val)} % de dégâts reçus des cartes de nature ${NATURE_NAME[String(p.nature)] ?? String(p.nature || '?')}`,
   arme_vivante: () =>
     "Arme vivante : chaque forge de son combattant a 50 % de chances d'être double, 6 forges max au lieu de 3 ; la brûlure la forge au lieu de la brûler (sans effet à 6 forges) ; insensible au saignement, au poison, au gel et à la foudre",
+  autodestruction: (p) =>
+    `💥 Autodestruction : quand elle tombe pour de bon, explose sur l'adversaire pour ${nz(p.pctexplo) || 20} % de ses PV max (inesquivable)`,
   reconstruction: () =>
     'Reconstruction : à chaque mort, 65 % de chances de se réanimer avec 70 % de ses PV max ; chaque reconstruction retire 15 points de chance (5 % min) et 10 points de PV (20 % min)',
   visee_maintenue: () =>

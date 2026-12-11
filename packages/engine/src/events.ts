@@ -178,6 +178,7 @@ export type StatCause =
 
 export type DamageCause =
   | 'direct'
+  | 'selfDestruct' // a machine's self-destruct, at its death (mechanics/self-destruct.ts)
   | 'lifeSteal'
   | 'breath'
   | 'poison'
@@ -297,9 +298,27 @@ export type ProgrammedTrigger =
   | 'statut'
   | 'adv_statut';
 
+// The programming's modules (mechanics/programming.ts, December 2026): what a programming without
+// a list draws.
+export type ProgrammingModuleKey =
+  | 'breath'
+  | 'missiles'
+  | 'reflect'
+  | 'multiStrike'
+  | 'stun'
+  | 'repair'
+  | 'skin'
+  | 'atqBoost'
+  | 'hpBoost'
+  | 'selfDestruct'
+  | 'shield'
+  | 'laser'
+  | 'aim'
+  | 'jammer';
 export type ProgrammedDraw =
   | { pool: 'passives'; key: RandomPassiveKey }
-  | { pool: 'effects'; key: RandomEffectKey };
+  | { pool: 'effects'; key: RandomEffectKey }
+  | { pool: 'modules'; key: ProgrammingModuleKey };
 
 // Forge (mechanics/forge.ts): which of the forging card's cards, and what grew on it.
 export type ForgeSlot = 'fighter' | 'magic' | 'trap';
@@ -527,6 +546,8 @@ export type DomainEvent =
   | { type: 'avoidDeathGranted'; side: SideIndex }
   | { type: 'reviveGranted'; side: SideIndex; pct: Num }
   | { type: 'shattered'; side: SideIndex }
+  // Self-destruct (mechanics/self-destruct.ts): down for good, the card explodes on its opponent.
+  | { type: 'selfDestructed'; side: SideIndex; target: SideIndex; pct: number }
   | { type: 'revived'; side: SideIndex; hp: number; pct: Num }
   | { type: 'reviveDenied'; side: SideIndex; by?: 'knell' } // killed by a detonation or the knell: no revive
   // Stats

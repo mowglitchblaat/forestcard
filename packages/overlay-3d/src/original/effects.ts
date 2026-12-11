@@ -15,7 +15,7 @@ import { boxOf, cl, ez, flot, nspr, orb, R, rr, type Box, type LegacyCanvas } fr
 import { bladeMesh, bladeTrail, fracture, halves, planted, slash } from '../modern/blows.ts';
 import { Mist, Tendrils } from '../modern/bonds.ts';
 import { charmCast, charmHeld } from '../modern/charm.ts';
-import { ashes, knellBell, knellDeath } from '../modern/deaths.ts';
+import { ashes, knellBell, knellDeath, selfDestruct } from '../modern/deaths.ts';
 import { programActivate, programGear } from '../modern/gears.ts';
 import { dots, skinContact, type SkinKind } from '../modern/skins.ts';
 import { faceTexture, FxStage } from '../modern/stage.ts';
@@ -1651,6 +1651,24 @@ export function legacyEffects(
     await gone;
   }
 
+  // ════════ SELF-DESTRUCT (December 2026, a programming module): the fallen machine overheats, its
+  // red light blinks faster, it blows up and the blast crosses the board onto the opponent. The card
+  // stays hidden (no shatter after). ════════
+  async function autodestruction(c: LegacyCard, target: LegacyCard): Promise<void> {
+    const k = K(c);
+    flot(fx, k, 'AUTODESTRUCTION', '#f97316', true);
+    await selfDestruct(st, k, K(target), faceCanvas(app, c), {
+      boom: () => {
+        c.root.visible = false;
+        hooks.shake(14, 420);
+      },
+      hit: () => {
+        hooks.shake(8, 260);
+        void nudge(target, [Math.sign(K(target).cx - k.cx) * 16, -4], [0, 0], 320);
+      },
+    });
+  }
+
   // ════════ THE TRANSCENDENCE (combat.html: a golden aura, a halo without its cross; modernised):
   // a pillar of golden light falls on the card from above, the card rises into it; a halo forms over
   // it, rays turn behind it, motes of light climb; a flash and a ring of light at the peak, then the
@@ -1910,6 +1928,12 @@ export function legacyEffects(
     // the card breaks (the legacy's briser); resolves once it has burst, its pieces still falling
     shatter: (c: LegacyCard) => briser(c),
     ashes: (c: LegacyCard) => cendres(c),
+    // a machine's self-destruct, from side `from` onto side `to` (resolves once the blast struck)
+    selfDestruct(from: 0 | 1, to: 0 | 1): Promise<void> {
+      const a = NFX.cards[from],
+        b = NFX.cards[to];
+      return a && b ? autodestruction(a, b) : Promise.resolve();
+    },
     knellBell: (c: LegacyCard) => glasCloche(c),
     knellDeath: (c: LegacyCard) => glasMort(c),
     ultimate: (c: LegacyCard) => aura(c),

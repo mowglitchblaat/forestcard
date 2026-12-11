@@ -148,6 +148,7 @@ export const TRIGGER_FACT: { [K in EventType]: Classify<K> | null } = {
   avoidDeathGranted: null,
   reviveGranted: null,
   shattered: null,
+  selfDestructed: null,
   revived: fact('revive'),
   reviveDenied: null,
   statChanged: (e) =>

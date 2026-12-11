@@ -296,3 +296,155 @@ export function ashes(st: FxStage, k: Box, face: HTMLCanvasElement): Promise<voi
     })
     .finally(d.free);
 }
+
+const BLAST = [0xffffff, 0xffe08a, 0xff8a2a, 0xff3b1a];
+
+/**
+ * Self-destruct (a machine's programming module): the fallen card overheats, its warning light
+ * blinks faster and faster while sparks crackle off it; then it blows up in a white flash, rings of
+ * fire and shards, and the blast crosses the board to strike the opponent `to`. `boom`: the card
+ * bursts (the caller hides it, shakes the screen); `hit`: the blast reaches the opponent. Resolves
+ * once the blast has struck.
+ */
+export function selfDestruct(
+  st: FxStage,
+  k: Box,
+  to: Box,
+  face: HTMLCanvasElement,
+  on: { boom: () => void; hit: () => void },
+): Promise<void> {
+  const d = dissolve(face, k, [0, -1], [1, 0.35, 0.1], [1.2, 0.9, 0.6]);
+  const crackle = stream(60);
+  let boomed = false,
+    struck = false;
+  return st
+    .moment(2.4, (box) => {
+      const warn = lit(box, glowTexture(), k.cx, k.cy, k.w * 1.5, 0xff2a1a, k.h * 0.9);
+      box.addChild(d.mesh);
+      const core = lit(box, glowTexture(), k.cx, k.cy, k.w * 0.9, 0xffffff);
+      core.alpha = 0;
+      // the blast: a ball of fire that crosses from the card to the opponent
+      const ball = lit(box, glowTexture(), k.cx, k.cy, k.w * 0.7, 0xff8a2a);
+      ball.alpha = 0;
+      const BOOM = 1.15,
+        HIT = 1.55;
+      return (t) => {
+        d.set('uTime', t);
+        if (t < BOOM) {
+          // the countdown: a red light blinking faster, the card glowing hotter and shaking
+          const u = t / BOOM;
+          const blink = 0.5 + 0.5 * Math.sin(t * (8 + 40 * u * u));
+          warn.alpha = (0.25 + 0.6 * u) * blink;
+          d.set('uGrey', 0);
+          d.set('uChar', u * 0.35);
+          d.set('uQ', 0);
+          d.mesh.position.set(R(-1, 1) * k.w * 0.012 * u, R(-1, 1) * k.w * 0.012 * u);
+          core.alpha = u * u * 0.6;
+          for (let i = crackle(t); i > 0; i--)
+            st.let('spark', {
+              x: k.x + k.w * Math.random(),
+              y: k.y + k.h * Math.random(),
+              vx: k.w * R(-0.8, 0.8),
+              vy: -k.h * R(0.1, 0.6),
+              life: R(0.2, 0.45),
+              size: k.w * R(0.01, 0.022),
+              tint: BLAST[(Math.random() * 3) | 0]!,
+              drag: 2,
+              gravity: k.h * 0.4,
+            });
+          return;
+        }
+        if (!boomed) {
+          boomed = true;
+          d.mesh.visible = false;
+          warn.alpha = 0;
+          st.flash(k.cx, k.cy, k.w * 3.2, 0xffffff, 380, 1);
+          for (let i = 0; i < 3; i++)
+            st.ring(
+              k.cx,
+              k.cy,
+              k.w * (1.6 + i * 0.9),
+              BLAST[i + 1]!,
+              520 + i * 180,
+              1,
+              0.95 - i * 0.2,
+            );
+          st.throw('ember', {
+            x: k.cx,
+            y: k.cy,
+            count: 46,
+            speed: k.w * 2.4,
+            size: k.w * 0.05,
+            tint: BLAST,
+            life: 1.1,
+            drag: 1.6,
+            gravity: k.h * 0.3,
+          });
+          st.throw('shard', {
+            x: k.cx,
+            y: k.cy,
+            count: 26,
+            speed: k.w * 2,
+            size: k.w * 0.05,
+            tint: [0x3a3f47, 0x6b7280, 0x9ca3af, 0x1f2937],
+            life: 1.3,
+            drag: 0.9,
+            gravity: k.h * 0.9,
+          });
+          st.throw('puff', {
+            x: k.cx,
+            y: k.cy,
+            count: 8,
+            speed: k.w * 0.6,
+            size: k.w * 0.55,
+            tint: 0x2a1d18,
+            life: 1.8,
+            gravity: -k.h * 0.2,
+            jitter: k.w * 0.4,
+          });
+          on.boom();
+        }
+        const fade = 1 - cl((t - BOOM) / 0.35);
+        core.alpha = fade;
+        core.scale.set(1 + (t - BOOM) * 4);
+        // the fireball flies to the opponent
+        const v = cl((t - BOOM) / (HIT - BOOM));
+        const e = ez(v);
+        ball.alpha = v < 1 ? 0.95 : 0;
+        ball.position.set(
+          k.cx + (to.cx - k.cx) * e,
+          k.cy + (to.cy - k.cy) * e - Math.sin(v * Math.PI) * k.h * 0.18,
+        );
+        if (v < 1 && Math.random() < 0.8)
+          st.let('ember', {
+            x: ball.position.x,
+            y: ball.position.y,
+            vx: k.w * R(-0.2, 0.2),
+            vy: -k.h * R(0, 0.2),
+            life: R(0.3, 0.6),
+            size: k.w * R(0.02, 0.045),
+            tint: BLAST[1 + ((Math.random() * 3) | 0)]!,
+            drag: 1.2,
+            gravity: 0,
+          });
+        if (v >= 1 && !struck) {
+          struck = true;
+          st.flash(to.cx, to.cy, to.w * 1.8, 0xffb347, 320, 0.95);
+          st.ring(to.cx, to.cy, to.w * 1.7, 0xff5a14, 480, 1, 0.9);
+          st.throw('ember', {
+            x: to.cx,
+            y: to.cy,
+            count: 22,
+            speed: to.w * 1.5,
+            size: to.w * 0.04,
+            tint: BLAST,
+            life: 0.8,
+            drag: 1.8,
+            gravity: to.h * 0.3,
+          });
+          on.hit();
+        }
+      };
+    })
+    .finally(d.free);
+}
