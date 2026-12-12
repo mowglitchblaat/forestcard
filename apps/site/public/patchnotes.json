@@ -1,5 +1,17 @@
 [
   {
+    "date": "2026-12-12",
+    "intro": "Un peu plus de suspense dans le calendrier de l’Avent.",
+    "groupes": [
+      {
+        "titre": "Boutique et boosters",
+        "points": [
+          "Certains jours du calendrier de l’Avent offrent un booster surprise : chaque joueur reçoit un booster tiré au hasard parmi ceux en vente en boutique."
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-12-11",
     "intro": "La programmation se renouvelle : fini le tirage dans tout le jeu, les machines piochent désormais dans leurs propres modules, et peuvent s’autodétruire.",
     "groupes": [
