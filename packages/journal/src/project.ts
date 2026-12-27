@@ -1088,6 +1088,12 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
             txt: `${name(e.side)} digère : il n'attaque pas`,
             o: { c: e.side, k: 'digere' },
           };
+        case 'asleep':
+          return {
+            t: 'statut',
+            txt: `${name(e.side)} dort : il n'attaque pas`,
+            o: { c: e.side, k: 'dodo_tour' },
+          };
         case 'stunned':
           return {
             t: 'statut',
@@ -1172,6 +1178,12 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
       switch (e.cause) {
         case 'direct':
           return { t: 'degats', txt: `${name(c)} subit ${n} dégâts directs`, o: { c, n } };
+        case 'dodgeReturn':
+          return {
+            t: 'degats',
+            txt: `${name(c)} subit ${n} dégâts (retour de bambou)`,
+            o: { c, n, k: 'bambou' },
+          };
         case 'selfDestruct':
           return {
             t: 'degats',
@@ -1360,6 +1372,24 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
       };
     case 'shattered':
       return { t: 'reanim_mort', txt: `${name(e.side)} est détruit !`, o: { c: e.side } };
+    case 'dodgeStored':
+      return {
+        t: 'statut',
+        txt: `${name(e.side)} garde en réserve les ${e.amount} dégâts esquivés (réserve : ${e.total})`,
+        o: { c: e.side, k: 'bambou_reserve', n: e.total },
+      };
+    case 'dodgeReturned':
+      return {
+        t: 'statut',
+        txt: `RETOUR DE BAMBOU ! ${name(e.side)} rend à ${name(e.target)} les coups esquivés (${e.power} dégâts sur ${e.stored} en réserve) !`,
+        o: { c: e.side, k: 'bambou', to: e.target, n: e.power, r: e.stored },
+      };
+    case 'fellAsleep':
+      return {
+        t: 'statut',
+        txt: `Gros coup de barre : ${name(e.side)} s'endort (${e.attacks > 1 ? `${e.attacks} attaques sautées` : 'prochaine attaque sautée'})`,
+        o: { c: e.side, k: 'dodo', n: e.attacks },
+      };
     case 'winded':
       return e.level >= 3
         ? {
@@ -1417,6 +1447,10 @@ function toLine(e: DomainEvent, { name, pseudo, at, players }: Lookups): Line | 
           return { t: 'stat', txt: `${who} +${d}`, o: mod };
         case 'fatigue':
           return { t: 'stat', txt: `${who} −${-d} (fatigue)`, o: mod };
+        case 'backlash':
+          return { t: 'stat', txt: `${who} −${-d} (mal réveillé)`, o: mod };
+        case 'backlashEnded':
+          return { t: 'stat', txt: `${who} +${d} (bien réveillé)`, o: mod };
         case 'fatigueRemoved':
           return { t: 'stat', txt: `${who} +${d} (fatigue retirée)`, o: mod };
         case 'fatigueEnded':

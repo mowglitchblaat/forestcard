@@ -76,6 +76,7 @@ const CATEGORY_OF: Record<string, string> = {
   etourdir_effet: 'etourdi',
   esquive: 'esquive',
   esquive_mod: 'esquive',
+  retour_esquive: 'esquive',
   evite_mort: 'vie',
   mort_evitee: 'vie',
   reanimation: 'vie',

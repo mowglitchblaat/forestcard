@@ -27,6 +27,7 @@ const BY_KEY: Readonly<Record<string, Group>> = {
   blesse_creatures: 'Invocations et transformations',
   tue_creature: 'Invocations et transformations',
   transformation: 'Invocations et transformations',
+  retour_esquive: 'Invocations et transformations',
   // equipment
   equipement: 'Équipement',
   vol_equipement: 'Équipement',

@@ -1874,6 +1874,7 @@ Object.assign(NK,{
  'statut:forge':e=>{nForge(e.c,e.n,e.s,e.m);forgeBadge(e.c,e.s,e.n)},'statut:forge_vide':e=>flot(e.c,'Plus rien à forger','#fdba74'),
  'statut:arme_immunite':e=>flot(e.c,'⚔️ Arme vivante : insensible','#fdba74'),'statut:arme_feu':e=>flot(e.c,e.f?'🔥 Le feu la forge !':'🔥 Sans effet','#fb923c',e.f?'big':undefined),'statut:fauche':e=>nFauche(e.c,e.cible,e.n,e.p,e.a),'statut:laser':e=>nLaser(e.c,e.cible,e.n,e.p),
  'statut:orage':e=>nOrage(e.c),'statut:essaim':e=>nTerrain(e.c,'essaim'),'statut:foret':e=>nTerrain(e.c,'foret'),'statut:cathedrale':e=>nTerrain(e.c,'cathedrale'),'statut:lune':e=>nTerrain(e.c,'lune'),'statut:grimoire':e=>nTerrain(e.c,'grimoire'),'statut:theatre':e=>nTerrain(e.c,'theatre'),'statut:fournaise':e=>nTerrain(e.c,'fournaise',e.f===1),
+ 'statut:bambou_reserve':e=>flot(e.c,'🎋 Réserve : '+e.n,'#86efac'),'statut:bambou':async e=>{flot(e.c,'RETOUR DE BAMBOU !','#bef264','big');await wait(900)},'statut:dodo':async e=>{flot(e.c,'💤 Gros coup de barre…','#c7d2fe');await wait(700)},'statut:dodo_tour':async e=>{flot(e.c,'💤 Il dort','#c7d2fe');await wait(500)},
  'statut:reconstruction_ratee':e=>flot(e.c,'🔧 Reconstruction ratée ('+e.n+' %)','#94a3b8'),'statut:forge_creation':e=>{nForgeCreation(e.c,e.s==='piege');forgeBadge(e.c,e.s==='piege'?'trap':'magic',0);forgeSlot(e)}});
 async function jouer(res){
  file.push(res);if(enCours)return;enCours=true;

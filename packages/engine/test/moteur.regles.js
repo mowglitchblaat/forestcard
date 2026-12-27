@@ -3090,3 +3090,42 @@ test('essoufflement : chaque esquive retire 10 points d\'esquive (3 crans au plu
   const sans = taux(0), avec = taux(10);
   assert.ok(Math.abs(sans - 0.75) < 0.06 && avec < sans - 0.08 && avec > 0.4, `esquive ${Math.round(sans * 100)} % sans, ${Math.round(avec * 100)} % avec l'essoufflement`);
 });
+
+// ================= Retour de bambou (décembre 2026) =================
+const panda = (x = {}, conditions = [{ type: 'esquives', val: 2 }]) => [{ nom: 'Panda', conditions, atq: 20, passif: { type: 'saignement', chance: 0, niveau: 1, tours: 1 }, effets: [{ type: 'retour_esquive', ...x }] }];
+const esquiveur = (formes, x = {}) => C('A', 10, SOLIDE, { formes, passif: { type: 'esquive', chance: 100 }, ...x });
+const REGLES_BAMBOU = { plafondEsquive: 100, essoufflement: 0, maxTours: 10, maxProlong: 0 };
+
+test('retour de bambou : rend X % des dégâts esquivés, en se transformant pendant l\'attaque adverse', () => {
+  const r = combat([esquiveur(panda({ val: 50 }))], [C('B', 30, SOLIDE)], { regles: REGLES_BAMBOU });
+  assert.deepEqual(lignes(r, e => e.k === 'bambou_reserve').map(e => e.n), [30, 60]);
+  const coups = lignes(r, e => e.t === 'degats' && e.k === 'bambou');
+  assert.equal(coups.length, 1, 'une seule fois');
+  assert.deepEqual([coups[0].c, coups[0].n], [1, 30], '50 % de 60');
+  const i = r.journal.findIndex(e => e.k === 'transformation');
+  assert.equal(r.journal[i - 1].k, 'bambou_reserve', 'juste après l\'esquive');
+});
+
+test('retour de bambou : plafonné, et sans esquive ni dégâts ni contrecoup', () => {
+  const fort = combat([esquiveur(panda())], [C('B', 500, SOLIDE)], { regles: REGLES_BAMBOU });
+  assert.equal(lignes(fort, e => e.t === 'degats' && e.k === 'bambou')[0].n, 80);
+  const vide = combat([C('A', 10, 1000, { formes: panda({}, [{ type: 'pv_sous', val: 90 }]) })], [C('B', 60, SOLIDE)], { regles: REGLES_BAMBOU });
+  assert.equal(transfos(vide).length, 1);
+  assert.equal(lignes(vide, e => ['bambou', 'dodo', 'dodo_tour'].includes(e.k)).length, 0);
+});
+
+test('retour de bambou : contrecoup, une attaque sautée puis deux attaques à -30 % d\'ATQ, non purifiable', () => {
+  const purif = MAG('Pur', { type: 'purification', fois: 9, every: 1 });
+  const r = combat([esquiveur(panda()), purif], [C('B', 30, SOLIDE)], { regles: REGLES_BAMBOU });
+  assert.equal(lignes(r, e => e.k === 'dodo_tour' && e.c === 0).length, 1, 'une attaque sautée');
+  const apres = r.journal.slice(r.journal.findIndex(e => e.k === 'dodo_tour'));
+  const atq = apres.filter(e => e.t === 'attaque' && e.c === 0).map(e => e.atq[0]);
+  assert.deepEqual(atq.slice(0, 4), [14, 14, 20, 20]);
+});
+
+test('retour de bambou : s\'il fait tomber l\'attaquant, le combat s\'arrête là', () => {
+  const r = combat([esquiveur(panda())], [C('B', 30, 25, { passif: { type: 'multi_frappe', chance: 100, frappes: 4 } })], { regles: REGLES_BAMBOU });
+  assert.equal(r.gagnant, 0);
+  const i = r.journal.findIndex(e => e.k === 'bambou' && e.t === 'degats');
+  assert.equal(r.journal.slice(i).filter(e => e.t === 'frappe' || e.t === 'esquive').length, 0);
+});

@@ -557,6 +557,21 @@ export function mechanicsOf(ctx: MechanicsContext) {
         return ctx.legacy.say(f.card, '😴 Digestion…', '#c4b5fd');
       case 'digere':
         return ctx.legacy.say(f.card, '😴 Digère', '#c4b5fd');
+      // the dodge return (engine: mechanics/dodge-return.ts): stored, given back, then it sleeps
+      case 'bambou_reserve':
+        ctx.legacy.bambooStore(f.card);
+        return ctx.legacy.say(f.card, `🎋 Réserve : ${l.n ?? 0}`, '#86efac');
+      case 'bambou': {
+        const to = sideOf(raw['to']) ?? other(c!);
+        ctx.legacy.say(f.card, 'RETOUR DE BAMBOU !', '#bef264');
+        return ctx.legacy.bamboo(c!, to, l.n ?? 0);
+      }
+      case 'dodo':
+        ctx.legacy.say(f.card, 'Gros coup de barre…', '#c7d2fe');
+        return ctx.legacy.snore(f.card);
+      case 'dodo_tour':
+        ctx.legacy.say(f.card, '💤 Il dort', '#c7d2fe');
+        return ctx.legacy.snore(f.card);
       // ice and fire
       case 'glaciation':
         return detach(f.statuses.tick('frost'));

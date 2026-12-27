@@ -854,6 +854,22 @@ const EFFECT_TEXT: Record<EffectType, (e: Fx, x: EffectContext) => string[]> = {
   transformation: (e) => [
     nz(e.forme) > 0 ? `Se transforme (forme ${nz(e.forme)})` : 'Se transforme (sa forme suivante)',
   ],
+  retour_esquive: (e) => {
+    const or = (v: unknown, d: number) => (isEmpty(v) ? d : nz(v));
+    const sleep = or(e.tours, 1),
+      tired = or(e.fattours, 2);
+    const price = [
+      sleep > 0
+        ? sleep > 1
+          ? `saute ses ${sleep} prochaines attaques`
+          : 'saute sa prochaine attaque'
+        : '',
+      tired > 0 ? `perd de l'ATQ (fatigue ${roman(nz(e.niveau) || 2)}) pendant ${trs(tired)}` : '',
+    ].filter(Boolean);
+    return [
+      `Retour de bambou : rend d'un coup ${or(e.val, 100)} % des dégâts esquivés jusque-là (${or(e.plafond, 80)} au plus)${price.length ? `, puis s'endort : ${price.join(', puis ')} (rien ne le purifie)` : ''}`,
+    ];
+  },
   peau: (e) => [
     `Couvre son combattant d'une ${skinTxt(e).charAt(0).toLowerCase()}${skinTxt(e).slice(1)}${nz(e.tours) > 0 ? `, pendant ${trs(nz(e.tours))}` : " jusqu'à la fin du combat"}`,
   ],

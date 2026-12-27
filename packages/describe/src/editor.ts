@@ -266,7 +266,10 @@ export const EDITOR_FIELDS = {
     'Réaction : stat qui augmente (ATQ, PV, esquive %, chance de bloquer un coup %, réduction des dégâts %)',
     ['atq', 'pv', 'esquive', 'blocage', 'reduc'],
   ],
-  plafond: ['Réaction : plafond du gain total (vide ou 0 = aucun)', 'n'],
+  plafond: [
+    'Réaction : plafond du gain total (vide ou 0 = aucun) · Retour de bambou : dégâts max (80 par défaut)',
+    'n',
+  ],
 } as const satisfies Record<string, Field>;
 
 export type FieldKey = keyof typeof EDITOR_FIELDS;
@@ -644,6 +647,14 @@ export const EDITOR_ULTIMATES: { readonly [K in EffectType]?: EditorEntry } = {
   ],
   blesse_creatures: ['🐾 Chasse aux créatures : inflige X dégâts à chaque créature adverse', 'val'],
   tue_creature: ['🐾 Exorcisme : tue la créature adverse la plus résistante'],
+  retour_esquive: [
+    "🎋 Retour de bambou : rend d'un coup X % (Valeur, 100 par défaut) des dégâts des coups que la carte a esquivés jusque-là, puis elle s'endort : elle saute ses X prochaines attaques (Nb de tours, 1 par défaut), puis perd de l'ATQ (niveau de fatigue, II par défaut) pendant X tours (2 par défaut) ; rien ne le purifie, et sans esquive il ne se passe rien",
+    'val',
+    'plafond',
+    'tours',
+    'niveau',
+    'fattours',
+  ],
   transformation: [
     '🦋 Transformation : le combattant prend une de ses formes (sans attendre ses conditions)',
     'forme',
@@ -1000,6 +1011,14 @@ export const EDITOR_MAGICS: { readonly [K in EffectType]?: EditorEntry } = {
   ],
   blesse_creatures: ['🐾 Chasse aux créatures : inflige X dégâts à chaque créature adverse', 'val'],
   tue_creature: ['🐾 Exorcisme : tue la créature adverse la plus résistante'],
+  retour_esquive: [
+    "🎋 Retour de bambou : rend d'un coup X % (Valeur, 100 par défaut) des dégâts des coups que la carte a esquivés jusque-là, puis elle s'endort : elle saute ses X prochaines attaques (Nb de tours, 1 par défaut), puis perd de l'ATQ (niveau de fatigue, II par défaut) pendant X tours (2 par défaut) ; rien ne le purifie, et sans esquive il ne se passe rien",
+    'val',
+    'plafond',
+    'tours',
+    'niveau',
+    'fattours',
+  ],
   transformation: [
     '🦋 Transformation : le combattant prend une de ses formes (sans attendre ses conditions)',
     'forme',

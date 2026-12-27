@@ -8,6 +8,7 @@ import type { EffectContext, EffectRules } from '../combat/effect-context.ts';
 import type { StrikeFlow } from '../combat/flow.ts';
 import type { Side } from '../combat/state.ts';
 import { frostDodgeMalus } from './frost.ts';
+import { storeDodge } from './dodge-return.ts';
 import { gagOnDodge } from './gag.ts';
 import { terrainDodge } from './terrain.ts';
 import { natureDodge } from './nature.ts';
@@ -49,6 +50,8 @@ export function dodge(c: Combat, at: Attack): StrikeFlow {
   const { d, idd } = at;
   if (dodges(c, d)) {
     emit(c, { type: 'dodged', side: idd });
+    // a card storing its dodges: the form this one brings acts at once, and may fell the attacker
+    if (storeDodge(c, at) && over(c)) return 'stop';
     // a gagged card slips on a banana: it takes a share of the strike anyway (mechanics/gag.ts)
     if (gagOnDodge(c, at) && (d.hp <= 0 || over(c))) return 'stop';
     return 'next';

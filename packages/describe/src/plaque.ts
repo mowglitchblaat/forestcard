@@ -161,6 +161,7 @@ const EFFECT_LABELS: Record<EffectType, (e: Fx) => string> = {
   blesse_creatures: () => 'Chasse aux créatures',
   tue_creature: () => 'Exorcisme',
   transformation: () => 'Transformation',
+  retour_esquive: () => 'Retour de bambou',
   reconstruction: () => 'Reconstruction',
   brisure_volonte: () => 'Brisure de volonté',
   verrouillage_total: () => 'Verrouillage total',

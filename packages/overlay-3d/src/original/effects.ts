@@ -12,6 +12,7 @@ import { H, W } from '@forestcard/layout';
 import { glowTexture } from '../engine/textures.ts';
 import { every, tween, wait, type Stoppable } from '../engine/time.ts';
 import { boxOf, cl, ez, flot, nspr, orb, R, rr, type Box, type LegacyCanvas } from './fx.ts';
+import { bambooStore, bambooStrike, snore } from '../modern/bamboo.ts';
 import { bladeMesh, bladeTrail, fracture, halves, planted, slash } from '../modern/blows.ts';
 import { Mist, Tendrils } from '../modern/bonds.ts';
 import { charmCast, charmHeld } from '../modern/charm.ts';
@@ -1934,6 +1935,20 @@ export function legacyEffects(
         b = NFX.cards[to];
       return a && b ? autodestruction(a, b) : Promise.resolve();
     },
+    // the dodge return (modern/bamboo.ts): a dodge stored; the bamboo of side `from` on side `to`,
+    // `n` damage (resolves when it hits); the sleep after it
+    bambooStore: (c: LegacyCard) => bambooStore(st, K(c)),
+    async bamboo(from: 0 | 1, to: 0 | 1, n: number): Promise<void> {
+      const a = NFX.cards[from],
+        b = NFX.cards[to];
+      if (!a || !b) return;
+      const dir = Math.sign(K(b).cx - K(a).cx) || 1;
+      await bambooStrike(st, K(a), K(b), cl(n / 80), () => {
+        hooks.shake(14, 420);
+        void nudge(b, [dir * 16, 8], [-dir * 4, 2], 380);
+      });
+    },
+    snore: (c: LegacyCard) => snore(st, K(c)),
     knellBell: (c: LegacyCard) => glasCloche(c),
     knellDeath: (c: LegacyCard) => glasMort(c),
     ultimate: (c: LegacyCard) => aura(c),

@@ -174,10 +174,13 @@ export type StatCause =
   | 'mutation' // insect mutation, level I
   | 'molt' // a molt: ATQ and max HP lost
   | 'reaction' // reaction passive: a stat grows when the card takes damage or a status
+  | 'backlash' // tired by its dodge return (mechanics/dodge-return.ts)
+  | 'backlashEnded'
   | 'curseEmbrace'; // cursed embrace: the attacker's curses take more ATQ (mechanics/curse.ts)
 
 export type DamageCause =
   | 'direct'
+  | 'dodgeReturn' // the damage it dodged, given back (mechanics/dodge-return.ts)
   | 'selfDestruct' // a machine's self-destruct, at its death (mechanics/self-destruct.ts)
   | 'lifeSteal'
   | 'breath'
@@ -213,6 +216,7 @@ export type CannotAttackReason =
   | 'mouthFull'
   | 'swallowed'
   | 'digesting'
+  | 'asleep' // after its dodge return (mechanics/dodge-return.ts)
   | 'stunned'
   | 'frozen'
   | 'glaciation'; // frost level 3: caught in the ice
@@ -548,6 +552,17 @@ export type DomainEvent =
   | { type: 'shattered'; side: SideIndex }
   // Self-destruct (mechanics/self-destruct.ts): down for good, the card explodes on its opponent.
   | { type: 'selfDestructed'; side: SideIndex; target: SideIndex; pct: number }
+  // Dodge return (mechanics/dodge-return.ts): a dodged strike stored, the store given back, the sleep
+  // it costs (`attacks` skipped).
+  | { type: 'dodgeStored'; side: SideIndex; amount: number; total: number }
+  | {
+      type: 'dodgeReturned';
+      side: SideIndex;
+      target: SideIndex;
+      stored: number;
+      power: number;
+    }
+  | { type: 'fellAsleep'; side: SideIndex; attacks: number }
   // Winded (mechanics/winded.ts): its breath gauge, in notches (0 to 3), after a dodge / a recovery.
   | { type: 'winded'; side: SideIndex; level: number; pts: number }
   | { type: 'breathRecovered'; side: SideIndex; level: number; pts: number }

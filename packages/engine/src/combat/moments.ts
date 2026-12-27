@@ -43,6 +43,7 @@ import { programmingAtStart } from '../mechanics/programming.ts';
 import { purificationPassives, scheduledPurifications } from '../mechanics/purification.ts';
 import { ragesEnd } from '../mechanics/rage.ts';
 import { opponentSolidification, solidificationAtStart } from '../mechanics/solidification.ts';
+import { asleep, backlashEnd } from '../mechanics/dodge-return.ts';
 import { stunOnHit, stunned } from '../mechanics/stun.ts';
 import {
   chewing,
@@ -125,6 +126,7 @@ const CAN_ATTACK: AttackStep[] = [
   mouthFull,
   swallowed,
   digesting,
+  asleep, // the price of a dodge return (mechanics/dodge-return.ts); a stun waits for the next one
   stunned, // a stun always skips the attack, before cancellation
   cancelled,
   gagHammer, // a gag: the hammer comes down on the attacker instead (mechanics/gag.ts)
@@ -232,6 +234,7 @@ const END_OF_TURN: TurnStep[] = [
   magicDurationEnd, // a magic with a duration is spent
   summonsEnd, // its creatures' turns count down
   equipmentEnd, // a worn-out weapon breaks
+  backlashEnd, // a dodge return's tiredness (mechanics/dodge-return.ts)
   transformEnd, // a timed form counts down (mechanics/transformation.ts)
   windedEnd, // its opponent, left alone this turn, gets its breath back (mechanics/winded.ts)
 ];
