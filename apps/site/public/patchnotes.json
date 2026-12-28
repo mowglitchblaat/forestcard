@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-28",
+    "intro": "Un nouvel effet pour les cartes qui esquivent : le Retour de bambou.",
+    "groupes": [
+      {
+        "titre": "Combat",
+        "points": [
+          "Retour de bambou : chaque attaque esquivée par la carte est mise en réserve, puis l’effet rend tout d’un coup (jusqu’à 80 dégâts) à l’adversaire.",
+          "Le prix à payer : la carte s’endort et saute sa prochaine attaque, puis se réveille affaiblie pendant deux tours ; rien ne la purifie de ce contrecoup.",
+          "Si elle n’a rien esquivé, l’effet ne fait rien, ni dégâts ni sommeil."
+        ]
+      },
+      {
+        "titre": "Animations",
+        "points": [
+          "Le Retour de bambou a sa propre animation dans l’overlay de combat."
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-12-12",
     "intro": "Un peu plus de suspense dans le calendrier de l’Avent.",
     "groupes": [
