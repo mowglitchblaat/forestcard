@@ -24,11 +24,14 @@ export function ultimate(c: Combat, s: Side): Flow {
     const slow = natureUltimateDelay(c, s); // a slow nature (mechanics/nature.ts)
     if (slot.uses > 0 && c.round - slot.lastRound < (u.delai_tours || 0) + slow) continue;
     if (!slot.uses && c.round - slot.lastRound < (u.delai_tours || 0)) continue;
+    // The turns it played in the duels before this one count (relay.ts); a programmed ultimate had
+    // them taken off its own X already.
+    const played = c.round + (slot.programmed ? 0 : s.earlierTurns);
     // State triggers: checked at the start of its turn (mechanics/triggers.ts for the events).
     const state = stateReady(c, s, slot);
     if (
       !(
-        (u.apres_tours && c.round >= u.apres_tours + slow) ||
+        (u.apres_tours && played >= u.apres_tours + slow) ||
         (u.sur_carte && s.cardActivated) ||
         slot.triggered ||
         state

@@ -144,6 +144,7 @@ export function newSide(c: Combat, player: Player, exclude?: Card[], current?: C
     damageDealt: 0,
     attacks: 0,
     hitsTaken: 0,
+    earlierTurns: 0,
     cardActivated: 0,
     magicCancelStage: 0,
     magicCancelTurns: 0,

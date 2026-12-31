@@ -165,6 +165,7 @@ export type Side = {
   damageDealt: number;
   attacks: number;
   hitsTaken: number; // since its last turn
+  earlierTurns: number; // relay: turns it played in the duels before this one (its ultimates count them)
   cardActivated: number; // a card activated: ultimates with sur_carte may fire
   magicCancelStage: number; // 1: cancelled before acting, 2: shown then crossed out
   magicCancelTurns: number; // 0: the whole combat

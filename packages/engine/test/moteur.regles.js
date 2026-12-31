@@ -1105,6 +1105,34 @@ test('relais : le survivant garde ses PV, puis c\'est au camp du nouveau combatt
   assert.equal(t.c, 1, 'A vient de jouer : c\'est au tour de B, donc du nouveau combattant');
 });
 
+// Le numéro (parmi ses propres tours) de chaque tour où la carte du camp c lance un ultime.
+const toursUltime = (r, c, nom) => {
+  let n = 0; const out = []; let sien = false;
+  r.journal.forEach(e => {
+    if (e.t === 'tour') { sien = e.c === c; if (sien) n++; }
+    if (sien && e.t === 'ultime' && e.txt.includes(nom)) out.push(n);
+  });
+  return out;
+};
+
+test('relais : un ultime garde les tours déjà joués quand un nouveau combattant entre', () => {
+  // B perd un combattant tous les 3 tours : aucun duel n'atteint le tour 8
+  const adv = () => [C('B1', 0, 300), C('B2', 0, 300), C('B3', 0, 300)];
+  for (const seed of [1, 2, 3, 4]) {
+    const r = relais([C('A1', 100, SOLIDE, { ultime: { type: 'soin', val: 1, apres_tours: 8, utilisations: 1 } })], adv(), { seed });
+    assert.deepEqual(toursUltime(r, 0, 'A1'), [8], 'au 8e tour de la carte');
+  }
+});
+
+test('relais : un ultime copié garde aussi les tours déjà joués, même si la carte copiée est tombée', () => {
+  const missiles = { type: 'missiles', val: 1, frappes: 2, apres_tours: 8, utilisations: 1 };
+  for (const seed of [1, 2, 3, 4]) {
+    const r = relais([C('Morph', 100, SOLIDE, { ultime: { type: 'copie_ultime', apres_tours: 1, utilisations: 1 } })],
+      ['B1', 'B2', 'B3'].map(nom => C(nom, 0, 300, { ultime: { ...missiles } })), { seed });
+    assert.deepEqual(toursUltime(r, 0, 'Morph'), [1, 8], 'copie au tour 1, missiles à son 8e tour');
+  }
+});
+
 test('relais : un combattant qui tombe pendant son propre tour ne donne pas l\'initiative à son remplaçant', () => {
   // Le combattant de A meurt du renvoi de B1 en attaquant : le suivant entre, mais c'est ensuite au tour de B, comme d'habitude.
   for (const seed of [1, 2, 3, 4]) {

@@ -163,6 +163,7 @@ export function simulateRelay(
   let nextUp = first;
   duels: for (;;) {
     entered.clear();
+    const played = new Map<Side, number>(); // turns of each card in this duel
     nextUp = order[0] as number;
     // One duel: rounds until a fighter falls (or the safety cap).
     for (c.round = 1; ; c.round++) {
@@ -177,6 +178,7 @@ export function simulateRelay(
         const side = order[oi] as number;
         payControl(c, side);
         const a = c.sides[side] as Side;
+        played.set(a, (played.get(a) ?? 0) + 1);
         emit(c, { type: 'turnStarted', side, turn: ++turn });
         for (let i = 0; i < TURN.length; i++) {
           if (i > 0) {
@@ -198,7 +200,9 @@ export function simulateRelay(
       if (entered.size) break;
     }
     // A new duel: the side whose turn comes next plays first (no initiative for the newcomer). The fighter still
-    // standing keeps its state; its ultimates' cooldowns start again (rounds count from 1 again).
+    // standing keeps its state and the turns it played (its ultimates "from its turn X" go on counting,
+    // own, stolen or copied); its ultimates' cooldowns start again (rounds count from 1 again).
+    played.forEach((n, s) => (s.earlierTurns += n));
     c.sides.forEach((s, i) => {
       if (!entered.has(i))
         s.ultimates.forEach((u) => {
